@@ -410,6 +410,16 @@ export class HueDialog extends IdLitElement {
     .hue-heading ha-switch {
         padding: 12px;
     }
+    .hue-heading .power-value {
+        align-self: center;
+        margin-inline-end: 2px;
+        margin-top: -4px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--hue-heading-text-color);
+        text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        white-space: nowrap;
+    }       
     .hue-heading .brightness-slider {
         width: 100%;
     }
@@ -763,6 +773,7 @@ export class HueDialog extends IdLitElement {
               ${cardTitle}
             </div>
             <div slot="actionItems">
+              ${this._config.powerEntity ? ViewUtils.createPowerDisplay(this._ctrl.hass, this._config.powerEntity) : nothing}
               ${ViewUtils.createSwitch(this._ctrl, this.onChangeHandler, this._config.switchOnScene)}
             </div>
             ${ViewUtils.createSlider(this._ctrl, this._config, this.onChangeHandler, this._sliderSession)}

@@ -12,6 +12,7 @@ import { HaIcon, IHassWindow } from '../types/types-hass';
 import { SliderType } from '../types/types-config';
 import { HueMushroomSliderContainer } from '../controls/mushroom-slider-container';
 import { LiveUpdateSession } from './live-update-session';
+import { HomeAssistant } from 'custom-card-helpers';
 
 export class ViewUtils {
 
@@ -85,6 +86,23 @@ export class ViewUtils {
             @input=${(ev: Event) => ViewUtils.sliderSliding(ev, ctrl, session)}
             @change=${(ev: Event) => ViewUtils.sliderChanged(ev, ctrl, onChange, session)}
         ></ha-slider>`;
+    }
+
+    public static createPowerDisplay(hass: HomeAssistant, powerEntityId: string | undefined) {
+        if (!powerEntityId) return nothing;
+        const state = hass?.states?.[powerEntityId];
+        if (!state || state.state === 'unavailable' || state.state === 'unknown')
+            return nothing;
+
+        const unit = state.attributes?.unit_of_measurement ?? 'W';
+        const value = parseFloat(state.state);
+        if (isNaN(value)) return nothing;
+
+        const display = value >= 1000
+            ? `${(value / 1000).toFixed(1)} k${unit}`
+            : `${value.toFixed(1)} ${unit}`;
+
+        return html`<span class="power-value">${display}</span>`;
     }
 
     /**
