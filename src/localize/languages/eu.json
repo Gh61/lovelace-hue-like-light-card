@@ -1,0 +1,20 @@
+{
+  "card.description.allLightsOn": "Argi guztiak piztuta daude",
+  "card.description.noLightsOn": "Argi guztiak itzalita daude",
+  "card.description.oneLightOn": "1 argi piztuta dago",
+  "card.description.someLightsAreOn": "%s argi piztuta daude",
+  "dialog.lights": "Argiak",
+  "dialog.scenes": "Nire eszenak",
+  "effects.candle": "Kandela",
+  "effects.fireplace": "Tximinia",
+  "scenes.preset.bright": "Distiratsua",
+  "scenes.preset.concentrate": "Kontzentrazioa",
+  "scenes.preset.coolBright": "Argi hotz distiratsua",
+  "scenes.preset.dimmed": "Argi apala",
+  "scenes.preset.doze": "Atsedena",
+  "scenes.preset.energize": "Energia",
+  "scenes.preset.naturalLight": "Argi naturala",
+  "scenes.preset.nightLight": "Gaueko argia",
+  "scenes.preset.read": "Irakurketa",
+  "scenes.preset.relax": "Erlaxazioa"
+}
