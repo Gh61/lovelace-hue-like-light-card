@@ -6,6 +6,7 @@ import de from './languages/de.json';
 import en from './languages/en_us.json';
 import en_gb from './languages/en_gb.json';
 import es from './languages/es.json';
+import eu from './languages/eu.json';
 import fi from './languages/fi.json';
 import fr from './languages/fr.json';
 import it from './languages/it.json';
@@ -30,6 +31,7 @@ const languages: any = {
     en,
     en_gb,
     es,
+    eu,
     fi,
     fr,
     it,
