@@ -144,6 +144,34 @@ describe('Card', () => {
         card.remove();
     });
 
+    it('should set the light color variables only while the light is on (#423)', async () => {
+        const hass = { ...hassMockup, themes: { default_theme: 'default', themes: {} } } as unknown as HomeAssistant;
+        const card = new HueLikeLightCard();
+        card.setConfig({
+            type: 'custom:' + Consts.CardElementName,
+            entity: 'light.test',
+            scenes: [] // no async config init
+        });
+        const setLightState = async (state: string) => {
+            card.hass = {
+                ...hass,
+                states: { ...hass.states, 'light.test': { ...hass.states['light.test'], state } }
+            } as HomeAssistant;
+            await card.updateComplete;
+        };
+        document.body.appendChild(card);
+
+        await setLightState('on');
+        expect(card.style.getPropertyValue('--hue-light-color')).toBe('rgb(112,255,66)');
+        expect(card.style.getPropertyValue('--hue-light-gradient')).toBe(card.style.getPropertyValue('--hue-background'));
+
+        await setLightState('off');
+        expect(card.style.getPropertyValue('--hue-light-color')).toBe('');
+        expect(card.style.getPropertyValue('--hue-light-gradient')).toBe('');
+
+        card.remove();
+    });
+
     it('should move listener to the new controller when config is set again', async () => {
         const hass = {
             ...hassMockup,

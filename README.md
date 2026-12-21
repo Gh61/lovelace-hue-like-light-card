@@ -543,18 +543,41 @@ card_mod:
     }
 ```
 
-## Light color variable
+## Light color variables
 *Since version 2.0.0*
 
-While the lights are on, the card sets the CSS variable `--hue-light-color` to the color of the lights (the first color when the lights have different colors). It can be used with [Card mod](https://github.com/thomasloven/lovelace-card-mod), e.g. for a background of the icon:
+While the lights are on, the card sets these CSS variables, which can be used with [Card mod](https://github.com/thomasloven/lovelace-card-mod):
+
+- `--hue-light-color` - one color, the average color of all lights that are on
+- `--hue-light-gradient` - the same background as the card has: a gradient of the colors of all lights that are on (or just one color, when only one light is on). Use it in CSS `background` property, it doesn't work in `background-color`.
+
+E.g. the icon in the color of the lights, on a dark circle:
 ```yaml
 type: custom:hue-like-light-card
 entity: light.office
 card_mod:
   style: |
-    ha-icon {
-      border-radius: 50%;
-      background-color: rgba(from var(--hue-light-color, transparent) r g b / 0.5);
+    ha-card ha-icon {
+      padding: 6px 0;
+      color: var(--hue-light-color);
+      background: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.8) 95%, transparent);
+    }
+```
+
+Or the title written in the colors of the lights, on the card background of the theme:
+```yaml
+type: custom:hue-like-light-card
+area: living_room
+card_mod:
+  style: |
+    ha-card.state-on {
+      background: var(--ha-card-background, var(--card-background-color));
+      --hue-text-color: var(--primary-text-color);
+    }
+    ha-card.state-on h2 {
+      background: var(--hue-light-gradient);
+      background-clip: text;
+      color: transparent;
     }
 ```
 

@@ -301,6 +301,46 @@ export class Color {
     // #region Utils
 
     /**
+     * @param value sRGB channel in range [0,1]
+     * @returns linear light value in range [0,1]
+     */
+    private static linearize(value: number) {
+        return value > 0.04045
+            ? Math.pow((value + 0.055) / 1.055, 2.4)
+            : value / 12.92;
+    }
+
+    /**
+     * @param value linear light value
+     * @returns sRGB channel (inverse of `linearize`)
+     */
+    private static delinearize(value: number) {
+        return value <= 0.0031308
+            ? 12.92 * value
+            : 1.055 * Math.pow(value, 1 / 2.4) - 0.055;
+    }
+
+    /**
+     * Averages the colors in linear RGB - the way light mixes (averaging sRGB values directly gives too dark colors).
+     * @param colors At least one color, opacity is ignored.
+     */
+    public static average(colors: Color[]): Color {
+        if (colors.length === 0)
+            throw new Error('At least one color is needed for average.');
+
+        const averageChannel = (getChannel: (color: Color) => number) => {
+            const sum = colors.reduce((acc, color) => acc + Color.linearize(getChannel(color) / 255), 0);
+            return Math.round(255 * Color.delinearize(sum / colors.length));
+        };
+
+        return new Color(
+            averageChannel(c => c.getRed()),
+            averageChannel(c => c.getGreen()),
+            averageChannel(c => c.getBlue())
+        );
+    }
+
+    /**
      * @param hue in range [0, 360]
      * @param saturation in range [0,1]
      * @param value in range [0,1]
@@ -410,9 +450,9 @@ export class Color {
         let g = -X * 0.707196 + luminance * 1.655397 + Z * 0.036152;
         let b = X * 0.051713 - luminance * 0.121364 + Z * 1.01153;
 
-        r = r <= 0.0031308 ? 12.92 * r : 1.055 * Math.pow(r, 1 / 2.4) - 0.055;
-        g = g <= 0.0031308 ? 12.92 * g : 1.055 * Math.pow(g, 1 / 2.4) - 0.055;
-        b = b <= 0.0031308 ? 12.92 * b : 1.055 * Math.pow(b, 1 / 2.4) - 0.055;
+        r = Color.delinearize(r);
+        g = Color.delinearize(g);
+        b = Color.delinearize(b);
 
         return [
             Math.round(255 * Math.max(0, Math.min(1, r))),
@@ -439,13 +479,9 @@ export class Color {
         const green = g / 255;
         const blue = b / 255;
 
-        const linearize = (value: number) => value > 0.04045
-            ? Math.pow((value + 0.055) / 1.055, 2.4)
-            : value / 12.92;
-
-        const rLinear = linearize(red);
-        const gLinear = linearize(green);
-        const bLinear = linearize(blue);
+        const rLinear = Color.linearize(red);
+        const gLinear = Color.linearize(green);
+        const bLinear = Color.linearize(blue);
 
         const X = rLinear * 0.664511 + gLinear * 0.154324 + bLinear * 0.162028;
         const Y = rLinear * 0.283881 + gLinear * 0.668433 + bLinear * 0.047685;

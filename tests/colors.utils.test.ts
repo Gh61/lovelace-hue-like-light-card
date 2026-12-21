@@ -92,4 +92,12 @@ describe('Color utils', () => {
         expect(greenBrightness).toBe(254);
         expect(blueBrightness).toBe(254);
     });
+
+    it('should throw on average without colors', () => {
+        expect(() => Color.average([])).toThrow('At least one color');
+    });
+
+    it('should ignore opacity in average', () => {
+        expect(Color.average([new Color('#ffb46b', 0.5)]).toString()).toBe('rgb(255,180,107)');
+    });
 });

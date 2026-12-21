@@ -57,10 +57,10 @@ export class Background {
     }
 
     /**
-     * @returns The first color of the background (the start of the gradient).
+     * @returns One color representing the whole background (average of all its colors).
      */
-    public getFirstColor(): Color {
-        return this._colors[0];
+    public getAverageColor(): Color {
+        return Color.average(this._colors);
     }
 
     public toString(): string {
