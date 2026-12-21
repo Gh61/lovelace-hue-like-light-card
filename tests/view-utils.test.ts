@@ -1,9 +1,9 @@
 import { ViewUtils } from '../src/core/view-utils';
 
 describe('ViewUtils.getHueVar', () => {
-    it('should prefer the public variable over the calculated one', () => {
-        expect(ViewUtils.getHueVar('background')).toBe('var(--hue-background, var(--hue-calculated-background))');
-        expect(ViewUtils.getHueVar('light-background', 'red')).toBe('var(--hue-light-background, var(--hue-calculated-light-background, red))');
+    it('should prefer the public variable over the default one', () => {
+        expect(ViewUtils.getHueVar('background')).toBe('var(--hue-background, var(--hue-default-background))');
+        expect(ViewUtils.getHueVar('light-background', 'red')).toBe('var(--hue-light-background, var(--hue-default-light-background, red))');
     });
 });
 

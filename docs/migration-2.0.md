@@ -5,7 +5,7 @@ What to check in your dashboards and themes when you update the Hue-Like Light C
 <!--
 Not decided / not merged yet - add a section when it lands on milestone/2.0:
 - minimum Home Assistant version (docs/progress.md, remaining work)
-- PR #516: calculated colors move to --hue-calculated-*, `theme: default` no longer applies the built-in HA theme, switch colors
+- PR #516: calculated colors move to --hue-default-*, `theme: default` no longer applies the built-in HA theme, switch colors
 - #261: the brightness slider changes only the lights that are on
 -->
 

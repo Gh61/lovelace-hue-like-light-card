@@ -163,7 +163,7 @@ describe('Card', () => {
 
         await setLightState('on');
         expect(card.style.getPropertyValue('--hue-light-color')).toBe('rgb(112,255,66)');
-        expect(card.style.getPropertyValue('--hue-light-gradient')).toBe(card.style.getPropertyValue('--hue-calculated-background'));
+        expect(card.style.getPropertyValue('--hue-light-gradient')).toBe(card.style.getPropertyValue('--hue-default-background'));
 
         await setLightState('off');
         expect(card.style.getPropertyValue('--hue-light-color')).toBe('');

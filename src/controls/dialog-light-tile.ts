@@ -100,7 +100,7 @@ export class HueDialogLightTile extends HueDialogTile {
     }
 
     .switch ha-switch{
-        ${unsafeCSS(ViewUtils.getSwitchColorStyles('--hue-calculated-light-text-color'))}
+        ${unsafeCSS(ViewUtils.getSwitchColorStyles('--hue-default-light-text-color'))}
     }
     .switch{
         display:flex;
@@ -129,30 +129,30 @@ export class HueDialogLightTile extends HueDialogTile {
 
                 if (bfg.background) {
                     this.style.setProperty(
-                        '--hue-calculated-light-background',
+                        '--hue-default-light-background',
                         bfg.background.toString()
                     );
                 }
 
                 if (bfg.foreground) {
                     this.style.setProperty(
-                        '--hue-calculated-light-text-color',
+                        '--hue-default-light-text-color',
                         bfg.foreground.toString()
                     );
                 }
             }
             else {
                 this.style.removeProperty(
-                    '--hue-calculated-light-background'
+                    '--hue-default-light-background'
                 );
                 this.style.removeProperty(
-                    '--hue-calculated-light-text-color'
+                    '--hue-default-light-text-color'
                 );
             }
 
             const shadow = ViewUtils.calculateDefaultShadow(this, this.lightContainer, false);
             this.style.setProperty(
-                '--hue-calculated-light-box-shadow',
+                '--hue-default-light-box-shadow',
                 shadow
             );
 

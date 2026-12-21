@@ -236,7 +236,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         min-height:80px;
         background:${unsafeCSS(ViewUtils.getHueVar('background'))};
         position:relative;
-        box-shadow:var(--hue-box-shadow, var(--hue-calculated-card-box-shadow));
+        box-shadow:var(--hue-box-shadow, var(--hue-default-card-box-shadow));
         background-origin: border-box;
         --hue-card-margin: 14px;
     }
@@ -383,15 +383,15 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         const shadow = ViewUtils.calculateDefaultShadow(card, this._ctrl, this._config.offShadow);
 
         this.style.setProperty(
-            '--hue-calculated-background',
+            '--hue-default-background',
             bfg.background?.toString() ?? Consts.ThemeCardBackgroundVar
         );
         this.style.setProperty(
-            '--hue-calculated-text-color',
+            '--hue-default-text-color',
             bfg.foreground?.toString() ?? Consts.ThemeSecondaryTextColorVar
         );
         this.style.setProperty(
-            '--hue-calculated-box-shadow',
+            '--hue-default-box-shadow',
             shadow
         );
 
@@ -414,7 +414,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         // the theme's card shadow under our own - read from the card itself
         const themeShadow = card ? getComputedStyle(card).getPropertyValue('--ha-card-box-shadow').trim() : '';
         this.style.setProperty(
-            '--hue-calculated-card-box-shadow',
+            '--hue-default-card-box-shadow',
             ViewUtils.addThemeShadow(shadow, themeShadow)
         );
 

@@ -685,23 +685,23 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }
 
         this.style.setProperty(
-            '--hue-calculated-background',
+            '--hue-default-background',
             // theme: the heading lies on the dialog surface, like the header of HA dialogs
             bfg.background?.toString() ?? 'transparent'
         );
         this.style.setProperty(
-            '--hue-calculated-box-shadow',
+            '--hue-default-box-shadow',
             shadow
         );
 
         if (bfg.foreground != null) {
             this.style.setProperty(
-                '--hue-calculated-text-color',
+                '--hue-default-text-color',
                 bfg.foreground.toString()
             );
         }
         else {
-            this.style.removeProperty('--hue-calculated-text-color');
+            this.style.removeProperty('--hue-default-text-color');
         }
 
         // sometimes the element is not yet displayed, so we need to calculate shadow later

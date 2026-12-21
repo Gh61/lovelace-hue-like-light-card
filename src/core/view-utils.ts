@@ -17,15 +17,15 @@ import { LiveUpdateSession } from './live-update-session';
 export class ViewUtils {
 
     /**
-     * Variable calculated by the card (light color, foreground, shadow) that themes and card-mod can override.
-     * The card writes the value to `--hue-calculated-<name>` and reads `--hue-<name>` first, so the public variable
-     * set anywhere (theme, card-mod, even without !important) wins over the calculated one.
+     * Variable set by the card (light color, foreground, shadow) that themes and card-mod can override.
+     * The card writes its value to `--hue-default-<name>` and reads `--hue-<name>` first, so the public variable
+     * set anywhere (theme, card-mod, even without !important) wins over the default one.
      * @param name Name without the prefix, e.g. 'background'.
      * @param fallback Used when neither is set.
      */
     public static getHueVar(name: string, fallback?: string): string {
-        const calculated = fallback ? `var(--hue-calculated-${name}, ${fallback})` : `var(--hue-calculated-${name})`;
-        return `var(--hue-${name}, ${calculated})`;
+        const defaultVar = fallback ? `var(--hue-default-${name}, ${fallback})` : `var(--hue-default-${name})`;
+        return `var(--hue-${name}, ${defaultVar})`;
     }
 
     /**
