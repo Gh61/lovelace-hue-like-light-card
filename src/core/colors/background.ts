@@ -56,6 +56,13 @@ export class Background {
         return forLight > this._colors.length / 4 ? light : dark;
     }
 
+    /**
+     * @returns One color representing the whole background (average of all its colors).
+     */
+    public getAverageColor(): Color {
+        return Color.average(this._colors);
+    }
+
     public toString(): string {
         if (this._colors.length === 1)
             return this._colors[0].toString();
