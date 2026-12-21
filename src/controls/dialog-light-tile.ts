@@ -41,10 +41,6 @@ export class HueDialogLightTile extends HueDialogTile {
     @property()
     public isSelected = false;
 
-    /** Darkness of the brightness shadow (see HueLikeLightCardConfig.shadowDensityCoef). */
-    @property()
-    public shadowDensityCoef = 1;
-
     @property()
     public isUnselected = false;
 
@@ -154,7 +150,7 @@ export class HueDialogLightTile extends HueDialogTile {
                 );
             }
 
-            const shadow = ViewUtils.calculateDefaultShadow(this, this.lightContainer, false, this.shadowDensityCoef);
+            const shadow = ViewUtils.calculateDefaultShadow(this, this.lightContainer, false);
             this.style.setProperty(
                 '--hue-calculated-light-box-shadow',
                 shadow

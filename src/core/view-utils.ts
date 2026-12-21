@@ -267,10 +267,7 @@ export class ViewUtils {
     /**
      * Calculates default shadow for passed element, using passed ILightContainer state and config.
      */
-    /**
-     * @param densityCoef Multiplies the darkness of the brightness shadow.
-     */
-    public static calculateDefaultShadow(element: Element, ctrl: ILightContainer, useOffShadow: boolean, densityCoef = 1): string {
+    public static calculateDefaultShadow(element: Element, ctrl: ILightContainer, useOffShadow: boolean): string {
         if (ctrl.isOff())
             return useOffShadow ? 'inset 0px 0px 10px rgba(0,0,0,0.2)' : '0px 0px 0px white';
 
@@ -290,9 +287,19 @@ export class ViewUtils {
             shadowDensity -= (shadowDensity - 0.5) * (darkness - 60) / 40; // shadowDensity: 0.5-0.65
         }
 
-        shadowDensity *= densityCoef;
-
         return `inset 0px -${position}px ${width}px -${spread}px rgba(0,0,0,${shadowDensity})`;
+    }
+
+    /**
+     * Adds shadow of the theme under the shadow of the card.
+     * @returns Only the card shadow, when the theme value can't be in a shadow list (`none`, `0`) - it would invalidate the whole list.
+     */
+    public static addThemeShadow(shadow: string, themeShadow: string): string {
+        if (!shadow || !themeShadow)
+            return shadow;
+
+        const shadows = `${shadow}, ${themeShadow}`;
+        return CSS.supports('box-shadow', shadows) ? shadows : shadow;
     }
 
     /** Will return whether hue custom icons (https://github.com/arallsopp/hass-hue-icons) are installed */
