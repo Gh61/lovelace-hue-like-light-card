@@ -7,25 +7,6 @@ describe('ViewUtils.getHueVar', () => {
     });
 });
 
-describe('ViewUtils.getSliderColorStyles', () => {
-    it('should color the slider with the given foreground, overridable by --hue-slider-color', () => {
-        const styles = ViewUtils.getSliderColorStyles('var(--fg)');
-
-        expect(styles).toContain('--ha-slider-indicator-color: var(--hue-slider-color, var(--fg));');
-        expect(styles).toContain('--ha-slider-thumb-color: var(--hue-slider-color, var(--fg));');
-        expect(styles).toContain('--ha-slider-track-color: color-mix(in srgb, var(--hue-slider-color, var(--fg)) 35%, transparent);');
-    });
-});
-
-describe('ViewUtils.getSwitchColorStyles', () => {
-    it('should color the checked switch with the given foreground, overridable by --hue-switch-color', () => {
-        const styles = ViewUtils.getSwitchColorStyles('var(--fg)');
-
-        expect(styles).toContain('--ha-switch-checked-thumb-background-color: var(--hue-switch-color, var(--fg));');
-        expect(styles).toContain('--ha-switch-checked-background-color: color-mix(in srgb, var(--hue-switch-color, var(--fg)) 35%, transparent);');
-    });
-});
-
 describe('ViewUtils.addThemeShadow', () => {
     const shadow = 'inset 0px 0px 10px rgba(0,0,0,0.2)';
     const originalCss = globalThis.CSS;

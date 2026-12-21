@@ -1,5 +1,6 @@
 import { html, css, nothing, unsafeCSS, PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { classMap } from 'lit-html/directives/class-map.js';
 import { Background } from '../core/colors/background';
 import { Color } from '../core/colors/color';
 import { ViewUtils } from '../core/view-utils';
@@ -41,6 +42,10 @@ export class HueDialogLightTile extends HueDialogTile {
     @property()
     public isSelected = false;
 
+    /** Whether the switch looks like in the Hue App (see HueStyle.controls). */
+    @property()
+    public hueControls = true;
+
     @property()
     public isUnselected = false;
 
@@ -52,7 +57,7 @@ export class HueDialogLightTile extends HueDialogTile {
     public static override get styles() {
         return [
             HueDialogTile.hueDialogStyle,
-            ViewUtils.SwitchStyles,
+            ViewUtils.ControlStyles,
             css`
     .hue-tile.light{
         height: ${HueDialogTile.height + HueDialogLightTile.switchHeight}px;
@@ -99,9 +104,6 @@ export class HueDialogLightTile extends HueDialogTile {
         transform: scale(${HueDialogSceneTile.iconScale});
     }
 
-    .switch ha-switch{
-        ${unsafeCSS(ViewUtils.getSwitchColorStyles('--hue-default-light-text-color'))}
-    }
     .switch{
         display:flex;
         flex-flow:column;
@@ -238,7 +240,7 @@ export class HueDialogLightTile extends HueDialogTile {
                         <span>${title}</span>
                     </div>
                 </div>
-                <div class='switch'>
+                <div class=${classMap({ 'switch': true, [ViewUtils.HueControlsClass]: this.hueControls })}>
                     ${ViewUtils.createSwitch(this.lightContainer, noop)}
                 </div>
             </div>

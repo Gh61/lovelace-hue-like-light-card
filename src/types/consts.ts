@@ -28,6 +28,9 @@ export class Consts {
     public static readonly ThemeTileOffColor = 'color-mix(in srgb, var(--disabled-color, #666) 20%, transparent)';
     public static readonly ThemeTileOffTextColor = 'var(--primary-text-color, #fff)';
     public static readonly DialogBgColor = '#171717';
+    public static readonly ControlColor = '#fff'; // thumb of switches and sliders
+    public static readonly ControlTrackColor = 'rgba(0,0,0,0.25)';
+    public static readonly ControlShadow = '0px 1px 4px rgba(0,0,0,0.6)'; // keeps the white thumb visible on a white light
     public static readonly DialogFgLightColor = new Color('#aaa');
     public static readonly DialogOffColor = '#363636';
     public static readonly GradientOffset = 7; // percent

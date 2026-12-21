@@ -381,7 +381,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     public static override get styles() {
         return [
             HueDialog.haStyleDialog,
-            ViewUtils.SwitchStyles,
+            ViewUtils.ControlStyles,
             css`
     /* hiding controls when light detail is open */
     .detail-hide {
@@ -424,7 +424,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         display: block;
     }
     .hue-heading ha-switch {
-        ${unsafeCSS(ViewUtils.getSwitchColorStyles(ViewUtils.getHueVar('text-color')))}
         padding: 12px;
     }
     .hue-heading .brightness-slider {
@@ -434,7 +433,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         width: calc(100% - 36px);
         margin: 18px;
         margin-top: 12px;
-        ${unsafeCSS(ViewUtils.getSliderColorStyles(ViewUtils.getHueVar('text-color')))}
     }
     /* Disable the bottom border radius */
     /* in default styles: --ha-border-radius=0 in this case */
@@ -769,7 +767,11 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
           .heading=${cardTitle}
           hideActions
         >
-          <ha-dialog-header slot="header" class="hue-heading detail-hide">
+          <ha-dialog-header slot="header" class="${classMap({
+            'hue-heading': true,
+            'detail-hide': true,
+            [ViewUtils.HueControlsClass]: this._config.hueStyle.controls
+        })}">
             <ha-icon-button
               slot="navigationIcon"
               data-dialog="close"
@@ -823,6 +825,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                             .isUnselected=${this._selectedLights.length && this._selectedLights.indexOf(l) === -1}
                             @selected-change=${(e: CustomEvent) => this.onLightSelected(e)}
                             .defaultColor=${this._config.getDefaultColor()}
+                            .hueControls=${this._config.hueStyle.controls}
                             .hass=${this._ctrl.hass}
                             .actionHandler=${this._actionHandler}>
                         </${unsafeStatic(HueDialogLightTile.ElementName)}>`))}

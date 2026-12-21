@@ -1,6 +1,7 @@
 import { HomeAssistant } from '../src/ha/types';
 import { HueLikeLightCard } from '../src/hue-like-light-card';
 import { GlobalLights } from '../src/core/global-lights';
+import { ViewUtils } from '../src/core/view-utils';
 import { Consts } from '../src/types/consts';
 import { hassMockup } from './mockup-hass-states';
 import './mockup-ha-elements';
@@ -168,6 +169,31 @@ describe('Card', () => {
         await setLightState('off');
         expect(card.style.getPropertyValue('--hue-light-color')).toBe('');
         expect(card.style.getPropertyValue('--hue-light-gradient')).toBe('');
+
+        card.remove();
+    });
+
+    it('should use the Hue look of the switch and slider only with the hueStyle controls on', async () => {
+        const hass = { ...hassMockup, themes: { default_theme: 'default', themes: {} } } as unknown as HomeAssistant;
+        const card = new HueLikeLightCard();
+        const setHueStyle = async (hueStyle: boolean) => {
+            card.setConfig({
+                type: 'custom:' + Consts.CardElementName,
+                entity: 'light.test',
+                hueStyle,
+                scenes: [] // no async config init
+            });
+            await card.updateComplete;
+        };
+        card.hass = hass;
+        document.body.appendChild(card);
+        const hasHueControls = () => card.renderRoot.querySelector('ha-card')!.classList.contains(ViewUtils.HueControlsClass);
+
+        await setHueStyle(true);
+        expect(hasHueControls()).toBe(true);
+
+        await setHueStyle(false);
+        expect(hasHueControls()).toBe(false);
 
         card.remove();
     });

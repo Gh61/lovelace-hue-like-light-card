@@ -31,7 +31,7 @@ export enum ClickAction {
 }
 
 /** Part of the look taken from the Hue App (`hueStyle` option). */
-export type HueStylePart = 'borders' | 'colors' | 'offShadow';
+export type HueStylePart = 'borders' | 'colors' | 'controls' | 'offShadow';
 
 export enum SceneOrder {
     Default = 'default',

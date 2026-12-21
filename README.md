@@ -598,6 +598,7 @@ By default the card and the [Hue Screen](#hue-screen) look like the official Hue
 |---|---|---|
 | `borders` | rounded corners and shadow around the card | borders of the theme |
 | `colors` | gray card when the lights are off, dark Hue Screen | theme colors; default of `offColor` and `hueScreenBgColor` is `theme-color` |
+| `controls` | white switches and sliders (not the `mushroom` slider) | switches and sliders in theme colors |
 | `offShadow` | inner shadow of the card when all lights are off | no inner shadow |
 
 Everything from the theme:
@@ -611,13 +612,13 @@ With a list, only the listed parts are on:
 ```yaml
 hueStyle:
   - borders
-  - colors
+  - controls
 ```
 
 With an object, everything is on except the parts you turn off:
 ```yaml
 hueStyle:
-  colors: false
+  controls: false
 ```
 
 When `offColor` or `hueScreenBgColor` is set, it is used regardless of `hueStyle`.

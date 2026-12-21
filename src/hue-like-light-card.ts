@@ -229,7 +229,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     // #### UI:
 
     public static override styles = [
-        ViewUtils.SwitchStyles,
+        ViewUtils.ControlStyles,
         css`
     ha-card
     {
@@ -311,11 +311,6 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         /*since HA 2025.10*/
         width: calc(100% - 2 * var(--hue-card-margin));
         margin: var(--hue-card-margin);
-        ${unsafeCSS(ViewUtils.getSliderColorStyles(ViewUtils.getHueVar('text-color')))}
-    }
-    ha-switch
-    {
-        ${unsafeCSS(ViewUtils.getSwitchColorStyles(ViewUtils.getHueVar('text-color')))}
     }
     ha-alert{
         display:flex;
@@ -346,7 +341,6 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             }
         }
     }
-
 
     // Can't be named 'updateStyles', because HA searches for that method and calls it instead of applying theme
     private updateStylesInner(forceRefresh = false): void {
@@ -451,7 +445,8 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             'state-on': this._ctrl.isOn(),
             'state-off': this._ctrl.isOff(),
             'state-unavailable': this._ctrl.isUnavailable(),
-            'hue-borders': this._config.hueStyle.borders
+            'hue-borders': this._config.hueStyle.borders,
+            [ViewUtils.HueControlsClass]: this._config.hueStyle.controls
         };
 
         return html`<ha-card class="${classMap(cardClass)}">

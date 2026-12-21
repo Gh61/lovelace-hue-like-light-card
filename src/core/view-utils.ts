@@ -1,4 +1,4 @@
-import { css, nothing } from 'lit';
+import { css, nothing, unsafeCSS } from 'lit';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { HueLikeLightCardConfig } from '../types/config';
 import { Consts } from '../types/consts';
@@ -29,42 +29,50 @@ export class ViewUtils {
     }
 
     /**
-     * Colors of the ha-slider created by createSlider. The theme colors (primary / disabled) can blend with the light color,
-     * so the slider takes the foreground calculated for the background. Without it (theme background) the variables are invalid
-     * and ha-slider keeps its own theme colors. Overridable with --hue-slider-color.
-     * @param foreground CSS value of the calculated foreground color (see getHueVar).
-     * @returns CSS declarations for the slider element.
+     * Class for the element around the switch / slider that gives them the look of the Hue App (see ControlStyles).
      */
-    public static getSliderColorStyles(foreground: string): string {
-        const color = `var(--hue-slider-color, ${foreground})`;
-        return `
-        --ha-slider-indicator-color: ${color};
-        --ha-slider-thumb-color: ${color};
-        --ha-slider-track-color: color-mix(in srgb, ${color} 35%, transparent);`;
-    }
+    public static readonly HueControlsClass = 'hue-controls';
 
     /**
-     * Colors of the ha-switch created by createSwitch when it is checked - same reason as getSliderColorStyles:
-     * the foreground calculated for the background, the theme colors without it. Overridable with --hue-switch-color.
-     * @param foreground CSS value of the calculated foreground color (see getHueVar).
-     * @returns CSS declarations for the switch element.
+     * Styles for the switch created by createSwitch and the slider created by createSlider - compose them into the styles
+     * of every element that renders them. Inside of HueControlsClass they look like in the Hue App, otherwise
+     * the HA variables are inherited, so the HA elements keep their theme colors.
      */
-    public static getSwitchColorStyles(foreground: string): string {
-        const color = `var(--hue-switch-color, ${foreground})`;
-        return `
-        --ha-switch-checked-background-color: color-mix(in srgb, ${color} 35%, transparent);
-        --ha-switch-checked-border-color: color-mix(in srgb, ${color} 60%, transparent);
-        --ha-switch-checked-thumb-background-color: ${color};
-        --ha-switch-checked-thumb-border-color: ${color};`;
+    public static readonly ControlStyles = css`
+    .${unsafeCSS(ViewUtils.HueControlsClass)} {
+        --hue-default-switch-color: ${unsafeCSS(Consts.ControlColor)};
+        --hue-default-slider-color: ${unsafeCSS(Consts.ControlColor)};
     }
-
-    /**
-     * Styles for the switch created by createSwitch - compose them into the styles of every element that renders it.
-     */
-    public static readonly SwitchStyles = css`
     ha-switch {
         /* since HA 2026.5 - compensate for inner label margin */
         margin-inline-end: -0.5em;
+
+        --ha-switch-checked-thumb-background-color: ${unsafeCSS(ViewUtils.getHueVar('switch-color', 'inherit'))};
+        --ha-switch-checked-thumb-border-color: ${unsafeCSS(ViewUtils.getHueVar('switch-color', 'inherit'))};
+    }
+    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-switch {
+        --ha-switch-background-color: ${unsafeCSS(Consts.ControlTrackColor)};
+        --ha-switch-border-color: transparent;
+        --ha-switch-thumb-background-color: ${unsafeCSS(Consts.ControlColor)};
+        --ha-switch-thumb-border-color: ${unsafeCSS(Consts.ControlColor)};
+        --ha-switch-checked-background-color: ${unsafeCSS(Consts.ControlTrackColor)};
+        --ha-switch-checked-border-color: transparent;
+    }
+    ha-slider.brightness-slider {
+        --ha-slider-indicator-color: ${unsafeCSS(ViewUtils.getHueVar('slider-color', 'inherit'))};
+        --ha-slider-thumb-color: ${unsafeCSS(ViewUtils.getHueVar('slider-color', 'inherit'))};
+    }
+    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider {
+        --ha-slider-track-color: ${unsafeCSS(Consts.ControlTrackColor)};
+    }
+    /* parts since HA 2025.10 (slider) and HA 2026.5 (switch), without them there is just no shadow */
+    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-switch::part(thumb),
+    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider::part(thumb) {
+        box-shadow: ${unsafeCSS(Consts.ControlShadow)};
+    }
+    /* the slider can't be moved (lights are off without allowZero) */
+    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider[disabled]::part(thumb) {
+        visibility: hidden;
     }
     `;
 

@@ -5,7 +5,6 @@ What to check in your dashboards and themes when you update the Hue-Like Light C
 <!--
 Not decided / not merged yet - add a section when it lands on milestone/2.0:
 - minimum Home Assistant version (docs/progress.md, remaining work)
-- PR #516: calculated colors move to --hue-default-*, `theme: default` no longer applies the built-in HA theme, switch colors
 - #261: the brightness slider changes only the lights that are on
 -->
 
@@ -78,9 +77,21 @@ hueStyle:
   offShadow: false
 ```
 
-If you also have `offColor: theme-color` and `hueScreenBgColor: theme-color`, replace all four options with `hueStyle: false`. The card then takes everything from the theme.
+If you also have `offColor: theme-color` and `hueScreenBgColor: theme-color`, replace all four options with `hueStyle: false`. The card then takes everything from the theme, including the switch and the slider.
 
 When `hueStyle` is set, the old options are ignored.
+
+## White switches and sliders
+
+**Who is affected:** everyone (except the `mushroom` slider).
+
+The switches and brightness sliders are white, like in the Hue App. In 1.x they had the colors of the theme. When the lights are off and the slider can't turn them on (`allowZero` is off), the slider has no handle.
+
+To get the theme colors back:
+```yaml
+hueStyle:
+  controls: false
+```
 
 ## CSS variables of the card
 

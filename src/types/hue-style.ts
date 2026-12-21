@@ -3,7 +3,7 @@ import { HueLikeLightCardConfigInterface, HueStylePart } from './types-config';
 
 const log = new ConsoleLogger('HueStyle');
 
-const HueStyleParts: HueStylePart[] = ['borders', 'colors', 'offShadow'];
+const HueStyleParts: HueStylePart[] = ['borders', 'colors', 'controls', 'offShadow'];
 
 /**
  * Parts of the card and the Hue screen that look like the Hue App, the others are taken from the HA theme (`hueStyle` option):
@@ -18,6 +18,8 @@ export class HueStyle implements Record<HueStylePart, boolean> {
     public readonly borders: boolean;
     /** Colors of the lights that are off, background of the Hue screen and its tiles. */
     public readonly colors: boolean;
+    /** Switches and sliders. */
+    public readonly controls: boolean;
     /** Inner shadow of the card when all lights are off. */
     public readonly offShadow: boolean;
 
@@ -31,6 +33,7 @@ export class HueStyle implements Record<HueStylePart, boolean> {
 
         this.borders = parts.borders;
         this.colors = parts.colors;
+        this.controls = parts.controls;
         this.offShadow = parts.offShadow;
     }
 
@@ -65,7 +68,7 @@ export class HueStyle implements Record<HueStylePart, boolean> {
             return parts;
         }
 
-        throw new Error(`hueStyle must be true, false, a list of parts or an object, e.g. { colors: false }, not '${plain}'.`);
+        throw new Error(`hueStyle must be true, false, a list of parts or an object, e.g. { controls: false }, not '${plain}'.`);
     }
 
     private static parsePart(plain: unknown): HueStylePart {
