@@ -12,6 +12,7 @@ Hue-Like Light Card - a Home Assistant Lovelace custom card (TypeScript + Lit, b
 Everything written into the repository is **English**: code, comments, docs, commit messages, agent/skill instructions. (The conversation with the developer may be in any language.)
 
 Documentation, agent and skill files state only the **currently valid** rules - no dates, no "decided that ..." remarks, no changelog-style notes. When a rule changes, rewrite the sentence; the history is in git.
+Exceptions, because describing changes is their purpose: `docs/progress.md`, `docs/release-notes-2.0.md` and `docs/migration-2.0.md` - when to update them: [coding guidelines §1](docs/coding-guidelines.md#1-principles).
 
 Rules that apply to the repository as a whole live in the repository (`CLAUDE.md`, `docs/`, `.claude/`), not in the AI's local memory - if something seems worth remembering, put it into the matching file here. The local memory is only for preferences of the individual developer (e.g. their language, their environment).
 

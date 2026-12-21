@@ -752,7 +752,7 @@ on_tap_action:
 </table>
 
 ## Click (hold) action
-*Deprecated in 2.0.0 - use [actions](#actions). The options below keep working for now; a current option wins over a deprecated one for the same gesture.*
+*Deprecated in 2.0.0 - use [actions](#actions). The options below keep working for now; a current option wins over a deprecated one for the same gesture. How to replace them: [migration from 1.x to 2.0](docs/migration-2.0.md#click-and-hold-actions).*
 
 <details>
 <summary>Deprecated options (click to expand)</summary>
