@@ -18,6 +18,7 @@ Existing configurations keep working, but a few things behave differently. See t
 
 - **Standard Home Assistant actions** - `tap_action`, `hold_action` and the new `double_tap_action`, with all the Home Assistant actions (`navigate`, `url`, `perform-action`, ...) and the actions of the card (`hue-screen`, `turn-on`, `turn-off`, `scene`). Each of them can be different when the lights are on and off. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#actions)
 - **Hue Screen is a native Home Assistant dialog** - it can be styled with card-mod themes like the other dialogs.
+- **CSS variables for themes and card-mod** - change the background, text, shadow, switch, slider and tiles, no `!important` needed. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#style-variables)
 - **Colors of the lights for card-mod** - the CSS variables `--hue-light-color` (average color of the lights) and `--hue-light-gradient`. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#light-color-variables)
 
 ## Fixed 🐞

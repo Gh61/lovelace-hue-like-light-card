@@ -59,6 +59,25 @@ Remove the old options from the card when you add the new ones. An old option wo
 
 Version 1.x ignored them, version 2.0 uses them. Remove them if you don't want them. An invalid action shows an error on the card.
 
+## CSS variables of the card
+
+**Who is affected:** themes and card-mod styles that read or set `--hue-background`, `--hue-text-color`, `--hue-box-shadow`, `--hue-light-background`, `--hue-light-text-color` or `--hue-light-box-shadow`.
+
+These variables are now only for setting your own values ([documentation](../README.md#style-variables)):
+
+- **Setting** them no longer needs `!important`. A value you set is used all the time, also when the lights are off.
+- **Reading** them doesn't work anymore, they are empty unless you set them. For the color of the lights use `--hue-light-gradient` or `--hue-light-color` ([documentation](../README.md#light-color-variables)). They are set only while the lights are on.
+
+Before:
+```css
+border-left: 5px solid var(--hue-background);
+```
+
+After:
+```css
+border-left: 5px solid var(--hue-light-color, transparent);
+```
+
 ## Hue Screen and card-mod themes
 
 **Who is affected:** users of a theme that styles dialogs with card-mod (`card-mod-dialog`).

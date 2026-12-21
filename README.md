@@ -589,6 +589,43 @@ card_mod:
     }
 ```
 
+## Style variables
+*Since version 2.0.0*
+
+The colors the card chooses can be changed by these CSS variables, in a theme or with [Card mod](https://github.com/thomasloven/lovelace-card-mod):
+
+| Variable | What it changes |
+|---|---|
+| `--hue-background` | background of the card and the [Hue Screen](#hue-screen) header |
+| `--hue-text-color` | text and icon on this background |
+| `--hue-box-shadow` | shadow of the card and the Hue Screen header |
+| `--hue-switch-color` | switch that is on |
+| `--hue-slider-color` | brightness slider (not the `mushroom` one) |
+| `--hue-light-background`<br/>`--hue-light-text-color`<br/>`--hue-light-box-shadow` | tiles of the lights in the Hue Screen |
+| `--hue-tile-off-color`<br/>`--hue-tile-off-text-color` | tiles of scenes and of the lights that are off in the Hue Screen, controls in the light detail |
+
+Variables set in a theme change the card and the Hue Screen, card-mod on the card changes only that card. E.g. a green slider and switch:
+```yaml
+type: custom:hue-like-light-card
+entity: light.office
+card_mod:
+  style: |
+    :host {
+      --hue-slider-color: green;
+      --hue-switch-color: green;
+    }
+```
+
+The variables are only for setting your own values. To use the color of the lights in your styles, see [Light color variables](#light-color-variables).
+
+**For theme authors:** to make only the cards with lights off transparent and keep the color of the lights on the others, use this in the card-mod style of the theme (`card-mod-card`) instead of setting `background`:
+```css
+:host(hue-like-light-card) ha-card.state-off {
+  --hue-background: transparent;
+  --hue-text-color: var(--primary-text-color);
+}
+```
+
 ## Live updates
 *Since version 1.12.0*
 
@@ -1116,7 +1153,7 @@ hueColors: false
 hueBorders: false
 ```
 
-The tiles of scenes and lights that are off can be changed in the theme or with card-mod by the CSS variables `--hue-tile-off-color` and `--hue-tile-off-text-color` (with `hueColors: false` they default to the theme's `--disabled-color` at 20 % opacity, like the control buttons of Home Assistant, and `--primary-text-color`). The brightness slider takes the text color calculated for the light color (so it stays visible on any light color), it can be changed with `--hue-slider-color`. The switch does the same when it is on (`--hue-switch-color`). The colors calculated from the lights - `--hue-background`, `--hue-text-color` and `--hue-box-shadow` of the card and the Hue Screen heading, `--hue-light-background`, `--hue-light-text-color` and `--hue-light-box-shadow` of the light tiles - can be overridden the same way (a theme or card-mod setting them wins, no `!important` needed).
+With `hueColors: false` the tiles of scenes and lights that are off take the theme's `--disabled-color` at 20 % opacity, like the control buttons of Home Assistant, and `--primary-text-color`. The brightness slider and the switch take the text color calculated for the light color, so they stay visible on any light color. All these colors can be changed by [style variables](#style-variables).
 
 ![Hue-Screen](/doc_img/hue-screen1.png)
 <img alt="Hue-Screen2" src="https://github.com/Gh61/lovelace-hue-like-light-card/raw/main/doc_img/hue-screen2.png" height="540" />
