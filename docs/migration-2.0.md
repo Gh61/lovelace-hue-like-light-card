@@ -85,7 +85,7 @@ When `hueStyle` is set, the old options are ignored.
 
 **Who is affected:** everyone (except the `mushroom` slider).
 
-The switches and brightness sliders are white, like in the Hue App. In 1.x they had the colors of the theme. When the lights are off and the slider can't turn them on (`allowZero` is off), the slider has no handle.
+The switches and brightness sliders are white, like in the Hue App. In 1.x they had the colors of the theme. When the lights are off and the slider can't turn them on (`allowZero` is off), the slider has no handle and shows no value.
 
 To get the theme colors back:
 ```yaml
