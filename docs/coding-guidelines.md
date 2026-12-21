@@ -15,7 +15,8 @@ Rules marked **[lint]** are enforced by ESLint/TypeScript; the rest are checked 
 - **Changes in 2.0 are recorded with the change itself**:
   - [release-notes-2.0.md](release-notes-2.0.md) - every change the user notices (new feature, fixed bug, closed issue), one short line for users,
   - [migration-2.0.md](migration-2.0.md) - only when an existing setup (YAML, theme, card-mod style, Home Assistant version) has to be changed or behaves differently: who is affected and what to do, with YAML before / after,
-  - [progress.md](progress.md) - technical state, risks and remaining work, for developers.
+  - [progress.md](progress.md) - technical state, risks and remaining work, for developers,
+  - [progress-extras.md](progress-extras.md) - designs of features for the very end of 2.0 or after its release.
 - **Home Assistant compatibility** - HA frontend changes often; workarounds for a specific HA version must have a comment with the HA version (e.g. `// since HA 2026.5`).
 
 ## 2. Formatting

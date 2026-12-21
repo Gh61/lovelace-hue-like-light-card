@@ -4,6 +4,8 @@ Working notes for the `milestone/2.0` branch: what differs from `main`, in which
 
 Texts for users are prepared separately: [release-notes-2.0.md](release-notes-2.0.md) (what is new) and [migration-2.0.md](migration-2.0.md) (what to change when updating from 1.x). After the release, this file and the release notes are deleted, the migration guide stays.
 
+Features for the very end of 2.0 or after the release: [progress-extras.md](progress-extras.md).
+
 Baseline: `main` at v1.11.0 (+ fixes), HA frontend source synced to release **20260826.7** (HA 2026.9.x, upstream commit `380e9b5a8`).
 
 ## Changes vs. `main`
