@@ -372,7 +372,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         // FG: --primary-text-color (for off: --secondary-text-color)
 
         const bfg = ViewUtils.calculateBackAndForeground(this._ctrl, this._offBackground);
-        const shadow = ViewUtils.calculateDefaultShadow(card, this._ctrl, this._config.offShadow);
+        const shadow = ViewUtils.calculateDefaultShadow(card, this._ctrl, this._config.hueStyle.offShadow);
 
         this.style.setProperty(
             '--hue-default-background',
@@ -451,7 +451,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             'state-on': this._ctrl.isOn(),
             'state-off': this._ctrl.isOff(),
             'state-unavailable': this._ctrl.isUnavailable(),
-            'hue-borders': this._config.hueBorders
+            'hue-borders': this._config.hueStyle.borders
         };
 
         return html`<ha-card class="${classMap(cardClass)}">

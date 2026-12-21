@@ -233,7 +233,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td><a href="#colorextended">ColorExtended</a></td>
     <td>no</td>
     <td>1.0.0</td>
-    <td><code>'#666'</code><br/>(<code>'#363636'</code> for <a href="#hue-screen">Hue Screen</a>;<br/><code>theme-color</code> with <code>hueColors: false</code>)</td>
+    <td><code>'#666'</code><br/>(<code>'#363636'</code> for <a href="#hue-screen">Hue Screen</a>;<br/><code>theme-color</code> with <a href="#hue-style"><code>hueStyle</code></a> <code>colors</code> off)</td>
     <td>
       The color of the pane, when all lights are off.
       When set, also used in <a href="#hue-screen">Hue Screen</a> header (recommended setting also <code>hueScreenBgColor</code> accordingly).
@@ -244,7 +244,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td><a href="#colorextended">ColorExtended</a></td>
     <td>no</td>
     <td>1.1.0</td>
-    <td><code>'#171717'</code><br/>(<code>theme-color</code> with <code>hueColors: false</code>)</td>
+    <td><code>'#171717'</code><br/>(<code>theme-color</code> with <a href="#hue-style"><code>hueStyle</code></a> <code>colors</code> off)</td>
     <td>
       Background color of <a href="#hue-screen">Hue Screen</a>
     </td>
@@ -266,28 +266,28 @@ Some of these options may not be in the latest version. Please always check the 
     <td><s>If turned on, the card will not have inner shadow, when all lights are off.</s></td>
   </tr>
   <tr>
+    <td><code>hueStyle</code></td>
+    <td>boolean, list or object</td>
+    <td>no</td>
+    <td>2.0.0</td>
+    <td><code>true</code></td>
+    <td>Which parts look like the Hue App, the others are taken from the current Home Assistant theme. See <a href="#hue-style">Hue style</a>.</td>
+  </tr>
+  <tr>
     <td><code>offShadow</code></td>
     <td>boolean</td>
     <td>no</td>
-    <td>1.3.0</td>
+    <td>1.3.0<br/><i>deprecated since 2.0.0</i></td>
     <td><code>true</code></td>
-    <td>If turned off, the card will not have inner shadow, when all lights are off.</td>
+    <td>If turned off, the card will not have inner shadow, when all lights are off. Use <a href="#hue-style"><code>hueStyle</code></a> instead.</td>
   </tr>
   <tr>
     <td><code>hueBorders</code></td>
     <td>boolean</td>
     <td>no</td>
-    <td>1.0.0</td>
+    <td>1.0.0<br/><i>deprecated since 2.0.0</i></td>
     <td><code>true</code></td>
-    <td>If turned off, the card will take border settings from current Home Assistant theme.</td>
-  </tr>
-  <tr>
-    <td><code>hueColors</code></td>
-    <td>boolean</td>
-    <td>no</td>
-    <td>2.0.0</td>
-    <td><code>true</code></td>
-    <td>If turned off, the card and <a href="#hue-screen">Hue Screen</a> will take the colors from current Home Assistant theme (<code>offColor</code> and <code>hueScreenBgColor</code> default to <code>theme-color</code>, tiles that are off use the theme colors).</td>
+    <td>If turned off, the card will take border settings from current Home Assistant theme. Use <a href="#hue-style"><code>hueStyle</code></a> instead.</td>
   </tr>
   <tr>
     <td><code>apiId</code></td>
@@ -588,6 +588,39 @@ card_mod:
       color: transparent;
     }
 ```
+
+## Hue style
+*Since version 2.0.0*
+
+By default the card and the [Hue Screen](#hue-screen) look like the official Hue App. The `hueStyle` option turns this look off, completely or only some parts of it. The parts that are off are taken from the current Home Assistant theme.
+
+| Part | On (Hue App) | Off (theme) |
+|---|---|---|
+| `borders` | rounded corners and shadow around the card | borders of the theme |
+| `colors` | gray card when the lights are off, dark Hue Screen | theme colors; default of `offColor` and `hueScreenBgColor` is `theme-color` |
+| `offShadow` | inner shadow of the card when all lights are off | no inner shadow |
+
+Everything from the theme:
+```yaml
+type: custom:hue-like-light-card
+entity: light.office
+hueStyle: false
+```
+
+With a list, only the listed parts are on:
+```yaml
+hueStyle:
+  - borders
+  - colors
+```
+
+With an object, everything is on except the parts you turn off:
+```yaml
+hueStyle:
+  colors: false
+```
+
+When `offColor` or `hueScreenBgColor` is set, it is used regardless of `hueStyle`.
 
 ## Style variables
 *Since version 2.0.0*
@@ -1145,15 +1178,7 @@ scenes:
 Hue screen will allow you to activate [scenes](#scenes-configuration), set light colors, temp and brightness (same functionality as official Hue App).
 *Function of effects activation will come in the future.*
 
-By default the Hue Screen has the dark look of the official Hue App. With `hueColors: false` it takes the colors from the Home Assistant theme, together with `hueBorders: false` it looks like the other dialogs of the theme:
-```yaml
-type: custom:hue-like-light-card
-...
-hueColors: false
-hueBorders: false
-```
-
-With `hueColors: false` the tiles of scenes and lights that are off take the theme's `--disabled-color` at 20 % opacity, like the control buttons of Home Assistant, and `--primary-text-color`. The brightness slider and the switch take the text color calculated for the light color, so they stay visible on any light color. All these colors can be changed by [style variables](#style-variables).
+By default the Hue Screen has the dark look of the official Hue App. To make it look like the other dialogs of your Home Assistant theme, use [`hueStyle: false`](#hue-style).
 
 ![Hue-Screen](/doc_img/hue-screen1.png)
 <img alt="Hue-Screen2" src="https://github.com/Gh61/lovelace-hue-like-light-card/raw/main/doc_img/hue-screen2.png" height="540" />
@@ -1214,10 +1239,7 @@ entities:
   - light.tvlight_color2
   - light.tvlight_color3
   - light.tvlight_color4
-offColor: theme-color
-hueScreenBgColor: theme-color
-offShadow: false
-hueBorders: false
+hueStyle: false
 ```
 
 #### Turnable with slider
@@ -1235,10 +1257,7 @@ allowZero: true
 type: custom:hue-like-light-card
 title: Living room
 icon: mdi:sofa
-offColor: theme-color
-hueScreenBgColor: theme-color
-offShadow: false
-hueBorders: false
+hueStyle: false
 allowZero: true
 entities:
   - light.livingroom_light

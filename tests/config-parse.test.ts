@@ -50,16 +50,15 @@ describe('Config parse', () => {
             entity: 'light.test'
         });
 
-        expect(config.hueColors).toBe(true);
         expect(config.offColor).toBe(Consts.OffColor);
         expect(config.getDialogOffColor().toString()).toBe(new ColorExtended(Consts.DialogOffColor).toString());
         expect(config.hueScreenBgColor).toBe(Consts.DialogBgColor);
     });
 
-    it('parse unset offColor and hueScreenBgColor as theme colors when hueColors is off', () => {
+    it('parse unset offColor and hueScreenBgColor as theme colors when the hueStyle colors are off', () => {
         const config = new HueLikeLightCardConfig({
             entity: 'light.test',
-            hueColors: false
+            hueStyle: { colors: false }
         });
 
         expect(config.getOffColor().isThemeColor()).toBe(true);
@@ -70,7 +69,7 @@ describe('Config parse', () => {
     it('parse offColor and hueScreenBgColor', () => {
         const config = new HueLikeLightCardConfig({
             entity: 'light.test',
-            hueColors: false,
+            hueStyle: false,
             offColor: '#123456',
             hueScreenBgColor: '#171717'
         });

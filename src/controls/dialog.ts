@@ -631,7 +631,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             ThemeHelper.setDialogThemeStyles(this, '--hue-screen-background', configBgColor.isThemeColor() || this._config.getOffColor().isThemeColor(), configBgColor.isThemeColor());
 
             // tiles of scenes and lights that are off
-            if (this._config.hueColors) {
+            if (this._config.hueStyle.colors) {
                 this.style.removeProperty('--hue-default-tile-off-color');
                 this.style.removeProperty('--hue-default-tile-off-text-color');
             }
@@ -675,9 +675,9 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             : new Background([offColor.getBaseColor()]);
 
         const bfg = ViewUtils.calculateBackAndForeground(this._ctrl, offBackground, true);
-        const shadow = ViewUtils.calculateDefaultShadow(heading, this._ctrl, this._config.offShadow);
+        const shadow = ViewUtils.calculateDefaultShadow(heading, this._ctrl, this._config.hueStyle.offShadow);
 
-        if (this._config.hueBorders) {
+        if (this._config.hueStyle.borders) {
             this.style.setProperty(
                 '--ha-dialog-border-radius',
                 Consts.HueBorderRadius + 'px'

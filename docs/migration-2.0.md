@@ -59,6 +59,29 @@ Remove the old options from the card when you add the new ones. An old option wo
 
 Version 1.x ignored them, version 2.0 uses them. Remove them if you don't want them. An invalid action shows an error on the card.
 
+## `hueBorders` and `offShadow`
+
+**Who is affected:** cards with `hueBorders` or `offShadow`.
+
+These options are deprecated. They still work in 2.0 (with a warning in the browser console), but they will be removed in a future version. Replace them with [`hueStyle`](../README.md#hue-style):
+
+Before:
+```yaml
+hueBorders: false
+offShadow: false
+```
+
+After:
+```yaml
+hueStyle:
+  borders: false
+  offShadow: false
+```
+
+If you also have `offColor: theme-color` and `hueScreenBgColor: theme-color`, replace all four options with `hueStyle: false`. The card then takes everything from the theme.
+
+When `hueStyle` is set, the old options are ignored.
+
 ## CSS variables of the card
 
 **Who is affected:** themes and card-mod styles that read or set `--hue-background`, `--hue-text-color`, `--hue-box-shadow`, `--hue-light-background`, `--hue-light-text-color` or `--hue-light-box-shadow`.

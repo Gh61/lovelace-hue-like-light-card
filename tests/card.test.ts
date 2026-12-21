@@ -127,7 +127,7 @@ describe('Card', () => {
         card.setConfig({
             type: 'custom:' + Consts.CardElementName,
             entity: 'light.test',
-            hueBorders: false,
+            hueStyle: { borders: false },
             scenes: [] // no async config init
         });
         card.hass = hass;

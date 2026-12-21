@@ -30,6 +30,9 @@ export enum ClickAction {
     HueScreen = 'hue-screen'
 }
 
+/** Part of the look taken from the Hue App (`hueStyle` option). */
+export type HueStylePart = 'borders' | 'colors' | 'offShadow';
+
 export enum SceneOrder {
     Default = 'default',
     NameAsc = 'name-asc',
@@ -314,9 +317,11 @@ export interface HueLikeLightCardConfigInterface extends HueLikeLightCardEntityC
     readonly defaultColor?: string;
     readonly offColor?: string;
     readonly hueScreenBgColor?: string;
+    readonly hueStyle?: boolean | HueStylePart[] | Partial<Record<HueStylePart, boolean>>;
+    /** @deprecated use `hueStyle` */
     readonly offShadow?: boolean;
+    /** @deprecated use `hueStyle` */
     readonly hueBorders?: boolean;
-    readonly hueColors?: boolean;
     readonly apiId?: string;
     readonly isVisible?: boolean;
     /** Support for card-mod styling */

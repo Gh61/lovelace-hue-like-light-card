@@ -21,7 +21,7 @@ export class Consts {
     public static readonly ColdColor = '#f5f5ff';
     public static readonly DefaultColor = 'warm';
     public static readonly OffColor = '#666';
-    // --hue-default-tile-off-* are set by the Hue screen when hueColors is off
+    // --hue-default-tile-off-* are set by the Hue screen when the hueStyle colors are off
     public static readonly TileOffColor = 'var(--hue-tile-off-color, var(--hue-default-tile-off-color, rgba(102, 102, 102, 0.6)))';
     public static readonly TileOffTextColor = 'var(--hue-tile-off-text-color, var(--hue-default-tile-off-text-color, #fff))';
     // same as the background of HA control buttons (ha-control-button) - translucent, works on any dialog surface
