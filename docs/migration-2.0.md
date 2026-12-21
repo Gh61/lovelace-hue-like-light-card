@@ -93,6 +93,12 @@ hueStyle:
   controls: false
 ```
 
+## Header of the Hue Screen with `offColor: theme-color`
+
+**Who is affected:** cards with `offColor: theme-color`, unless `hueScreenBgColor` is also `theme-color`.
+
+When the lights are off, the header of the Hue Screen now has the background of the Hue Screen (dark by default) instead of the card color of the theme. To take both from the theme, add `hueScreenBgColor: theme-color`.
+
 ## CSS variables of the card
 
 **Who is affected:** themes and card-mod styles that read or set `--hue-background`, `--hue-text-color`, `--hue-box-shadow`, `--hue-light-background`, `--hue-light-text-color` or `--hue-light-box-shadow`.

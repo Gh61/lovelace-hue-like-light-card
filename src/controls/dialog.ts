@@ -395,7 +395,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
     /* same color header */
     .hue-heading {
-        --hue-heading-text-color: ${unsafeCSS(ViewUtils.getHueVar('text-color', Consts.ThemeDialogHeadingColorVar))};
+        --hue-heading-text-color: ${unsafeCSS(ViewUtils.getHueVar('text-color', Consts.ThemePrimaryTextColorVar))};
         
         background:${unsafeCSS(ViewUtils.getHueVar('background', 'transparent'))};
         box-shadow:${unsafeCSS(ViewUtils.getHueVar('box-shadow'))}, 0px 5px 10px rgba(0,0,0,0.5);
