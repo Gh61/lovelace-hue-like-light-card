@@ -19,8 +19,10 @@ const HaCardActionNames: CardActionName[] = ['none', 'toggle', 'more-info', 'nav
  * Tap / hold / double-tap actions of the card.
  *
  * Resolution order for a gesture: `on_<gesture>_action` / `off_<gesture>_action` (by the state of the lights),
- * `<gesture>_action`, the deprecated `onClickAction` + `onClickData` family (mapped to the same action objects),
- * the default (`hue-screen` for tap, `more-info` for hold, `none` for double tap).
+ * `<gesture>_action`, the default (`hue-screen` for tap, `more-info` for hold, `none` for double tap).
+ *
+ * The deprecated `onClickAction` + `onClickData` family are aliases of the `on_` / `off_` options: used only when
+ * the option they stand for is not set, but they win over the general `<gesture>_action` like that option would.
  */
 export class CardActions {
     private static readonly Defaults: Record<CardGesture, CardActionConfig> = {
@@ -42,7 +44,7 @@ export class CardActions {
             }
         }
 
-        // deprecated options (removed later) - only where the current options are not set
+        // deprecated options (removed later) - only where the options replacing them are not set
         this.setDeprecated('on_tap_action', plainConfig.onClickAction, plainConfig.onClickData, 'onClickAction');
         this.setDeprecated('off_tap_action', plainConfig.offClickAction, plainConfig.offClickData, 'offClickAction');
         this.setDeprecated('on_hold_action', plainConfig.onHoldAction, plainConfig.onHoldData, 'onHoldAction');

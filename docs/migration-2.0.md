@@ -51,7 +51,7 @@ tap_action:
   action: toggle
 ```
 
-Remove the old options from the card when you add the new ones, don't combine them.
+Remove the old options from the card when you add the new ones. An old option works as the one that replaces it, so for example a forgotten `onClickAction` wins over `tap_action` when the lights are on.
 
 ## `tap_action`, `hold_action` and `double_tap_action` are no longer ignored
 

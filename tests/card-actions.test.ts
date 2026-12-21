@@ -71,6 +71,20 @@ describe('CardActions', () => {
         expect(actions.getAction('tap', true)).toStrictEqual({ action: 'none' });
     });
 
+    it('should treat the deprecated options as the on/off variants - they win over the general action', () => {
+        const actions = parse({
+            onClickAction: ClickAction.TurnOff,
+            tap_action: { action: 'toggle' },
+            offHoldAction: ClickAction.TurnOn,
+            hold_action: { action: 'none' }
+        });
+
+        expect(actions.getAction('tap', true)).toStrictEqual({ action: 'turn-off' });
+        expect(actions.getAction('tap', false)).toStrictEqual({ action: 'toggle' });
+        expect(actions.getAction('hold', true)).toStrictEqual({ action: 'none' });
+        expect(actions.getAction('hold', false)).toStrictEqual({ action: 'turn-on' });
+    });
+
     it('should treat an empty deprecated option as not set', () => {
         const actions = parse({ onClickAction: '' as ClickAction });
 
