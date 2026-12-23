@@ -115,8 +115,12 @@ border-left: 5px solid var(--hue-background);
 
 After:
 ```css
-border-left: 5px solid var(--hue-light-color, transparent);
+:host ha-card.hue-borders {
+  border-left: 5px solid var(--hue-light-color, transparent);
+}
 ```
+
+The Hue borders (`hueStyle` part `borders`) remove the border of the card, so a plain `ha-card` selector isn't strong enough for a border, use the one above. With `hueStyle: { borders: false }` a plain `ha-card` works.
 
 ## Hue Screen and card-mod themes
 
