@@ -70,12 +70,12 @@ export class ViewUtils {
     .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider::part(thumb) {
         box-shadow: ${unsafeCSS(Consts.ControlShadow)};
     }
-    /* the slider can't be moved (lights are off without allowZero) - no thumb and no value tooltip on click (tooltip part since HA 2025.10) */
+    /* the slider can't be moved (lights are off without allowZero) - no value tooltip on click (tooltip part since HA 2025.10), with the Hue controls also no thumb */
+    ha-slider.brightness-slider[disabled]::part(tooltip) {
+        display: none;
+    }
     .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider[disabled]::part(thumb) {
         visibility: hidden;
-    }
-    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider[disabled]::part(tooltip) {
-        display: none;
     }
     `;
 
