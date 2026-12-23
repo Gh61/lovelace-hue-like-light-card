@@ -596,7 +596,7 @@ By default the card and the [Hue Screen](#hue-screen) look like the official Hue
 
 | Part | On (Hue App) | Off (theme) |
 |---|---|---|
-| `borders` | rounded corners and shadow around the card, the Hue Screen and its header | borders of the theme |
+| `borders` | rounded corners and shadow around the card, rounded corners of the Hue Screen | borders of the theme |
 | `colors` | gray card when the lights are off, dark Hue Screen | theme colors; default of `offColor` and `hueScreenBgColor` is `theme-color` |
 | `controls` | white switches and sliders (not the `mushroom` slider) | switches and sliders in theme colors |
 | `offShadow` | inner shadow of the card when all lights are off | no inner shadow |

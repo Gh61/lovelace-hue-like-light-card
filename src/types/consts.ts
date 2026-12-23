@@ -53,6 +53,8 @@ export class Consts {
     ];
     public static readonly ThemePrimaryTextColorVar = 'var(--primary-text-color)';
     public static readonly ThemeSecondaryTextColorVar = 'var(--secondary-text-color)';
+    /** Border radius of the HA dialog - same fallback as ha-dialog, 28px for HA versions without --ha-border-radius-3xl. */
+    public static readonly DialogBorderRadiusVar = 'var(--ha-dialog-border-radius, var(--ha-border-radius-3xl, 28px))';
 
     // Icon size
     public static readonly IconSize:Record<KnownIconSize, number> = {

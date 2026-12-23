@@ -34,7 +34,7 @@ export class ViewUtils {
     public static readonly HueControlsClass = 'hue-controls';
 
     /**
-     * Class for the card and the Hue screen header with the Hue borders (rounded corners and shadow).
+     * Class for the card with the Hue borders (rounded corners and shadow).
      */
     public static readonly HueBordersClass = 'hue-borders';
 
