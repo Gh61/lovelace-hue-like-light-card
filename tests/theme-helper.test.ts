@@ -34,4 +34,18 @@ describe('ThemeHelper.applyTheme', () => {
         ThemeHelper.applyTheme(element, themes, Consts.ThemeDefault);
         expect(element.style.getPropertyValue('--primary-text-color')).toBe('');
     });
+
+    it('should apply the same theme again only when forced', () => {
+        const element = document.createElement('div');
+        const themes = createThemes();
+
+        ThemeHelper.applyTheme(element, themes, 'my-theme');
+        element.style.removeProperty('--primary-text-color');
+
+        expect(ThemeHelper.applyTheme(element, themes, 'my-theme')).toBe(false);
+        expect(element.style.getPropertyValue('--primary-text-color')).toBe('');
+
+        expect(ThemeHelper.applyTheme(element, themes, 'my-theme', true)).toBe(true);
+        expect(element.style.getPropertyValue('--primary-text-color')).toBe('#cdd6f4');
+    });
 });

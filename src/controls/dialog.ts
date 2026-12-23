@@ -622,8 +622,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
         // ## Content styles
         if (isFirst) {
-            // apply theme
-            ThemeHelper.applyTheme(this, this._ctrl.hass.themes, this._config.theme);
+            // apply theme - always, resetConfigStyles removed its variables (e.g. --primary-text-color) on re-show
+            ThemeHelper.applyTheme(this, this._ctrl.hass.themes, this._config.theme, /* force: */ true);
 
             // To help change themes on the fly
             ThemeHelper.setDialogThemeStyles(this, '--hue-screen-background', configBgColor.isThemeColor() || this._config.getOffColor().isThemeColor(), configBgColor.isThemeColor());

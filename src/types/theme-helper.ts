@@ -30,10 +30,11 @@ export class ThemeHelper {
 
     /** 
      * Will try to apply theme on given element. 
-     * @returns If the theme was applied (only when the theme changes).
+     * @param force Applies the theme also when it's the same (e.g. after its variables were removed from the element).
+     * @returns If the theme was applied (only when the theme changes or when forced).
      */
-    public static applyTheme(element: HTMLElement, themes: Themes, theme: string): boolean {
-        if (element.dataset.themeLocal === theme)
+    public static applyTheme(element: HTMLElement, themes: Themes, theme: string, force = false): boolean {
+        if (!force && element.dataset.themeLocal === theme)
             return false;
 
         // HA treats 'default' as its built-in theme, the card as the global theme - no theme only resets a previous local one
