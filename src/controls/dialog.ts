@@ -626,10 +626,10 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             ThemeHelper.applyTheme(this, this._ctrl.hass.themes, this._config.theme, /* force: */ true);
 
             // To help change themes on the fly
-            ThemeHelper.setDialogThemeStyles(this, '--hue-screen-background', configBgColor.isThemeColor() || this._config.getOffColor().isThemeColor(), configBgColor.isThemeColor());
+            ThemeHelper.setDialogThemeStyles(this, '--hue-screen-background', configBgColor.isThemeColor() || this._config.getDialogOffColor().isThemeColor(), configBgColor.isThemeColor());
 
             // tiles of scenes and lights that are off
-            if (this._config.hueStyle.colors) {
+            if (this._config.hueScreenStyle.colors) {
                 this.style.removeProperty('--hue-default-tile-off-color');
                 this.style.removeProperty('--hue-default-tile-off-text-color');
             }
@@ -673,9 +673,9 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             : new Background([offColor.getBaseColor()]);
 
         const bfg = ViewUtils.calculateBackAndForeground(this._ctrl, offBackground, true);
-        const shadow = ViewUtils.calculateDefaultShadow(heading, this._ctrl, this._config.hueStyle.offShadow);
+        const shadow = ViewUtils.calculateDefaultShadow(heading, this._ctrl, this._config.hueScreenStyle.offShadow);
 
-        if (this._config.hueStyle.borders) {
+        if (this._config.hueScreenStyle.borders) {
             this.style.setProperty(
                 '--ha-dialog-border-radius',
                 Consts.HueBorderRadius + 'px'
@@ -770,7 +770,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
           <ha-dialog-header slot="header" class="${classMap({
             'hue-heading': true,
             'detail-hide': true,
-            [ViewUtils.HueControlsClass]: this._config.hueStyle.controls
+            [ViewUtils.HueControlsClass]: this._config.hueScreenStyle.controls
         })}">
             <ha-icon-button
               slot="navigationIcon"
@@ -825,7 +825,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                             .isUnselected=${this._selectedLights.length && this._selectedLights.indexOf(l) === -1}
                             @selected-change=${(e: CustomEvent) => this.onLightSelected(e)}
                             .defaultColor=${this._config.getDefaultColor()}
-                            .hueControls=${this._config.hueStyle.controls}
+                            .hueControls=${this._config.hueScreenStyle.controls}
                             .hass=${this._ctrl.hass}
                             .actionHandler=${this._actionHandler}>
                         </${unsafeStatic(HueDialogLightTile.ElementName)}>`))}

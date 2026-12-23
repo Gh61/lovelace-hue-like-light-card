@@ -118,10 +118,11 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         this.liveUpdate = HueLikeLightCardConfig.getBoolean(plainConfig.liveUpdate, true);
         this.theme = plainConfig.theme || Consts.ThemeDefault;
         this.defaultColor = plainConfig.defaultColor || Consts.DefaultColor;
-        this.hueStyle = new HueStyle(plainConfig);
+        this.hueStyle = HueStyle.forCard(plainConfig);
+        this.hueScreenStyle = HueStyle.forHueScreen(plainConfig, this.hueStyle);
         this.offColor = plainConfig.offColor || (this.hueStyle.colors ? Consts.OffColor : ColorExtended.ThemeColor);
-        this.dialogOffColor = plainConfig.offColor || (this.hueStyle.colors ? Consts.DialogOffColor : ColorExtended.ThemeColor);
-        this.hueScreenBgColor = plainConfig.hueScreenBgColor || (this.hueStyle.colors ? Consts.DialogBgColor : ColorExtended.ThemeColor);
+        this.dialogOffColor = plainConfig.offColor || (this.hueScreenStyle.colors ? Consts.DialogOffColor : ColorExtended.ThemeColor);
+        this.hueScreenBgColor = plainConfig.hueScreenBgColor || (this.hueScreenStyle.colors ? Consts.DialogBgColor : ColorExtended.ThemeColor);
         this.apiId = plainConfig.apiId;
         this.isVisible = HueLikeLightCardConfig.getBoolean(plainConfig.isVisible, true);
 
@@ -276,7 +277,10 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     public readonly liveUpdate: boolean;
     public readonly theme: string;
     public readonly defaultColor: string;
+    /** Style of the card. */
     public readonly hueStyle: HueStyle;
+    /** Style of the Hue screen. */
+    public readonly hueScreenStyle: HueStyle;
     public readonly offColor: string;
     /** offColor for the Hue screen heading (its Hue App default is darker than the card's). */
     private readonly dialogOffColor: string;

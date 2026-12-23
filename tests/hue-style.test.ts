@@ -1,8 +1,15 @@
 import { HueStyle } from '../src/types/hue-style';
 import { HueLikeLightCardConfigInterface, HueStylePart } from '../src/types/types-config';
 
-function createStyle(config: Omit<HueLikeLightCardConfigInterface, 'hueStyle'> & { hueStyle?: unknown }): Record<HueStylePart, boolean> {
-    return { ...new HueStyle(config as HueLikeLightCardConfigInterface) };
+type PlainConfig = Omit<HueLikeLightCardConfigInterface, 'hueStyle' | 'hueScreenStyle'> & { hueStyle?: unknown, hueScreenStyle?: unknown };
+
+function createStyle(config: PlainConfig): Record<HueStylePart, boolean> {
+    return { ...HueStyle.forCard(config as HueLikeLightCardConfigInterface) };
+}
+
+function createScreenStyle(config: PlainConfig): Record<HueStylePart, boolean> {
+    const plainConfig = config as HueLikeLightCardConfigInterface;
+    return { ...HueStyle.forHueScreen(plainConfig, HueStyle.forCard(plainConfig)) };
 }
 
 const all = { borders: true, colors: true, controls: true, offShadow: true };
@@ -65,5 +72,32 @@ describe('HueStyle', () => {
         expect(createStyle({ hueStyle: true, hueBorders: false, offShadow: false })).toStrictEqual(all);
         expect(createStyle({ hueStyle: ['colors'], hueBorders: true })).toStrictEqual({ ...none, colors: true });
         expect(warnSpy).toHaveBeenCalledTimes(3);
+    });
+
+    describe('Hue screen', () => {
+        it('should take the style of the card when hueScreenStyle is not set', () => {
+            expect(createScreenStyle({})).toStrictEqual(all);
+            expect(createScreenStyle({ hueStyle: ['controls'] })).toStrictEqual({ ...none, controls: true });
+            expect(createScreenStyle({ hueStyle: { colors: false } })).toStrictEqual({ ...all, colors: false });
+            expect(createScreenStyle({ hueBorders: false })).toStrictEqual({ ...all, borders: false });
+        });
+
+        it('should take nothing from the card when hueScreenStyle is set', () => {
+            expect(createScreenStyle({ hueStyle: false, hueScreenStyle: true })).toStrictEqual(all);
+            expect(createScreenStyle({ hueStyle: true, hueScreenStyle: false })).toStrictEqual(none);
+            expect(createScreenStyle({ hueStyle: false, hueScreenStyle: ['borders'] })).toStrictEqual({ ...none, borders: true });
+            expect(createScreenStyle({ hueStyle: false, hueScreenStyle: { colors: false } })).toStrictEqual({ ...all, colors: false });
+            expect(createScreenStyle({ hueBorders: false, offShadow: false, hueScreenStyle: {} })).toStrictEqual(all);
+        });
+
+        it('should not change the style of the card', () => {
+            expect(createStyle({ hueStyle: ['colors'], hueScreenStyle: false })).toStrictEqual({ ...none, colors: true });
+        });
+
+        it('should name hueScreenStyle in the errors', () => {
+            expect(() => createScreenStyle({ hueScreenStyle: ['border'] })).toThrow(/^hueScreenStyle: part 'border' was not recognized/);
+            expect(() => createScreenStyle({ hueScreenStyle: 'off' })).toThrow(/^hueScreenStyle must be/);
+            expect(() => createScreenStyle({ hueScreenStyle: { colors: 1 } })).toThrow(/^hueScreenStyle: 'colors' must be true or false/);
+        });
     });
 });

@@ -233,7 +233,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td><a href="#colorextended">ColorExtended</a></td>
     <td>no</td>
     <td>1.0.0</td>
-    <td><code>'#666'</code><br/>(<code>'#363636'</code> for <a href="#hue-screen">Hue Screen</a>;<br/><code>theme-color</code> with <a href="#hue-style"><code>hueStyle</code></a> <code>colors</code> off)</td>
+    <td><code>'#666'</code><br/>(<code>'#363636'</code> for <a href="#hue-screen">Hue Screen</a>;<br/><code>theme-color</code> with <a href="#hue-style"><code>hueStyle</code></a> <code>colors</code> off;<br/>Hue Screen: with <a href="#hue-screen-style"><code>hueScreenStyle</code></a> <code>colors</code> off)</td>
     <td>
       The color of the pane, when all lights are off.
       When set, also used in <a href="#hue-screen">Hue Screen</a> header (recommended setting also <code>hueScreenBgColor</code> accordingly).
@@ -244,7 +244,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td><a href="#colorextended">ColorExtended</a></td>
     <td>no</td>
     <td>1.1.0</td>
-    <td><code>'#171717'</code><br/>(<code>theme-color</code> with <a href="#hue-style"><code>hueStyle</code></a> <code>colors</code> off)</td>
+    <td><code>'#171717'</code><br/>(<code>theme-color</code> with <a href="#hue-screen-style"><code>hueScreenStyle</code></a> <code>colors</code> off)</td>
     <td>
       Background color of <a href="#hue-screen">Hue Screen</a>
     </td>
@@ -272,6 +272,14 @@ Some of these options may not be in the latest version. Please always check the 
     <td>2.0.0</td>
     <td><code>true</code></td>
     <td>Which parts look like the Hue App, the others are taken from the current Home Assistant theme. See <a href="#hue-style">Hue style</a>.</td>
+  </tr>
+  <tr>
+    <td><code>hueScreenStyle</code></td>
+    <td>boolean, list or object</td>
+    <td>no</td>
+    <td>2.0.0</td>
+    <td><i>value of <code>hueStyle</code></i></td>
+    <td>Same as <code>hueStyle</code>, but only for the <a href="#hue-screen">Hue Screen</a>. See <a href="#hue-screen-style">Hue Screen style</a>.</td>
   </tr>
   <tr>
     <td><code>offShadow</code></td>
@@ -599,7 +607,7 @@ By default the card and the [Hue Screen](#hue-screen) look like the official Hue
 | `borders` | rounded corners and shadow around the card, rounded corners of the Hue Screen | borders of the theme |
 | `colors` | gray card when the lights are off, dark Hue Screen | theme colors; default of `offColor` and `hueScreenBgColor` is `theme-color` |
 | `controls` | white switches and sliders (not the `mushroom` slider) | switches and sliders in theme colors |
-| `offShadow` | inner shadow of the card when all lights are off | no inner shadow |
+| `offShadow` | inner shadow of the card and the Hue Screen header when all lights are off | no inner shadow |
 
 Everything from the theme:
 ```yaml
@@ -621,7 +629,22 @@ hueStyle:
   controls: false
 ```
 
-When `offColor` or `hueScreenBgColor` is set, it is used regardless of `hueStyle`.
+When `offColor` or `hueScreenBgColor` is set, it is used regardless of `hueStyle` and `hueScreenStyle`.
+
+### Hue Screen style
+The Hue Screen has the same style as the card. To give it its own style, use the `hueScreenStyle` option. It has the same values and parts as `hueStyle`. When it is set, nothing is taken from `hueStyle`.
+
+The card in theme colors, the Hue Screen like in the Hue App:
+```yaml
+hueStyle: false
+hueScreenStyle: true
+```
+
+The Hue App card, the Hue Screen in theme colors:
+```yaml
+hueScreenStyle:
+  colors: false
+```
 
 ## Style variables
 *Since version 2.0.0*
@@ -1179,7 +1202,7 @@ scenes:
 Hue screen will allow you to activate [scenes](#scenes-configuration), set light colors, temp and brightness (same functionality as official Hue App).
 *Function of effects activation will come in the future.*
 
-By default the Hue Screen has the dark look of the official Hue App. To make it look like the other dialogs of your Home Assistant theme, use [`hueStyle: false`](#hue-style).
+By default the Hue Screen has the dark look of the official Hue App. To make it look like the other dialogs of your Home Assistant theme, use [`hueStyle: false`](#hue-style), or [`hueScreenStyle: false`](#hue-screen-style) for the Hue Screen only.
 
 ![Hue-Screen](/doc_img/hue-screen1.png)
 <img alt="Hue-Screen2" src="https://github.com/Gh61/lovelace-hue-like-light-card/raw/main/doc_img/hue-screen2.png" height="540" />

@@ -66,6 +66,27 @@ describe('Config parse', () => {
         expect(config.getHueScreenBgColor().isThemeColor()).toBe(true);
     });
 
+    it('parse unset Hue screen colors by the hueScreenStyle colors, the card colors by hueStyle', () => {
+        const themeScreen = new HueLikeLightCardConfig({
+            entity: 'light.test',
+            hueScreenStyle: { colors: false }
+        });
+
+        expect(themeScreen.offColor).toBe(Consts.OffColor);
+        expect(themeScreen.getDialogOffColor().isThemeColor()).toBe(true);
+        expect(themeScreen.getHueScreenBgColor().isThemeColor()).toBe(true);
+
+        const hueScreen = new HueLikeLightCardConfig({
+            entity: 'light.test',
+            hueStyle: false,
+            hueScreenStyle: ['colors']
+        });
+
+        expect(hueScreen.getOffColor().isThemeColor()).toBe(true);
+        expect(hueScreen.getDialogOffColor().toString()).toBe(new ColorExtended(Consts.DialogOffColor).toString());
+        expect(hueScreen.hueScreenBgColor).toBe(Consts.DialogBgColor);
+    });
+
     it('parse offColor and hueScreenBgColor', () => {
         const config = new HueLikeLightCardConfig({
             entity: 'light.test',
