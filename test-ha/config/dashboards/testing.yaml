@@ -70,11 +70,13 @@ views:
       - type: custom:hue-like-light-card-test
         title: Plain borders
         entity: light.ceiling_lights
-        hueBorders: false
+        hueStyle:
+          borders: false
       - type: custom:hue-like-light-card-test
         title: Theme shadow
         entity: light.ceiling_lights
-        hueBorders: false
+        hueStyle:
+          borders: false
         theme: card-shadow-test
   - title: Actions
     path: actions
