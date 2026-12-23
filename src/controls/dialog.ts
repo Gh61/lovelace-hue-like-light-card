@@ -398,11 +398,9 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         --hue-heading-text-color: ${unsafeCSS(ViewUtils.getHueVar('text-color', Consts.ThemePrimaryTextColorVar))};
         
         background:${unsafeCSS(ViewUtils.getHueVar('background', 'transparent'))};
-        box-shadow:${unsafeCSS(ViewUtils.getHueVar('box-shadow'))}, 0px 5px 10px rgba(0,0,0,0.5);
+        box-shadow:${unsafeCSS(ViewUtils.getHueVar('box-shadow'))};
         transition:${unsafeCSS(Consts.TransitionDefault)};
 
-        border-bottom-left-radius: var(--ha-dialog-border-radius, 28px);
-        border-bottom-right-radius: var(--ha-dialog-border-radius, 28px);
         padding-bottom: calc(var(--ha-dialog-border-radius, 28px) / 2);
 
         /* HA will show bottom border when scrolled down */
@@ -412,6 +410,11 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
         /* is above the backdrop */
         z-index:1;
+    }
+    .hue-heading.${unsafeCSS(ViewUtils.HueBordersClass)} {
+        box-shadow:${unsafeCSS(ViewUtils.getHueVar('box-shadow'))}, 0px 5px 10px rgba(0,0,0,0.5);
+        border-bottom-left-radius: var(--ha-dialog-border-radius, 28px);
+        border-bottom-right-radius: var(--ha-dialog-border-radius, 28px);
     }
     .hue-heading ha-icon-button,
     .hue-heading .main-title {
@@ -770,6 +773,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
           <ha-dialog-header slot="header" class="${classMap({
             'hue-heading': true,
             'detail-hide': true,
+            [ViewUtils.HueBordersClass]: this._config.hueStyle.borders,
             [ViewUtils.HueControlsClass]: this._config.hueStyle.controls
         })}">
             <ha-icon-button

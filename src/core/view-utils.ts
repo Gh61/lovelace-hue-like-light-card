@@ -34,6 +34,11 @@ export class ViewUtils {
     public static readonly HueControlsClass = 'hue-controls';
 
     /**
+     * Class for the card and the Hue screen header with the Hue borders (rounded corners and shadow).
+     */
+    public static readonly HueBordersClass = 'hue-borders';
+
+    /**
      * Styles for the switch created by createSwitch and the slider created by createSlider - compose them into the styles
      * of every element that renders them. Inside of HueControlsClass they look like in the Hue App, otherwise
      * the HA variables are inherited, so the HA elements keep their theme colors.

@@ -240,7 +240,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         background-origin: border-box;
         --hue-card-margin: 14px;
     }
-    ha-card.hue-borders
+    ha-card.${unsafeCSS(ViewUtils.HueBordersClass)}
     {
         border-radius:${Consts.HueBorderRadius}px;
         box-shadow:${unsafeCSS(ViewUtils.getHueVar('box-shadow'))}, ${unsafeCSS(Consts.HueShadow)};
@@ -445,7 +445,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             'state-on': this._ctrl.isOn(),
             'state-off': this._ctrl.isOff(),
             'state-unavailable': this._ctrl.isUnavailable(),
-            'hue-borders': this._config.hueStyle.borders,
+            [ViewUtils.HueBordersClass]: this._config.hueStyle.borders,
             [ViewUtils.HueControlsClass]: this._config.hueStyle.controls
         };
 
