@@ -1,8 +1,8 @@
 /**
  * #424 - the card reads the theme's card shadow through `--ha-card-box-shadow` instead of appending a temporary
  * `ha-card` to `document.body`: no `ha-card` is ever added to the body, the "Plain borders" card (default theme,
- * `hueBorders: false`) shows only its own inset shadow, and the "Theme shadow" card (theme `card-shadow-test`,
- * `hueBorders: false`) shows the theme's shadow on top of it. Run with `npm run ha-test -- card-shadow`.
+ * `hueStyle: { borders: false }`) shows only its own inset shadow, and the "Theme shadow" card (theme `card-shadow-test`,
+ * `hueStyle: { borders: false }`) shows the theme's shadow on top of it. Run with `npm run ha-test -- card-shadow`.
  */
 
 import { cardErrors, findDeep, openBrowser, openView } from './helpers.mjs';

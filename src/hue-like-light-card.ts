@@ -229,21 +229,21 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     // #### UI:
 
     public static override styles = [
-        ViewUtils.SwitchStyles,
+        ViewUtils.ControlStyles,
         css`
     ha-card
     {
         min-height:80px;
-        background:var(--hue-background);
+        background:${unsafeCSS(ViewUtils.getHueVar('background'))};
         position:relative;
-        box-shadow:var(--hue-card-box-shadow);
+        box-shadow:var(--hue-box-shadow, var(--hue-default-card-box-shadow));
         background-origin: border-box;
         --hue-card-margin: 14px;
     }
-    ha-card.hue-borders
+    ha-card.${unsafeCSS(ViewUtils.HueBordersClass)}
     {
         border-radius:${Consts.HueBorderRadius}px;
-        box-shadow:var(--hue-box-shadow), ${unsafeCSS(Consts.HueShadow)};
+        box-shadow:${unsafeCSS(ViewUtils.getHueVar('box-shadow'))}, ${unsafeCSS(Consts.HueShadow)};
         border:none;
     }
     ha-card div.main-info
@@ -271,14 +271,14 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         width: 70px;
         margin-left: calc(-1* var(--hue-card-margin));
         text-align: center;
-        color:var(--hue-text-color);
+        color:${unsafeCSS(ViewUtils.getHueVar('text-color'))};
         transition:${unsafeCSS(Consts.TransitionDefault)};
     }
     .text-area{
         flex-grow: 1;
         min-width: 0;
         line-height:normal;
-        color:var(--hue-text-color);
+        color:${unsafeCSS(ViewUtils.getHueVar('text-color'))};
         transition:${unsafeCSS(Consts.TransitionDefault)};
     }
     .text-area.no-switch{
@@ -342,21 +342,11 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         }
     }
 
-    private _switchColorDetected = false;
-
     // Can't be named 'updateStyles', because HA searches for that method and calls it instead of applying theme
     private updateStylesInner(forceRefresh = false): void {
         // no config or controller, do nothing
         if (!this._config || !this._ctrl)
             return;
-
-        if (!this._switchColorDetected) {
-            // Detect switch colors
-            if (this._config.showSwitch) {
-                ThemeHelper.detectSwitchColors(this);
-            }
-            this._switchColorDetected = true;
-        }
 
         const card = this.renderRoot.querySelector('ha-card') as HTMLElement;
 
@@ -376,18 +366,18 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         // FG: --primary-text-color (for off: --secondary-text-color)
 
         const bfg = ViewUtils.calculateBackAndForeground(this._ctrl, this._offBackground);
-        const shadow = ViewUtils.calculateDefaultShadow(card, this._ctrl, this._config.offShadow);
+        const shadow = ViewUtils.calculateDefaultShadow(card, this._ctrl, this._config.hueStyle.offShadow);
 
         this.style.setProperty(
-            '--hue-background',
+            '--hue-default-background',
             bfg.background?.toString() ?? Consts.ThemeCardBackgroundVar
         );
         this.style.setProperty(
-            '--hue-text-color',
+            '--hue-default-text-color',
             bfg.foreground?.toString() ?? Consts.ThemeSecondaryTextColorVar
         );
         this.style.setProperty(
-            '--hue-box-shadow',
+            '--hue-default-box-shadow',
             shadow
         );
 
@@ -407,12 +397,11 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             this.style.removeProperty('--hue-light-gradient');
         }
 
-        // the theme's card shadow under our own - read from the card itself ('none' is the HA default since 2022.11
-        // and can't be part of a shadow list)
+        // the theme's card shadow under our own - read from the card itself
         const themeShadow = card ? getComputedStyle(card).getPropertyValue('--ha-card-box-shadow').trim() : '';
         this.style.setProperty(
-            '--hue-card-box-shadow',
-            shadow && themeShadow && themeShadow !== 'none' ? `${shadow}, ${themeShadow}` : shadow
+            '--hue-default-card-box-shadow',
+            ViewUtils.addThemeShadow(shadow, themeShadow)
         );
 
         // sometimes the element is not yet displayed, so we need to calculate shadow later
@@ -456,7 +445,8 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             'state-on': this._ctrl.isOn(),
             'state-off': this._ctrl.isOff(),
             'state-unavailable': this._ctrl.isUnavailable(),
-            'hue-borders': this._config.hueBorders
+            [ViewUtils.HueBordersClass]: this._config.hueStyle.borders,
+            [ViewUtils.HueControlsClass]: this._config.hueStyle.controls
         };
 
         return html`<ha-card class="${classMap(cardClass)}">

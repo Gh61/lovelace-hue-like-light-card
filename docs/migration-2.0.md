@@ -5,7 +5,6 @@ What to check in your dashboards and themes when you update the Hue-Like Light C
 <!--
 Not decided / not merged yet - add a section when it lands on milestone/2.0:
 - minimum Home Assistant version (docs/progress.md, remaining work)
-- PR #516: calculated colors move to --hue-calculated-*, `theme: default` no longer applies the built-in HA theme, switch colors
 - #261: the brightness slider changes only the lights that are on
 -->
 
@@ -58,6 +57,70 @@ Remove the old options from the card when you add the new ones. An old option wo
 **Who is affected:** cards that already contain these options, e.g. left over from another card type.
 
 Version 1.x ignored them, version 2.0 uses them. Remove them if you don't want them. An invalid action shows an error on the card.
+
+## `hueBorders` and `offShadow`
+
+**Who is affected:** cards with `hueBorders` or `offShadow`.
+
+These options are deprecated. They still work in 2.0 (with a warning in the browser console), but they will be removed in a future version. Replace them with [`hueStyle`](../README.md#hue-style):
+
+Before:
+```yaml
+hueBorders: false
+offShadow: false
+```
+
+After:
+```yaml
+hueStyle:
+  borders: false
+  offShadow: false
+```
+
+If you also have `offColor: theme-color` and `hueScreenBgColor: theme-color`, replace all four options with `hueStyle: false`. The card then takes everything from the theme, including the switch and the slider.
+
+When `hueStyle` is set, the old options are ignored.
+
+## White switches and sliders
+
+**Who is affected:** everyone (except the `mushroom` slider).
+
+The switches and brightness sliders are white, like in the Hue App. In 1.x they had the colors of the theme. When the lights are off and the slider can't turn them on (`allowZero` is off), the slider has no handle and shows no value.
+
+To get the theme colors back:
+```yaml
+hueStyle:
+  controls: false
+```
+
+## Header of the Hue Screen with `offColor: theme-color`
+
+**Who is affected:** cards with `offColor: theme-color`, unless `hueScreenBgColor` is also `theme-color`.
+
+When the lights are off, the header of the Hue Screen now has the background of the Hue Screen (dark by default) instead of the card color of the theme. To take both from the theme, add `hueScreenBgColor: theme-color`.
+
+## CSS variables of the card
+
+**Who is affected:** themes and card-mod styles that read or set `--hue-background`, `--hue-text-color`, `--hue-box-shadow`, `--hue-light-background`, `--hue-light-text-color` or `--hue-light-box-shadow`.
+
+These variables are now only for setting your own values ([documentation](../README.md#style-variables)):
+
+- **Setting** them no longer needs `!important`. A value you set is used all the time, also when the lights are off.
+- **Reading** them doesn't work anymore, they are empty unless you set them. For the color of the lights use `--hue-light-gradient` or `--hue-light-color` ([documentation](../README.md#light-color-variables)). They are set only while the lights are on.
+
+Before:
+```css
+border-left: 5px solid var(--hue-background);
+```
+
+After:
+```css
+:host ha-card.hue-borders {
+  border-left: 5px solid var(--hue-light-color, transparent);
+}
+```
+
+The Hue borders (`hueStyle` part `borders`) remove the border of the card, so a plain `ha-card` selector isn't strong enough for a border, use the one above. With `hueStyle: { borders: false }` a plain `ha-card` works.
 
 ## Hue Screen and card-mod themes
 

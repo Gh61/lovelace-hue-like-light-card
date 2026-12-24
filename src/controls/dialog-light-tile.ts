@@ -1,5 +1,6 @@
 import { html, css, nothing, unsafeCSS, PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { classMap } from 'lit-html/directives/class-map.js';
 import { Background } from '../core/colors/background';
 import { Color } from '../core/colors/color';
 import { ViewUtils } from '../core/view-utils';
@@ -41,6 +42,10 @@ export class HueDialogLightTile extends HueDialogTile {
     @property()
     public isSelected = false;
 
+    /** Whether the switch looks like in the Hue App (see HueStyle.controls). */
+    @property()
+    public hueControls = true;
+
     @property()
     public isUnselected = false;
 
@@ -52,12 +57,12 @@ export class HueDialogLightTile extends HueDialogTile {
     public static override get styles() {
         return [
             HueDialogTile.hueDialogStyle,
-            ViewUtils.SwitchStyles,
+            ViewUtils.ControlStyles,
             css`
     .hue-tile.light{
         height: ${HueDialogTile.height + HueDialogLightTile.switchHeight}px;
-        background:var(--hue-light-background, ${unsafeCSS(Consts.TileOffColor)});
-        box-shadow:var(--hue-light-box-shadow), ${unsafeCSS(Consts.HueShadow)};
+        background:${unsafeCSS(ViewUtils.getHueVar('light-background', Consts.TileOffColor))};
+        box-shadow:${unsafeCSS(ViewUtils.getHueVar('light-box-shadow'))}, ${unsafeCSS(Consts.HueShadow)};
         transition: ${unsafeCSS(Consts.TransitionDefault)}, ${unsafeCSS(HueDialogTile.clickTransition)};
     }
 
@@ -66,7 +71,7 @@ export class HueDialogLightTile extends HueDialogTile {
     }
 
     .selector.active{
-        border: ${HueDialogLightTile.selectorWidth}px solid var(--hue-light-background, ${unsafeCSS(Consts.WarmColor)});
+        border: ${HueDialogLightTile.selectorWidth}px solid ${unsafeCSS(ViewUtils.getHueVar('light-background', Consts.WarmColor))};
         padding: ${HueDialogLightTile.selectorSpacing}px;
         border-radius: ${Consts.HueBorderRadius + HueDialogLightTile.selectorWidth + HueDialogLightTile.selectorSpacing}px;
         margin: -${HueDialogLightTile.selectorWidth + HueDialogLightTile.selectorSpacing}px
@@ -81,7 +86,7 @@ export class HueDialogLightTile extends HueDialogTile {
     }
 
     .title{
-        color: var(--hue-light-text-color, ${unsafeCSS(Consts.LightColor)});
+        color: ${unsafeCSS(ViewUtils.getHueVar('light-text-color', Consts.TileOffTextColor))};
         padding-bottom: ${HueDialogLightTile.titlePadding}px;
         font-weight: 500;
     }
@@ -95,7 +100,7 @@ export class HueDialogLightTile extends HueDialogTile {
         justify-content: center;
     }
     .icon-slot ha-icon {
-        color: var(--hue-light-text-color, ${unsafeCSS(Consts.LightColor)});
+        color: ${unsafeCSS(ViewUtils.getHueVar('light-text-color', Consts.TileOffTextColor))};
         transform: scale(${HueDialogSceneTile.iconScale});
     }
 
@@ -126,30 +131,30 @@ export class HueDialogLightTile extends HueDialogTile {
 
                 if (bfg.background) {
                     this.style.setProperty(
-                        '--hue-light-background',
+                        '--hue-default-light-background',
                         bfg.background.toString()
                     );
                 }
 
                 if (bfg.foreground) {
                     this.style.setProperty(
-                        '--hue-light-text-color',
+                        '--hue-default-light-text-color',
                         bfg.foreground.toString()
                     );
                 }
             }
             else {
                 this.style.removeProperty(
-                    '--hue-light-background'
+                    '--hue-default-light-background'
                 );
                 this.style.removeProperty(
-                    '--hue-light-text-color'
+                    '--hue-default-light-text-color'
                 );
             }
 
             const shadow = ViewUtils.calculateDefaultShadow(this, this.lightContainer, false);
             this.style.setProperty(
-                '--hue-light-box-shadow',
+                '--hue-default-light-box-shadow',
                 shadow
             );
 
@@ -235,7 +240,7 @@ export class HueDialogLightTile extends HueDialogTile {
                         <span>${title}</span>
                     </div>
                 </div>
-                <div class='switch'>
+                <div class=${classMap({ 'switch': true, [ViewUtils.HueControlsClass]: this.hueControls })}>
                     ${ViewUtils.createSwitch(this.lightContainer, noop)}
                 </div>
             </div>

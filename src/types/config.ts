@@ -8,6 +8,7 @@ import { ColorExtended } from '../core/colors/color-extended';
 import { HassTextTemplate } from '../core/hass-text-template';
 import { HueLikeLightCardEntityConfigInterface, HueLikeLightCardConfigInterface, KnownIconSize, SceneConfig, SceneOrder, SceneProvider, SliderType } from './types-config';
 import { CardActions } from './card-actions';
+import { HueStyle } from './hue-style';
 import { HassSearchLightsResult, HassWsClient } from '../core/hass-ws-client';
 import { LightingData, PresetConfig } from './types-hue-preset';
 import { MaybeArray } from './types-helpers';
@@ -117,11 +118,11 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         this.liveUpdate = HueLikeLightCardConfig.getBoolean(plainConfig.liveUpdate, true);
         this.theme = plainConfig.theme || Consts.ThemeDefault;
         this.defaultColor = plainConfig.defaultColor || Consts.DefaultColor;
-        this.offColor = plainConfig.offColor || Consts.OffColor;
-        this.wasOffColorSet = !!plainConfig.offColor;
-        this.hueScreenBgColor = plainConfig.hueScreenBgColor || Consts.DialogBgColor;
-        this.offShadow = HueLikeLightCardConfig.getBoolean(plainConfig.offShadow, true);
-        this.hueBorders = HueLikeLightCardConfig.getBoolean(plainConfig.hueBorders, true);
+        this.hueStyle = HueStyle.forCard(plainConfig);
+        this.hueScreenStyle = HueStyle.forHueScreen(plainConfig, this.hueStyle);
+        this.offColor = plainConfig.offColor || (this.hueStyle.colors ? Consts.OffColor : ColorExtended.ThemeColor);
+        this.dialogOffColor = plainConfig.offColor || (this.hueScreenStyle.colors ? Consts.DialogOffColor : ColorExtended.ThemeColor);
+        this.hueScreenBgColor = plainConfig.hueScreenBgColor || (this.hueScreenStyle.colors ? Consts.DialogBgColor : ColorExtended.ThemeColor);
         this.apiId = plainConfig.apiId;
         this.isVisible = HueLikeLightCardConfig.getBoolean(plainConfig.isVisible, true);
 
@@ -276,22 +277,20 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     public readonly liveUpdate: boolean;
     public readonly theme: string;
     public readonly defaultColor: string;
+    /** Style of the card. */
+    public readonly hueStyle: HueStyle;
+    /** Style of the Hue screen. */
+    public readonly hueScreenStyle: HueStyle;
     public readonly offColor: string;
+    /** offColor for the Hue screen heading (its Hue App default is darker than the card's). */
+    private readonly dialogOffColor: string;
     public readonly hueScreenBgColor: string;
-    public readonly offShadow: boolean;
-    public readonly hueBorders: boolean;
     public readonly apiId?: string;
     public readonly isVisible: boolean;
 
     /** Support for card-mod styling */
     public readonly style?: unknown;
     public readonly card_mod?: unknown;
-
-    /**
-     * Returns whether offColor was set in configuration.
-     * Returns false, when offColor is taken from Consts.
-     */
-    public readonly wasOffColorSet: boolean;
 
     /**
      * @returns List of unique entity identifiers
@@ -330,6 +329,13 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
      */
     public getOffColor(): ColorExtended {
         return new ColorExtended(this.offColor);
+    }
+
+    /**
+     * @returns Off color for the heading of hue-screen dialog.
+     */
+    public getDialogOffColor(): ColorExtended {
+        return new ColorExtended(this.dialogOffColor);
     }
 
     /**

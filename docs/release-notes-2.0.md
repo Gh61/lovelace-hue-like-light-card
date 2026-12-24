@@ -18,6 +18,9 @@ Existing configurations keep working, but a few things behave differently. See t
 
 - **Standard Home Assistant actions** - `tap_action`, `hold_action` and the new `double_tap_action`, with all the Home Assistant actions (`navigate`, `url`, `perform-action`, ...) and the actions of the card (`hue-screen`, `turn-on`, `turn-off`, `scene`). Each of them can be different when the lights are on and off. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#actions)
 - **Hue Screen is a native Home Assistant dialog** - it can be styled with card-mod themes like the other dialogs.
+- **Hue style or theme style** - the new `hueStyle` option decides which parts of the card look like the Hue App (borders, colors, controls, shadow) and which are taken from your Home Assistant theme. With `hueStyle: false` the Hue Screen looks like the other dialogs of the theme. The Hue Screen can also have its own style with `hueScreenStyle`. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#hue-style)
+- **White switches and sliders** like in the Hue App, visible on any color of the lights.
+- **CSS variables for themes and card-mod** - change the background, text, shadow, switch, slider and tiles, no `!important` needed. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#style-variables)
 - **Colors of the lights for card-mod** - the CSS variables `--hue-light-color` (average color of the lights) and `--hue-light-gradient`. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#light-color-variables)
 
 ## Fixed 🐞
@@ -35,4 +38,4 @@ Existing configurations keep working, but a few things behave differently. See t
 
 ## Thanks ❤️
 
-- @Pandetthe - closing of the Hue Screen ([#517](https://github.com/Gh61/lovelace-hue-like-light-card/pull/517)), color variables ([#519](https://github.com/Gh61/lovelace-hue-like-light-card/pull/519))
+- @Pandetthe - closing of the Hue Screen ([#517](https://github.com/Gh61/lovelace-hue-like-light-card/pull/517)), theme styling ([#516](https://github.com/Gh61/lovelace-hue-like-light-card/pull/516)), color variables ([#519](https://github.com/Gh61/lovelace-hue-like-light-card/pull/519))

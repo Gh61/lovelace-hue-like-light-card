@@ -1,3 +1,4 @@
+import { ColorExtended } from '../src/core/colors/color-extended';
 import { HueLikeLightCardConfig } from '../src/types/config';
 import { Consts } from '../src/types/consts';
 import { HueLikeLightCardConfigInterface, KnownIconSize, SceneProvider } from '../src/types/types-config';
@@ -41,6 +42,62 @@ describe('Config parse', () => {
         });
 
         expect(config.sceneProvider).toStrictEqual([]);
+    });
+
+    // Colors
+    it('parse unset offColor and hueScreenBgColor as Hue App colors', () => {
+        const config = new HueLikeLightCardConfig({
+            entity: 'light.test'
+        });
+
+        expect(config.offColor).toBe(Consts.OffColor);
+        expect(config.getDialogOffColor().toString()).toBe(new ColorExtended(Consts.DialogOffColor).toString());
+        expect(config.hueScreenBgColor).toBe(Consts.DialogBgColor);
+    });
+
+    it('parse unset offColor and hueScreenBgColor as theme colors when the hueStyle colors are off', () => {
+        const config = new HueLikeLightCardConfig({
+            entity: 'light.test',
+            hueStyle: { colors: false }
+        });
+
+        expect(config.getOffColor().isThemeColor()).toBe(true);
+        expect(config.getDialogOffColor().isThemeColor()).toBe(true);
+        expect(config.getHueScreenBgColor().isThemeColor()).toBe(true);
+    });
+
+    it('parse unset Hue screen colors by the hueScreenStyle colors, the card colors by hueStyle', () => {
+        const themeScreen = new HueLikeLightCardConfig({
+            entity: 'light.test',
+            hueScreenStyle: { colors: false }
+        });
+
+        expect(themeScreen.offColor).toBe(Consts.OffColor);
+        expect(themeScreen.getDialogOffColor().isThemeColor()).toBe(true);
+        expect(themeScreen.getHueScreenBgColor().isThemeColor()).toBe(true);
+
+        const hueScreen = new HueLikeLightCardConfig({
+            entity: 'light.test',
+            hueStyle: false,
+            hueScreenStyle: ['colors']
+        });
+
+        expect(hueScreen.getOffColor().isThemeColor()).toBe(true);
+        expect(hueScreen.getDialogOffColor().toString()).toBe(new ColorExtended(Consts.DialogOffColor).toString());
+        expect(hueScreen.hueScreenBgColor).toBe(Consts.DialogBgColor);
+    });
+
+    it('parse offColor and hueScreenBgColor', () => {
+        const config = new HueLikeLightCardConfig({
+            entity: 'light.test',
+            hueStyle: false,
+            offColor: '#123456',
+            hueScreenBgColor: '#171717'
+        });
+
+        expect(config.offColor).toBe('#123456');
+        expect(config.getDialogOffColor().isThemeColor()).toBe(false);
+        expect(config.getHueScreenBgColor().isThemeColor()).toBe(false);
     });
 
     // IconSize

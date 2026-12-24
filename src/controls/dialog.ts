@@ -3,7 +3,6 @@ import { html, unsafeStatic } from 'lit/static-html.js';
 import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { Background } from '../core/colors/background';
-import { Color } from '../core/colors/color';
 import { AreaLightController } from '../core/area-light-controller';
 import { ViewUtils } from '../core/view-utils';
 import { HueLikeLightCardConfig, HueLikeLightCardEntityConfigCollection } from '../types/config';
@@ -382,7 +381,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     public static override get styles() {
         return [
             HueDialog.haStyleDialog,
-            ViewUtils.SwitchStyles,
+            ViewUtils.ControlStyles,
             css`
     /* hiding controls when light detail is open */
     .detail-hide {
@@ -396,15 +395,15 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
     /* same color header */
     .hue-heading {
-        --hue-heading-text-color: var(--hue-text-color, ${unsafeCSS(Consts.ThemeDialogHeadingColorVar)});
+        --hue-heading-text-color: ${unsafeCSS(ViewUtils.getHueVar('text-color', Consts.ThemePrimaryTextColorVar))};
         
-        background:var(--hue-background, ${unsafeCSS(Consts.ThemeCardBackgroundVar)} );
-        box-shadow:var(--hue-box-shadow), 0px 5px 10px rgba(0,0,0,0.5);
+        background:${unsafeCSS(ViewUtils.getHueVar('background', 'transparent'))};
+        box-shadow:${unsafeCSS(ViewUtils.getHueVar('box-shadow'))}, 0px 5px 10px rgba(0,0,0,0.5);
         transition:${unsafeCSS(Consts.TransitionDefault)};
 
-        border-bottom-left-radius: var(--ha-dialog-border-radius, 28px);
-        border-bottom-right-radius: var(--ha-dialog-border-radius, 28px);
-        padding-bottom: calc(var(--ha-dialog-border-radius, 28px) / 2);
+        border-bottom-left-radius: ${unsafeCSS(Consts.DialogBorderRadiusVar)};
+        border-bottom-right-radius: ${unsafeCSS(Consts.DialogBorderRadiusVar)};
+        padding-bottom: calc(${unsafeCSS(Consts.DialogBorderRadiusVar)} / 2);
 
         /* HA will show bottom border when scrolled down */
         border-bottom-width: 0;
@@ -559,8 +558,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                     backdropElement.style.position = 'absolute';
                     backdropElement.style.width = '100%';
                     backdropElement.style.height = '100%';
-                    backdropElement.style.borderRadius = 'var(--ha-dialog-border-radius, 28px)'; // same as dialog
-                    backdropElement.style.background = 'var(--hue-background)';
+                    backdropElement.style.borderRadius = Consts.DialogBorderRadiusVar; // same as dialog
+                    backdropElement.style.background = ViewUtils.getHueVar('background');
                     backdropElement.style.transition = Consts.TransitionDefault;
 
                     const mask = 'linear-gradient(rgba(255, 255, 255, .25) 0%, transparent 70%)';
@@ -623,11 +622,21 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
         // ## Content styles
         if (isFirst) {
-            // apply theme
-            ThemeHelper.applyTheme(this, this._ctrl.hass.themes, this._config.theme);
+            // apply theme - always, resetConfigStyles removed its variables (e.g. --primary-text-color) on re-show
+            ThemeHelper.applyTheme(this, this._ctrl.hass.themes, this._config.theme, /* force: */ true);
 
             // To help change themes on the fly
-            ThemeHelper.setDialogThemeStyles(this, '--hue-screen-background', configBgColor.isThemeColor() || this._config.getOffColor().isThemeColor());
+            ThemeHelper.setDialogThemeStyles(this, '--hue-screen-background', configBgColor.isThemeColor() || this._config.getDialogOffColor().isThemeColor(), configBgColor.isThemeColor());
+
+            // tiles of scenes and lights that are off
+            if (this._config.hueScreenStyle.colors) {
+                this.style.removeProperty('--hue-default-tile-off-color');
+                this.style.removeProperty('--hue-default-tile-off-text-color');
+            }
+            else {
+                this.style.setProperty('--hue-default-tile-off-color', Consts.ThemeTileOffColor);
+                this.style.setProperty('--hue-default-tile-off-text-color', Consts.ThemeTileOffTextColor);
+            }
 
             let contentBg = null;
             let contentFg = null;
@@ -657,25 +666,16 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         if (!heading)
             throw new Error('Hue heading not found!');
 
-        let offBackground: Background | null;
-        // if the user sets custom off color - use it
-        if (this._config.wasOffColorSet) {
-            const offColor = this._config.getOffColor();
-            if (!offColor.isThemeColor()) {
-                offBackground = new Background([offColor.getBaseColor()]);
-            }
-            else {
-                offBackground = null;
-            }
-        }
-        else {
-            offBackground = new Background([new Color(Consts.DialogOffColor)]);
-        }
+        // theme color = no background, the theme is used
+        const offColor = this._config.getDialogOffColor();
+        const offBackground = offColor.isThemeColor()
+            ? null
+            : new Background([offColor.getBaseColor()]);
 
         const bfg = ViewUtils.calculateBackAndForeground(this._ctrl, offBackground, true);
-        const shadow = ViewUtils.calculateDefaultShadow(heading, this._ctrl, this._config.offShadow);
+        const shadow = ViewUtils.calculateDefaultShadow(heading, this._ctrl, this._config.hueScreenStyle.offShadow);
 
-        if (this._config.hueBorders) {
+        if (this._config.hueScreenStyle.borders) {
             this.style.setProperty(
                 '--ha-dialog-border-radius',
                 Consts.HueBorderRadius + 'px'
@@ -683,22 +683,23 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }
 
         this.style.setProperty(
-            '--hue-background',
-            bfg.background?.toString() ?? Consts.ThemeCardBackgroundVar
+            '--hue-default-background',
+            // theme: the heading lies on the dialog surface, like the header of HA dialogs
+            bfg.background?.toString() ?? 'transparent'
         );
         this.style.setProperty(
-            '--hue-box-shadow',
+            '--hue-default-box-shadow',
             shadow
         );
 
         if (bfg.foreground != null) {
             this.style.setProperty(
-                '--hue-text-color',
+                '--hue-default-text-color',
                 bfg.foreground.toString()
             );
         }
         else {
-            this.style.removeProperty('--hue-text-color');
+            this.style.removeProperty('--hue-default-text-color');
         }
 
         // sometimes the element is not yet displayed, so we need to calculate shadow later
@@ -766,7 +767,11 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
           .heading=${cardTitle}
           hideActions
         >
-          <ha-dialog-header slot="header" class="hue-heading detail-hide">
+          <ha-dialog-header slot="header" class="${classMap({
+            'hue-heading': true,
+            'detail-hide': true,
+            [ViewUtils.HueControlsClass]: this._config.hueScreenStyle.controls
+        })}">
             <ha-icon-button
               slot="navigationIcon"
               data-dialog="close"
@@ -820,6 +825,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                             .isUnselected=${this._selectedLights.length && this._selectedLights.indexOf(l) === -1}
                             @selected-change=${(e: CustomEvent) => this.onLightSelected(e)}
                             .defaultColor=${this._config.getDefaultColor()}
+                            .hueControls=${this._config.hueScreenStyle.controls}
                             .hass=${this._ctrl.hass}
                             .actionHandler=${this._actionHandler}>
                         </${unsafeStatic(HueDialogLightTile.ElementName)}>`))}
@@ -841,9 +847,9 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }
     }
 
-    /** Removes the style properties derived from the previous params, so a re-show with another config starts clean. */
+    /** Removes the style properties derived from the previous params, so a re-show with another config starts clean (the theme is applied after it). */
     private resetConfigStyles() {
-        ['--hue-screen-background', '--primary-text-color', '--hue-screen-back-button-color', '--ha-dialog-border-radius']
+        ['--hue-screen-background', '--primary-text-color', '--hue-screen-back-button-color', '--ha-dialog-border-radius', '--ha-dialog-surface-background']
             .forEach(property => this.style.removeProperty(property));
     }
 

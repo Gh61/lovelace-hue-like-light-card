@@ -1,10 +1,8 @@
-import { css, nothing } from 'lit';
+import { css, nothing, unsafeCSS } from 'lit';
 import { html, unsafeStatic } from 'lit/static-html.js';
-import { styleMap } from 'lit-html/directives/style-map.js';
 import { HueLikeLightCardConfig } from '../types/config';
 import { Consts } from '../types/consts';
 import { Action } from '../types/functions';
-import { ThemeHelper } from '../types/theme-helper';
 import { ILightContainer } from '../types/types-interface';
 import { Background } from './colors/background';
 import { Color } from './colors/color';
@@ -19,12 +17,70 @@ import { LiveUpdateSession } from './live-update-session';
 export class ViewUtils {
 
     /**
-     * Styles for the switch created by createSwitch - compose them into the styles of every element that renders it.
+     * Variable set by the card (light color, foreground, shadow) that themes and card-mod can override.
+     * The card writes its value to `--hue-default-<name>` and reads `--hue-<name>` first, so the public variable
+     * set anywhere (theme, card-mod, even without !important) wins over the default one.
+     * @param name Name without the prefix, e.g. 'background'.
+     * @param fallback Used when neither is set.
      */
-    public static readonly SwitchStyles = css`
+    public static getHueVar(name: string, fallback?: string): string {
+        const defaultVar = fallback ? `var(--hue-default-${name}, ${fallback})` : `var(--hue-default-${name})`;
+        return `var(--hue-${name}, ${defaultVar})`;
+    }
+
+    /**
+     * Class for the element around the switch / slider that gives them the look of the Hue App (see ControlStyles).
+     */
+    public static readonly HueControlsClass = 'hue-controls';
+
+    /**
+     * Class for the card with the Hue borders (rounded corners and shadow).
+     */
+    public static readonly HueBordersClass = 'hue-borders';
+
+    /**
+     * Styles for the switch created by createSwitch and the slider created by createSlider - compose them into the styles
+     * of every element that renders them. Inside of HueControlsClass they look like in the Hue App, otherwise
+     * the HA variables are inherited, so the HA elements keep their theme colors.
+     */
+    public static readonly ControlStyles = css`
+    .${unsafeCSS(ViewUtils.HueControlsClass)} {
+        --hue-default-switch-color: ${unsafeCSS(Consts.ControlColor)};
+        --hue-default-slider-color: ${unsafeCSS(Consts.ControlColor)};
+    }
     ha-switch {
         /* since HA 2026.5 - compensate for inner label margin */
         margin-inline-end: -0.5em;
+
+        --ha-switch-checked-thumb-background-color: ${unsafeCSS(ViewUtils.getHueVar('switch-color', 'inherit'))};
+        --ha-switch-checked-thumb-border-color: ${unsafeCSS(ViewUtils.getHueVar('switch-color', 'inherit'))};
+    }
+    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-switch {
+        --ha-switch-background-color: ${unsafeCSS(Consts.ControlTrackColor)};
+        --ha-switch-border-color: transparent;
+        --ha-switch-thumb-background-color: ${unsafeCSS(Consts.ControlColor)};
+        --ha-switch-thumb-border-color: ${unsafeCSS(Consts.ControlColor)};
+        --ha-switch-checked-background-color: ${unsafeCSS(Consts.ControlTrackColor)};
+        --ha-switch-checked-border-color: transparent;
+    }
+    ha-slider.brightness-slider {
+        --ha-slider-indicator-color: ${unsafeCSS(ViewUtils.getHueVar('slider-color', 'inherit'))};
+        --ha-slider-thumb-color: ${unsafeCSS(ViewUtils.getHueVar('slider-color', 'inherit'))};
+    }
+    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider {
+        --ha-slider-track-color: ${unsafeCSS(Consts.ControlTrackColor)};
+    }
+    /* parts since HA 2025.10 (slider) and HA 2026.5 (switch), without them there is just no shadow */
+    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-switch::part(thumb),
+    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider::part(thumb) {
+        box-shadow: ${unsafeCSS(Consts.ControlShadow)};
+    }
+    /* the slider can't be moved (lights are off without allowZero) - no value tooltip on click (tooltip part since HA 2025.10), with the Hue controls also no thumb */
+    ha-slider.brightness-slider[disabled]::part(tooltip) {
+        display: none;
+    }
+    .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider[disabled]::part(thumb) {
+        visibility: hidden;
     }
     `;
 
@@ -33,15 +89,11 @@ export class ViewUtils {
      * @param onChange Be careful - this function is called on different scope, better pack your function to arrow call.
      */
     public static createSwitch(ctrl: ILightContainer, onChange: Action, switchOnScene?: string) {
-        // To help change themes on the fly
-        const styles = ThemeHelper.getSwitchThemeStyle();
-
         return html`
         <ha-switch
             .checked=${ctrl.isOn()}
             .disabled=${ctrl.isUnavailable()}
             .haptic=true
-            style=${styleMap(styles)}
             @change=${(ev: Event) => ViewUtils.switchChanged(ev, ctrl, onChange, switchOnScene)}
         ></ha-switch>`;
     }
@@ -252,6 +304,18 @@ export class ViewUtils {
         }
 
         return `inset 0px -${position}px ${width}px -${spread}px rgba(0,0,0,${shadowDensity})`;
+    }
+
+    /**
+     * Adds shadow of the theme under the shadow of the card.
+     * @returns Only the card shadow, when the theme value can't be in a shadow list (`none`, `0`) - it would invalidate the whole list.
+     */
+    public static addThemeShadow(shadow: string, themeShadow: string): string {
+        if (!shadow || !themeShadow)
+            return shadow;
+
+        const shadows = `${shadow}, ${themeShadow}`;
+        return CSS.supports('box-shadow', shadows) ? shadows : shadow;
     }
 
     /** Will return whether hue custom icons (https://github.com/arallsopp/hass-hue-icons) are installed */

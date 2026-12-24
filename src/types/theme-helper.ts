@@ -7,72 +7,43 @@ import { Consts } from './consts';
  * Contains methods with styles, that allow changing theme of single element.
  */
 export class ThemeHelper {
-    // #region Switch styles
-
-    private static switchCheckedButtonColorVar = '--detected-switch-checked-button-color';
-    private static switchCheckedTrackColorVar = '--detected-switch-checked-track-color';
-    private static possibleSwitchCheckedButtonColors = [
-        '--switch-checked-button-color',
-        '--primary-color'
-    ];
-    private static possibleSwitchCheckedTrackColors = [
-        '--switch-checked-track-color',
-        '--switch-checked-color',
-        '--dark-primary-color'
-    ];
-
     /**
-     * @returns style variables for switches. Needs to be called with @method detectSwitchColors.
+     * Sets the dialog surface. The surface of the previous params must be removed before the theme is applied
+     * (HueDialog.resetConfigStyles) - a theme of the card sets its surface on the dialog too.
+     * @param themeSurface The dialog keeps the dialog surface of the theme (same as other HA dialogs), otherwise uses the hueBgColorVariable.
      */
-    public static getSwitchThemeStyle() {
-        const styles = {
-            '--switch-checked-button-color': `var(${ThemeHelper.switchCheckedButtonColorVar})`,
-            '--switch-checked-track-color': `var(${ThemeHelper.switchCheckedTrackColorVar})`
-        };
-        return styles;
-    }
-
-    /**
-     * Will detect and set switch color variables (for use with @method getSwitchThemeStyle)
-     */
-    public static detectSwitchColors(element: HTMLElement, force = false) {
-        ThemeHelper.detectThemeVariable(element, ThemeHelper.switchCheckedButtonColorVar, ThemeHelper.possibleSwitchCheckedButtonColors, 'switchBtnDetected', force);
-        ThemeHelper.detectThemeVariable(element, ThemeHelper.switchCheckedTrackColorVar, ThemeHelper.possibleSwitchCheckedTrackColors, 'switchTrckDetected', force);
-    }
-
-    // #endregion
-
-    public static setDialogThemeStyles(dialog: HueDialog, hueBgColorVariable: string, detectThemeBg: boolean) {
+    public static setDialogThemeStyles(dialog: HueDialog, hueBgColorVariable: string, detectThemeBg: boolean, themeSurface: boolean) {
         if (detectThemeBg) {
             // Detect theme color if needed
             ThemeHelper.detectThemeCardBackground(dialog, true, 1); // offset: 1 for dialog
         }
 
-        // To help change themes on the fly
-        dialog.style.setProperty(
-            '--ha-dialog-surface-background',
-            `var(${hueBgColorVariable}, ${Consts.ThemeCardBackgroundVar})`
-        );
+        if (!themeSurface) {
+            // To help change themes on the fly
+            dialog.style.setProperty(
+                '--ha-dialog-surface-background',
+                `var(${hueBgColorVariable})`
+            );
+        }
     }
 
     /** 
      * Will try to apply theme on given element. 
-     * @returns If the theme was applied (only when the theme changes).
+     * @param force Applies the theme also when it's the same (e.g. after its variables were removed from the element).
+     * @returns If the theme was applied (only when the theme changes or when forced).
      */
-    public static applyTheme(element: HTMLElement, themes: Themes, theme: string): boolean {
-        if (element.dataset.themeLocal === theme)
+    public static applyTheme(element: HTMLElement, themes: Themes, theme: string, force = false): boolean {
+        if (!force && element.dataset.themeLocal === theme)
             return false;
 
-        applyThemesOnElement(element, themes, theme);
+        // HA treats 'default' as its built-in theme, the card as the global theme - no theme only resets a previous local one
+        applyThemesOnElement(element, themes, theme !== Consts.ThemeDefault ? theme : undefined);
         if (theme !== Consts.ThemeDefault) {
             element.dataset.themeLocal = theme;
         }
         else {
             delete element.dataset.themeLocal;
         }
-
-        // Detect switch colors
-        ThemeHelper.detectSwitchColors(element, true);
 
         return true;
     }
