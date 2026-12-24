@@ -233,7 +233,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td><a href="#colorextended">ColorExtended</a></td>
     <td>no</td>
     <td>1.0.0</td>
-    <td><code>'#666'</code><br/>(<code>'#363636'</code> for <a href="#hue-screen">Hue Screen</a>;<br/><code>theme-color</code> with <a href="#hue-style"><code>hueStyle</code></a> <code>colors</code> off;<br/>Hue Screen: with <a href="#hue-screen-style"><code>hueScreenStyle</code></a> <code>colors</code> off)</td>
+    <td><code>'#666'</code><br/>(<code>'#363636'</code> for <a href="#hue-screen">Hue Screen</a>)</td>
     <td>
       The color of the pane, when all lights are off.
       When set, also used in <a href="#hue-screen">Hue Screen</a> header (recommended setting also <code>hueScreenBgColor</code> accordingly).
@@ -244,7 +244,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td><a href="#colorextended">ColorExtended</a></td>
     <td>no</td>
     <td>1.1.0</td>
-    <td><code>'#171717'</code><br/>(<code>theme-color</code> with <a href="#hue-screen-style"><code>hueScreenStyle</code></a> <code>colors</code> off)</td>
+    <td><code>'#171717'</code></td>
     <td>
       Background color of <a href="#hue-screen">Hue Screen</a>
     </td>
@@ -255,7 +255,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td>no</td>
     <td>1.2.1</td>
     <td><i>Global HA theme</i></td>
-    <td>Will use specific theme for this single card. Other than the current selected globally in Home Assistant.<br/>The theme changes the look of the card mainly when <a href="#hue-style"><code>hueStyle</code></a> (or <a href="#hue-screen-style"><code>hueScreenStyle</code></a> for the Hue Screen) is at least partly off.</td>
+    <td>Will use specific theme for this single card. Other than the current selected globally in Home Assistant.<br/>Usable mainly when <a href="#hue-style"><code>hueStyle</code></a> (or <a href="#hue-screen-style"><code>hueScreenStyle</code></a> for the Hue Screen) is at least partly off.</td>
   </tr>
   <tr>
     <td><s><code>disableOffShadow</code></s></td>
@@ -271,7 +271,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td>no</td>
     <td>2.0.0</td>
     <td><code>true</code></td>
-    <td>Which parts look like the Hue App, the others are taken from the current Home Assistant theme. See <a href="#hue-style">Hue style</a>.</td>
+    <td>Which parts have the native Hue look, the others are taken from the current theme. See <a href="#hue-style">Hue style</a>.</td>
   </tr>
   <tr>
     <td><code>hueScreenStyle</code></td>
@@ -559,50 +559,14 @@ card_mod:
     }
 ```
 
-## Light color variables
-*Since version 2.0.0*
-
-While the lights are on, the card sets these CSS variables, which can be used with [Card mod](https://github.com/thomasloven/lovelace-card-mod):
-
-- `--hue-light-color` - one color, the average color of all lights that are on
-- `--hue-light-gradient` - the same background as the card has: a gradient of the colors of all lights that are on (or just one color, when only one light is on). Use it in CSS `background` property, it doesn't work in `background-color`.
-
-E.g. the icon in the color of the lights, on a dark circle:
-```yaml
-type: custom:hue-like-light-card
-entity: light.office
-card_mod:
-  style: |
-    ha-card ha-icon {
-      padding: 6px 0;
-      color: var(--hue-light-color);
-      background: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.8) 95%, transparent);
-    }
-```
-
-Or the title written in the colors of the lights, on the card background of the theme:
-```yaml
-type: custom:hue-like-light-card
-area: living_room
-card_mod:
-  style: |
-    ha-card.state-on {
-      background: var(--ha-card-background, var(--card-background-color));
-      --hue-text-color: var(--primary-text-color);
-    }
-    ha-card.state-on h2 {
-      background: var(--hue-light-gradient);
-      background-clip: text;
-      color: transparent;
-    }
-```
-
 ## Hue style
 *Since version 2.0.0*
 
-By default the card and the [Hue Screen](#hue-screen) look like the official Hue App. The `hueStyle` option turns this look off, completely or only some parts of it. The parts that are off are taken from the current Home Assistant theme.
+By default the card and the [Hue Screen](#hue-screen) are styled to look like the official Hue App.
+You can change this by using the `hueStyle` and/or `hueScreenStyle` options. These options can turn the Hue styling off, completely or only some parts of it.
+The parts that are off are taken from the current Home Assistant theme.
 
-| Part | On (Hue App) | Off (theme) |
+| Part | On (Hue Style) | Off (theme) |
 |---|---|---|
 | `borders` | rounded corners and shadow around the card, rounded corners of the Hue Screen | borders of the theme |
 | `colors` | gray card when the lights are off, dark Hue Screen | theme colors; default of `offColor` and `hueScreenBgColor` is `theme-color` |
@@ -632,7 +596,10 @@ hueStyle:
 When `offColor` or `hueScreenBgColor` is set, it is used regardless of `hueStyle` and `hueScreenStyle`.
 
 ### Hue Screen style
-The Hue Screen has the same style as the card. To give it its own style, use the `hueScreenStyle` option. It has the same values and parts as `hueStyle`. When it is set, nothing is taken from `hueStyle`.
+By default the Hue Screen is styled the same way as the card - setting the `hueStyle` option also changes the look of the Hue Screen.
+If you want a different style for the Hue Screen, use the `hueScreenStyle` option.
+The setup works the same way (`true`/`false`/list/object).
+When `hueScreenStyle` is set, it's completely independent - the Hue Screen no longer reads the `hueStyle` option.
 
 The card in theme colors, the Hue Screen like in the Hue App:
 ```yaml
@@ -640,7 +607,7 @@ hueStyle: false
 hueScreenStyle: true
 ```
 
-The Hue App card, the Hue Screen in theme colors:
+Hue-styled card, the Hue Screen in theme colors:
 ```yaml
 hueScreenStyle:
   colors: false
@@ -658,8 +625,8 @@ The colors the card chooses can be changed by these CSS variables, in a theme or
 | `--hue-box-shadow` | shadow of the card and the Hue Screen header |
 | `--hue-switch-color` | switch that is on |
 | `--hue-slider-color` | brightness slider (not the `mushroom` one) |
-| `--hue-light-background`<br/>`--hue-light-text-color`<br/>`--hue-light-box-shadow` | tiles of the lights in the Hue Screen |
 | `--hue-tile-off-color`<br/>`--hue-tile-off-text-color` | tiles of scenes and of the lights that are off in the Hue Screen, controls in the light detail |
+| `--hue-light-background`<br/>`--hue-light-text-color`<br/>`--hue-light-box-shadow` | tiles of the lights in the Hue Screen |
 
 Variables set in a theme change the card and the Hue Screen, card-mod on the card changes only that card. E.g. a green slider and switch:
 ```yaml
@@ -675,12 +642,44 @@ card_mod:
 
 The variables are only for setting your own values. To use the color of the lights in your styles, see [Light color variables](#light-color-variables).
 
-**For theme authors:** to make only the cards with lights off transparent and keep the color of the lights on the others, use this in the card-mod style of the theme (`card-mod-card`) instead of setting `background`:
-```css
-:host(hue-like-light-card) ha-card.state-off {
-  --hue-background: transparent;
-  --hue-text-color: var(--primary-text-color);
-}
+## Light color variables
+*Since version 2.0.0*
+
+While the lights are on, the card sets these CSS variables, which can be used with [Card mod](https://github.com/thomasloven/lovelace-card-mod):
+
+| Variable | Value |
+|---|---|
+| `--hue-light-color` | one color, the average color of all lights that are on |
+| `--hue-light-gradient` | the same background as the lit card has: a gradient of the colors of all lights that are on.<br/>For use in CSS `background` property, doesn't work in `background-color` |
+
+E.g. the icon in the color of the lights, on a dark circle:
+```yaml
+type: custom:hue-like-light-card
+entity: light.office
+card_mod:
+  style: |
+    ha-card ha-icon {
+      padding: 6px 0;
+      color: var(--hue-light-color);
+      background: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.8) 95%, transparent);
+    }
+```
+
+Or the title written in the colors of the lights, on the card background of the theme:
+```yaml
+type: custom:hue-like-light-card
+area: living_room
+card_mod:
+  style: |
+    ha-card.state-on {
+      background: var(--ha-card-background, var(--card-background-color));
+      --hue-text-color: var(--primary-text-color);
+    }
+    ha-card.state-on h2 {
+      background: var(--hue-light-gradient);
+      background-clip: text;
+      color: transparent;
+    }
 ```
 
 ## Live updates
