@@ -847,9 +847,9 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }
     }
 
-    /** Removes the style properties derived from the previous params, so a re-show with another config starts clean. */
+    /** Removes the style properties derived from the previous params, so a re-show with another config starts clean (the theme is applied after it). */
     private resetConfigStyles() {
-        ['--hue-screen-background', '--primary-text-color', '--hue-screen-back-button-color', '--ha-dialog-border-radius']
+        ['--hue-screen-background', '--primary-text-color', '--hue-screen-back-button-color', '--ha-dialog-border-radius', '--ha-dialog-surface-background']
             .forEach(property => this.style.removeProperty(property));
     }
 
