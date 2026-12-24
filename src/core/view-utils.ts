@@ -24,8 +24,16 @@ export class ViewUtils {
      * @param fallback Used when neither is set.
      */
     public static getHueVar(name: string, fallback?: string): string {
-        const defaultVar = fallback ? `var(--hue-default-${name}, ${fallback})` : `var(--hue-default-${name})`;
-        return `var(--hue-${name}, ${defaultVar})`;
+        return `var(--hue-${name}, ${ViewUtils.getDefaultVar(name, fallback)})`;
+    }
+
+    /**
+     * Variable set by the card (`--hue-default-<name>`) without a public variable to override it.
+     * @param name Name without the prefix, e.g. 'light-background'.
+     * @param fallback Used when it's not set.
+     */
+    public static getDefaultVar(name: string, fallback?: string): string {
+        return fallback ? `var(--hue-default-${name}, ${fallback})` : `var(--hue-default-${name})`;
     }
 
     /**

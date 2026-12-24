@@ -61,8 +61,8 @@ export class HueDialogLightTile extends HueDialogTile {
             css`
     .hue-tile.light{
         height: ${HueDialogTile.height + HueDialogLightTile.switchHeight}px;
-        background:${unsafeCSS(ViewUtils.getHueVar('light-background', Consts.TileOffColor))};
-        box-shadow:${unsafeCSS(ViewUtils.getHueVar('light-box-shadow'))}, ${unsafeCSS(Consts.HueShadow)};
+        background:${unsafeCSS(ViewUtils.getDefaultVar('light-background', Consts.TileOffColor))};
+        box-shadow:${unsafeCSS(ViewUtils.getDefaultVar('light-box-shadow'))}, ${unsafeCSS(Consts.HueShadow)};
         transition: ${unsafeCSS(Consts.TransitionDefault)}, ${unsafeCSS(HueDialogTile.clickTransition)};
     }
 
@@ -71,7 +71,7 @@ export class HueDialogLightTile extends HueDialogTile {
     }
 
     .selector.active{
-        border: ${HueDialogLightTile.selectorWidth}px solid ${unsafeCSS(ViewUtils.getHueVar('light-background', Consts.WarmColor))};
+        border: ${HueDialogLightTile.selectorWidth}px solid ${unsafeCSS(ViewUtils.getDefaultVar('light-background', Consts.WarmColor))};
         padding: ${HueDialogLightTile.selectorSpacing}px;
         border-radius: ${Consts.HueBorderRadius + HueDialogLightTile.selectorWidth + HueDialogLightTile.selectorSpacing}px;
         margin: -${HueDialogLightTile.selectorWidth + HueDialogLightTile.selectorSpacing}px
@@ -86,7 +86,7 @@ export class HueDialogLightTile extends HueDialogTile {
     }
 
     .title{
-        color: ${unsafeCSS(ViewUtils.getHueVar('light-text-color', Consts.TileOffTextColor))};
+        color: ${unsafeCSS(ViewUtils.getDefaultVar('light-text-color', Consts.TileOffTextColor))};
         padding-bottom: ${HueDialogLightTile.titlePadding}px;
         font-weight: 500;
     }
@@ -100,7 +100,7 @@ export class HueDialogLightTile extends HueDialogTile {
         justify-content: center;
     }
     .icon-slot ha-icon {
-        color: ${unsafeCSS(ViewUtils.getHueVar('light-text-color', Consts.TileOffTextColor))};
+        color: ${unsafeCSS(ViewUtils.getDefaultVar('light-text-color', Consts.TileOffTextColor))};
         transform: scale(${HueDialogSceneTile.iconScale});
     }
 

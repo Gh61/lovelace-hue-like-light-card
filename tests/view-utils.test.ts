@@ -3,7 +3,14 @@ import { ViewUtils } from '../src/core/view-utils';
 describe('ViewUtils.getHueVar', () => {
     it('should prefer the public variable over the default one', () => {
         expect(ViewUtils.getHueVar('background')).toBe('var(--hue-background, var(--hue-default-background))');
-        expect(ViewUtils.getHueVar('light-background', 'red')).toBe('var(--hue-light-background, var(--hue-default-light-background, red))');
+        expect(ViewUtils.getHueVar('tile-off-color', 'red')).toBe('var(--hue-tile-off-color, var(--hue-default-tile-off-color, red))');
+    });
+});
+
+describe('ViewUtils.getDefaultVar', () => {
+    it('should use only the default variable', () => {
+        expect(ViewUtils.getDefaultVar('light-box-shadow')).toBe('var(--hue-default-light-box-shadow)');
+        expect(ViewUtils.getDefaultVar('light-background', 'red')).toBe('var(--hue-default-light-background, red)');
     });
 });
 
