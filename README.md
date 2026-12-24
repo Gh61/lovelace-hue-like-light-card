@@ -255,7 +255,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td>no</td>
     <td>1.2.1</td>
     <td><i>Global HA theme</i></td>
-    <td>Will use specific theme for this single card. Other than the current selected globally in Home Assistant.</td>
+    <td>Will use specific theme for this single card. Other than the current selected globally in Home Assistant.<br/>The theme changes the look of the card mainly when <a href="#hue-style"><code>hueStyle</code></a> (or <a href="#hue-screen-style"><code>hueScreenStyle</code></a> for the Hue Screen) is at least partly off.</td>
   </tr>
   <tr>
     <td><s><code>disableOffShadow</code></s></td>
