@@ -626,7 +626,6 @@ The colors the card chooses can be changed by these CSS variables, in a theme or
 | `--hue-switch-color` | switch that is on |
 | `--hue-slider-color` | brightness slider (not the `mushroom` one) |
 | `--hue-tile-off-color`<br/>`--hue-tile-off-text-color` | tiles of scenes and of the lights that are off in the Hue Screen, controls in the light detail |
-| `--hue-light-background`<br/>`--hue-light-text-color`<br/>`--hue-light-box-shadow` | tiles of the lights in the Hue Screen |
 
 Variables set in a theme change the card and the Hue Screen, card-mod on the card changes only that card. E.g. a green slider and switch:
 ```yaml

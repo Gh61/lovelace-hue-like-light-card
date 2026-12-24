@@ -103,10 +103,12 @@ When the lights are off, the header of the Hue Screen now has the background of 
 
 **Who is affected:** themes and card-mod styles that read or set `--hue-background`, `--hue-text-color`, `--hue-box-shadow`, `--hue-light-background`, `--hue-light-text-color` or `--hue-light-box-shadow`.
 
-These variables are now only for setting your own values ([documentation](../README.md#style-variables)):
+The variables of the card are now only for setting your own values ([documentation](../README.md#style-variables)):
 
 - **Setting** them no longer needs `!important`. A value you set is used all the time, also when the lights are off.
 - **Reading** them doesn't work anymore, they are empty unless you set them. For the color of the lights use `--hue-light-gradient` or `--hue-light-color` ([documentation](../README.md#light-color-variables)). They are set only while the lights are on.
+
+The variables of the light tiles in the Hue Screen (`--hue-light-background`, `--hue-light-text-color`, `--hue-light-box-shadow`) can't be read or set anymore. For the tiles of the lights that are off, use `--hue-tile-off-color` and `--hue-tile-off-text-color`.
 
 Before:
 ```css
