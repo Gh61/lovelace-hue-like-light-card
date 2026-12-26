@@ -2,7 +2,6 @@ import { css, nothing, PropertyValues, unsafeCSS } from 'lit';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit-html/directives/class-map.js';
-import { repeat } from 'lit/directives/repeat.js';
 import { Background } from '../core/colors/background';
 import { AreaLightController } from '../core/area-light-controller';
 import { ViewUtils } from '../core/view-utils';
@@ -26,6 +25,7 @@ import { ActionHandler } from '../core/action-handler';
 import { DisplayObserver } from '../core/display-observer';
 import { HueDialogSceneHATile } from './dialog-scene-ha-tile';
 import { horizontalScroll } from '../directives/horizontal-scroll';
+import { keyed } from '../directives/keyed';
 
 /** Parameters of the Hue screen - passed through the HA `show-dialog` event. */
 export interface HueDialogParams {
@@ -785,10 +785,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             return nothing;
         };
 
-        // one item keyed by the show - not `keyed()`, which doesn't disconnect the directives of the replaced content (lit 3.3),
-        // so every previous content would stay in memory
         /* eslint-disable @/indent */
-        return repeat([this._showId], id => id, () => html`
+        return keyed(this._showId, html`
         <ha-dialog
           .open=${this._open}
           @closed=${(ev: Event) => this.onDialogClosed(ev)}

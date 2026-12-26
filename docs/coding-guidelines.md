@@ -110,6 +110,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 | Wait until an element is displayed (has size) | `core/display-observer.ts` (`DisplayObserver`) |
 | Live updates while dragging (one call in flight, newest value wins, value pinning) | `core/live-update-session.ts` (`LiveUpdateSession`) |
 | Sequenced animations | `core/effect-queue.ts` (`HueEffectQueue`) |
+| New elements whenever a key changes | `keyed()` in `directives/keyed.ts` (not the one from Lit - it leaks the replaced content) |
 | Unique element id | `core/id-lit-element.ts` |
 | Property change notifications | `core/notify-base.ts` |
 | Console logging with categories and levels | `core/console-logger.ts` (`ConsoleLogger`), config `src/logging.json` |
