@@ -2,6 +2,7 @@ import { css, nothing, PropertyValues, unsafeCSS } from 'lit';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit-html/directives/class-map.js';
+import { repeat } from 'lit/directives/repeat.js';
 import { Background } from '../core/colors/background';
 import { AreaLightController } from '../core/area-light-controller';
 import { ViewUtils } from '../core/view-utils';
@@ -49,6 +50,8 @@ interface HueDialogHistoryState {
 /**
  * The Hue screen. Managed by the HA dialog manager: opened by the `show-dialog` event (`ActionHandler.openHueScreen`),
  * one instance per element name, re-shown with new params; HA owns the history (back closes the dialog).
+ * The instance is shared by all cards, so every show starts clean: `resetShow` drops everything of the previous one
+ * and the content is rendered into new elements.
  */
 @customElement(HueDialog.ElementName)
 export class HueDialog extends IdLitElement implements HassDialog<HueDialogParams> {
@@ -71,6 +74,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     private _ctrl: AreaLightController;
     private _actionHandler: ActionHandler;
     private _sliderSession?: LiveUpdateSession<number>;
+    /** Key of the rendered content - a new one for every show, so no element is reused for another card. */
+    private _showId = 0;
 
     // #region selectedLights
 
@@ -233,14 +238,16 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     //#region show/hide (HA dialog manager)
 
     /**
-     * Called by the HA dialog manager (the `show-dialog` event). The element stays in the DOM and is re-shown with new params.
+     * Called by the HA dialog manager (the `show-dialog` event). The element stays in the DOM and is re-shown with new params
+     * (also while it's still open - e.g. opened for another card by the API).
      */
     public showDialog(params: HueDialogParams): void {
+        this.resetShow();
+
         this._config = params.config;
         this._entitiesConfig = params.config.getEntities();
         this._ctrl = params.lightController;
         this._actionHandler = params.actionHandler;
-        this._sliderSession?.stop();
         this._sliderSession = new LiveUpdateSession<number>(this._config.liveUpdate, () => {
             this._ctrl.releaseBrightnessPreview();
             this.onChangeHandler();
@@ -254,14 +261,37 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         // register update delegate (include hass - we need to update the dialog)
         this._ctrl.registerOnPropertyChanged(this._elementId, this.onChangeHandler, /* includeHass: */ true);
 
-        this.resetConfigStyles();
         this.requestUpdate();
         this.updateComplete.then(() => {
             this.tryCreateBackdropAndLightDetail(true);
-            this._lightDetailElement!.areaController = this._ctrl; // the detail element is shared by all cards
-            this._lightDetailElement!.liveUpdate = this._config.liveUpdate;
             this.updateStylesInner(true);
         });
+    }
+
+    /**
+     * Drops everything that belongs to the previous show (listeners, state, styles and elements).
+     */
+    private resetShow() {
+        this.releaseController();
+        this.clearSelectedLights();
+
+        // created inside of the rendered content
+        this._backdropSet = false;
+        this._lightDetailElement = null;
+
+        // all styles come from the config, the theme and the lights of the card
+        this.removeAttribute('style');
+
+        this._showId++;
+    }
+
+    /**
+     * Stops everything that is bound to the light controller of the card.
+     */
+    private releaseController() {
+        this._ctrl?.unregisterOnPropertyChanged(this._elementId);
+        this._sliderSession?.stop();
+        this._displayObserver.stop();
     }
 
     /**
@@ -300,24 +330,24 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
         this._open = false;
         this.hideLightDetailInternal(true);
-        this._ctrl?.unregisterOnPropertyChanged(this._elementId);
-        this._sliderSession?.stop();
-        this._displayObserver.stop();
+        this.releaseController();
         fireEvent(this, 'dialog-closed', { dialog: this.localName });
         return true;
     }
 
-    /** ha-dialog was closed by the user (scrim, Esc, close button) - close through the HA dialog manager flow. */
-    private onDialogClosed() {
-        if (this._open) {
+    /**
+     * ha-dialog was closed by the user (scrim, Esc, close button) - close through the HA dialog manager flow.
+     */
+    private onDialogClosed(ev: Event) {
+        // the replaced ha-dialog of the previous show can finish its closing animation after the new show
+        const isCurrent = (ev.currentTarget as HTMLElement).isConnected;
+        if (this._open && isCurrent) {
             this.closeDialog();
         }
     }
 
     public override disconnectedCallback(): void {
-        this._ctrl?.unregisterOnPropertyChanged(this._elementId);
-        this._sliderSession?.stop();
-        this._displayObserver.stop();
+        this.releaseController();
         super.disconnectedCallback();
     }
 
@@ -622,18 +652,14 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
         // ## Content styles
         if (isFirst) {
-            // apply theme - always, resetConfigStyles removed its variables (e.g. --primary-text-color) on re-show
+            // apply theme - always, resetShow removed its variables
             ThemeHelper.applyTheme(this, this._ctrl.hass.themes, this._config.theme, /* force: */ true);
 
             // To help change themes on the fly
             ThemeHelper.setDialogThemeStyles(this, '--hue-screen-background', configBgColor.isThemeColor() || this._config.getDialogOffColor().isThemeColor(), configBgColor.isThemeColor());
 
             // tiles of scenes and lights that are off
-            if (this._config.hueScreenStyle.colors) {
-                this.style.removeProperty('--hue-default-tile-off-color');
-                this.style.removeProperty('--hue-default-tile-off-text-color');
-            }
-            else {
+            if (!this._config.hueScreenStyle.colors) {
                 this.style.setProperty('--hue-default-tile-off-color', Consts.ThemeTileOffColor);
                 this.style.setProperty('--hue-default-tile-off-text-color', Consts.ThemeTileOffTextColor);
             }
@@ -759,11 +785,13 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             return nothing;
         };
 
+        // one item keyed by the show - not `keyed()`, which doesn't disconnect the directives of the replaced content (lit 3.3),
+        // so every previous content would stay in memory
         /* eslint-disable @/indent */
-        return html`
+        return repeat([this._showId], id => id, () => html`
         <ha-dialog
           .open=${this._open}
-          @closed=${() => this.onDialogClosed()}
+          @closed=${(ev: Event) => this.onDialogClosed(ev)}
           .heading=${cardTitle}
           hideActions
         >
@@ -833,7 +861,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             </div>
           </div>
         </ha-dialog>
-        `;
+        `);
         /* eslint-enable @/indent */
     }
 
@@ -845,12 +873,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         if (this._open) {
             this.updateStylesInner(false);
         }
-    }
-
-    /** Removes the style properties derived from the previous params, so a re-show with another config starts clean (the theme is applied after it). */
-    private resetConfigStyles() {
-        ['--hue-screen-background', '--primary-text-color', '--hue-screen-back-button-color', '--ha-dialog-border-radius', '--ha-dialog-surface-background']
-            .forEach(property => this.style.removeProperty(property));
     }
 
     //#endregion

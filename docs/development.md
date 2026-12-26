@@ -82,7 +82,7 @@ A Claude Code cloud session has no access to the developer's Home Assistant, so 
 |---|---|
 | `npm run ha-test -- start` | Starts the Docker daemon when none runs (cloud container), pulls `ghcr.io/home-assistant/home-assistant:<homeAssistantVersion from src/ha/ha-sync.json>` when missing, starts the container with `test-ha/config` as `/config` and `./dist` as `/config/www`, waits for the dashboard and seeds the registry (floor, areas, label for the demo lights). |
 | `npm run ha-test -- smoke` | Playwright smoke test (`test-ha/browser/smoke.mjs`): all cards of the testing dashboard render, tap opens the Hue dialog, browser back closes it, no console errors. Screenshots in `test-ha/browser/out/`. |
-| `npm run ha-test -- dialog` | Playwright test of the Hue dialog lifecycle (`test-ha/browser/dialog.mjs`): open / re-open, browser back closes the light detail first and the dialog second, X / Escape leave no dialog history state, more-info stacks on the dialog, lights of the same color (merged picker markers) don't block closing from the dialog. |
+| `npm run ha-test -- dialog` | Playwright test of the Hue dialog lifecycle (`test-ha/browser/dialog.mjs`): open / re-open (with the scenes of the opening card), browser back closes the light detail first and the dialog second, X / Escape leave no dialog history state, more-info stacks on the dialog, lights of the same color (merged picker markers) don't block closing from the dialog. |
 | `npm run ha-test -- actions` | Playwright test of the card actions (`test-ha/browser/actions.mjs`, view `actions`): toggle / navigate / scene by state / double tap / deprecated options. |
 | `npm run ha-test -- area-disabled` | Playwright test of an area with a disabled light (`test-ha/browser/area-disabled.mjs`, view `styles`, #398): disables `light.bed_light` for the test, the Area card renders the remaining lights and warns in the console, the entity is enabled again at the end. |
 | `npm run ha-test -- card-shadow` | Playwright test of the card shadow (`test-ha/browser/card-shadow.mjs`, view `styles`, #424): the "Plain borders" card (default theme, `hueStyle: { borders: false }`) shows only the card's inset shadow, the "Theme shadow" card (theme `card-shadow-test` from `test-ha/config/themes/`) adds the theme's `ha-card-box-shadow`, and no `ha-card` is appended to `document.body`. |
@@ -138,7 +138,7 @@ src/
 2. HA sets `hass` → card → `AreaLightController.hass` → each `LightController.hass` → `raisePropertyChanged('hass')`.
 3. UI elements subscribe via `registerOnPropertyChanged(this._elementId, cb)` (`NotifyBase`) and re-render; they unsubscribe in `disconnectedCallback`.
 4. User interaction → controller setter → optimistic local state update → `hass.callService(...)`.
-5. Click/hold → `ActionHandler` → fires `show-dialog` for `HueDialog` (the "Hue screen", an HA-managed dialog: one element per tag, `showDialog(params)` / `closeDialog(historyState)`, HA owns the browser history) or `hass-more-info`.
+5. Click/hold → `ActionHandler` → fires `show-dialog` for `HueDialog` (the "Hue screen", an HA-managed dialog: one element per tag shared by all cards, its content is created anew for every `showDialog(params)`; `closeDialog(historyState)`, HA owns the browser history) or `hass-more-info`.
 
 ## HA source sync
 

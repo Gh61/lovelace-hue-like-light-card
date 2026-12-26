@@ -1,5 +1,7 @@
-import { HueDialog } from '../src/controls/dialog';
+import { render } from 'lit';
+import { HueDialog, HueDialogParams } from '../src/controls/dialog';
 import { ILightContainer } from '../src/types/types-interface';
+import { ViewUtils } from '../src/core/view-utils';
 import './mockup-ha-elements';
 
 /**
@@ -91,5 +93,134 @@ describe('HueDialog.closeDialog', () => {
         expect(closed).toHaveLength(1);
         expect(closed[0].detail.dialog).toBe(HueDialog.ElementName);
         expect(back).not.toHaveBeenCalled();
+    });
+});
+
+/**
+ * HA keeps one dialog element for all cards - nothing of the previous card may stay in the next show.
+ */
+describe('HueDialog.showDialog', () => {
+    const createParams = () => {
+        const registered = new Set<string>();
+        const params = {
+            config: { getEntities: () => ({}), liveUpdate: true },
+            lightController: {
+                registerOnPropertyChanged: (id: string) => registered.add(id),
+                unregisterOnPropertyChanged: (id: string) => registered.delete(id)
+            },
+            actionHandler: {}
+        } as unknown as HueDialogParams;
+        return { params, registered };
+    };
+
+    let pushState: jest.SpyInstance;
+    beforeEach(() => {
+        pushState = jest.spyOn(window.history, 'pushState').mockImplementation(() => undefined);
+    });
+    afterEach(() => pushState.mockRestore());
+
+    it('should use only the params of the new card when re-shown', () => {
+        const dialog = new HueDialog();
+        const first = createParams();
+        const second = createParams();
+
+        dialog.showDialog(first.params);
+        dialog.showDialog(second.params);
+
+        expect(dialog['_config']).toBe(second.params.config);
+        expect(dialog['_ctrl']).toBe(second.params.lightController);
+        expect(dialog['_actionHandler']).toBe(second.params.actionHandler);
+        expect(first.registered.size).toBe(0);
+        expect(second.registered.size).toBe(1);
+    });
+
+    it('should drop the state, styles and elements of the previous show', () => {
+        const dialog = new HueDialog();
+        dialog.showDialog(createParams().params);
+        const firstShowId = dialog['_showId'];
+        dialog['_selectedLights'].push({} as ILightContainer);
+        dialog['_backdropSet'] = true;
+        dialog['_lightDetailElement'] = {} as never;
+        dialog.style.setProperty('--any-theme-variable', 'red');
+
+        dialog.showDialog(createParams().params);
+
+        expect(dialog['_selectedLights']).toHaveLength(0);
+        expect(dialog['_backdropSet']).toBe(false);
+        expect(dialog['_lightDetailElement']).toBeNull();
+        expect(dialog.style).toHaveLength(0);
+        expect(dialog['_showId']).not.toBe(firstShowId); // the content is rendered into new elements
+    });
+
+    it('should ignore the late close of the replaced ha-dialog', () => {
+        const dialog = new HueDialog();
+        dialog.showDialog(createParams().params);
+        const replaced = document.createElement('div');
+        replaced.addEventListener('closed', ev => dialog['onDialogClosed'](ev));
+
+        replaced.dispatchEvent(new Event('closed'));
+
+        expect(dialog['_open']).toBe(true);
+    });
+
+    it('should close when the user closes the current ha-dialog', () => {
+        const dialog = new HueDialog();
+        dialog.showDialog(createParams().params);
+        const closeDialog = jest.spyOn(dialog, 'closeDialog').mockReturnValue(true);
+        const current = document.body.appendChild(document.createElement('div'));
+        current.addEventListener('closed', ev => dialog['onDialogClosed'](ev));
+
+        current.dispatchEvent(new Event('closed'));
+        current.remove();
+
+        expect(closeDialog).toHaveBeenCalledTimes(1);
+    });
+
+    it('should stop the slider session of the previous card', () => {
+        const dialog = new HueDialog();
+        dialog.showDialog(createParams().params);
+        const stop = jest.spyOn(dialog['_sliderSession']!, 'stop');
+
+        dialog.showDialog(createParams().params);
+
+        expect(stop).toHaveBeenCalled();
+    });
+
+    it('should render new child elements for every show, but keep them while shown', () => {
+        const createSwitch = jest.spyOn(ViewUtils, 'createSwitch').mockReturnValue('' as never);
+        const createSlider = jest.spyOn(ViewUtils, 'createSlider').mockReturnValue('' as never);
+        const createRenderParams = () => {
+            const { params } = createParams();
+            Object.assign(params.config, {
+                getTitle: () => ({ resolveToString: () => 'Card' }),
+                sceneProvider: [],
+                hueScreenStyle: {}
+            });
+            Object.assign(params.lightController, { getLights: () => [], hass: {} });
+            return params;
+        };
+        const dialog = new HueDialog();
+        const container = document.createElement('div');
+        const renderDialog = () => {
+            render(dialog['render'](), container);
+            return container.querySelector('ha-dialog');
+        };
+
+        dialog.showDialog(createRenderParams());
+        const first = renderDialog();
+        expect(first).not.toBeNull();
+        expect(renderDialog()).toBe(first);
+
+        // directives of the replaced content must be torn down too (otherwise Lit keeps the whole content in memory)
+        const scroller = first!.querySelector('.tile-scroller')!;
+        const removeListener = jest.spyOn(scroller, 'removeEventListener');
+
+        dialog.showDialog(createRenderParams());
+        expect(renderDialog()).not.toBe(first);
+        expect(container.querySelectorAll('ha-dialog')).toHaveLength(1);
+        expect(removeListener).toHaveBeenCalledWith('wheel', expect.anything());
+
+        createSwitch.mockRestore();
+        createSlider.mockRestore();
     });
 });

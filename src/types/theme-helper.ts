@@ -9,7 +9,7 @@ import { Consts } from './consts';
 export class ThemeHelper {
     /**
      * Sets the dialog surface. The surface of the previous params must be removed before the theme is applied
-     * (HueDialog.resetConfigStyles) - a theme of the card sets its surface on the dialog too.
+     * (HueDialog.resetShow) - a theme of the card sets its surface on the dialog too.
      * @param themeSurface The dialog keeps the dialog surface of the theme (same as other HA dialogs), otherwise uses the hueBgColorVariable.
      */
     public static setDialogThemeStyles(dialog: HueDialog, hueBgColorVariable: string, detectThemeBg: boolean, themeSurface: boolean) {

@@ -26,6 +26,21 @@ const dialogTitle = async () => {
     const dialogs = await findDeep(page, DialogTag);
     return dialogs.evaluate(list => list[0]?.shadowRoot?.querySelector('.main-title')?.textContent?.trim() ?? null);
 };
+/** Entities of the rendered scene tiles and of the scenes configured for the card the dialog was opened from (both sorted). */
+const dialogScenes = async () => {
+    const dialogs = await findDeep(page, DialogTag);
+    return dialogs.evaluate(list => {
+        const tiles = [...list[0].shadowRoot.querySelectorAll('.scene-tiles .tiles > *')];
+        return {
+            rendered: tiles.map(t => t._sceneConfig?.entity).sort().join(),
+            expected: list[0]._config.scenes.map(s => s.entity).sort().join()
+        };
+    });
+};
+const checkScenes = async (message) => {
+    const { rendered, expected } = await dialogScenes();
+    check(expected !== '' && rendered === expected, `${message} (${rendered || 'none'})`);
+};
 const lightTilePoint = async (index) => {
     const dialogs = await findDeep(page, DialogTag);
     return dialogs.evaluate((list, i) => {
@@ -65,6 +80,7 @@ await tap(page, await cardPoint(page, 0, '.tap-area'));
 await settle();
 check(await isDialogOpen(page), 'tap opens the Hue dialog');
 check(await dialogTitle() === 'With scenes', `dialog shows the card title (${await dialogTitle()})`);
+await checkScenes('dialog shows the scenes of the card');
 check((await historyState()).includes('dialogData'), `root level state pushed (${await historyState()})`);
 await page.screenshot({ path: join(OutDir, 'dialog-open.png') });
 
@@ -78,6 +94,7 @@ await tap(page, await cardPoint(page, 1, '.tap-area'));
 await settle();
 check(await isDialogOpen(page), 're-open from the second card');
 check(await dialogTitle() === 'Hue screen on tap', `re-opened dialog shows the new title (${await dialogTitle()})`);
+await checkScenes('re-opened dialog shows the scenes of the second card');
 
 // 3. close with the X button cleans the history
 await tap(page, await closeButtonPoint());
@@ -137,7 +154,7 @@ check(!(await isDialogOpen(page)), 'back closes the dialog afterwards');
 
 // 8. lights of the same color: their markers in the hidden light detail merge (the last added marker is active),
 // closing by the scrim must still close the dialog and the next tap must open it again.
-// The markers are created when the dialog element is created, so the view is reloaded after the colors change
+// The markers are created when the dialog is opened, so the view is reloaded after the colors change
 // (the demo lights keep their state between runs - the color is set back at the end).
 try {
     await page.evaluate(() => document.querySelector('home-assistant').hass.callService('light', 'turn_on',

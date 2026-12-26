@@ -38,6 +38,8 @@ views:
       - type: custom:hue-like-light-card-test
         title: Hue screen on tap
         entity: light.entrance_color_white_lights
+        scenes: # different from the first card - the re-opened dialog must not keep its scenes
+          - scene.bright
         offClickAction: hue-screen
         onClickAction: hue-screen
       - type: custom:hue-like-light-card-test
