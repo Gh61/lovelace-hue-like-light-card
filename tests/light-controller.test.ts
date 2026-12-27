@@ -317,6 +317,37 @@ describe('Assumed state after activating a scene', () => {
         expect(calls.slice(1).map(c => c.data.entity_id)).toEqual([ids.a, ids.b]);
         expect(jest.getTimerCount()).toBe(0);
     });
+
+    it('should turn off only the group entity when turned off before the real state is known', () => {
+        const { area, ids, calls } = activateScene('assumed_group_off', 128, true);
+
+        area.turnOff();
+
+        expect(area.isOn()).toBe(false);
+        expect(calls.slice(1).map(c => c.data.entity_id)).toEqual([ids.group]);
+    });
+
+    it('should ignore brightness changes until the real state is known', () => {
+        const { area, ids, confirmOn, calls } = activateScene('assumed_brightness', 128);
+
+        area.setBrightnessValue(20);
+        expect(calls).toHaveLength(1); // only the scene
+        expect(area.brightnessValue).toBe(50);
+
+        confirmOn(ids.b);
+        area.setBrightnessValue(20);
+        expect(calls.slice(1).map(c => c.data)).toEqual([{ entity_id: ids.b, brightness: 51 }]);
+    });
+
+    it('should not notify an unregistered listener', () => {
+        const { area, onChange } = activateScene('assumed_unregister', 128);
+        area.unregisterOnPropertyChanged('test');
+
+        jest.advanceTimersByTime(Consts.AssumedStateTimeout);
+
+        expect(area.isOn()).toBe(false);
+        expect(onChange).toHaveBeenCalledTimes(1); // only the start of the assumed state
+    });
 });
 
 describe('SceneData.getBrightnessValue', () => {

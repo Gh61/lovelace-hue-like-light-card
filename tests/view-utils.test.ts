@@ -93,6 +93,20 @@ describe('ViewUtils brightness slider', () => {
         expect(area.isOn()).toBe(false);
     });
 
+    it('should drop the waiting value when a scene is activated meanwhile', async () => {
+        const { area, slide, release, getBrightnessCalls } = createSlider('slider_scene', 'on');
+
+        slide(50);
+        await jest.advanceTimersByTimeAsync(Consts.LiveUpdateMinInterval / 2); // sent
+        release(30); // waits for the minimal interval
+        area.turnOff();
+        area.turnOn('scene.test');
+        await jest.advanceTimersByTimeAsync(Consts.AssumedStateTimeout * 2);
+
+        expect(getBrightnessCalls()).toHaveLength(2); // 50 % for both lights
+        expect(area.isOn()).toBe(false);
+    });
+
     it('should turn on all lights when they were off', async () => {
         const { release, getBrightnessCalls } = createSlider('slider_on', 'off');
 
