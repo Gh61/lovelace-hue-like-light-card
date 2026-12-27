@@ -167,6 +167,8 @@ export class ViewUtils {
         if (value == null)
             return;
 
+        const wasOn = ctrl.isOn();
+
         // 0 would turn the lights off during sliding - and sliding back up would then turn on all lights (also the ones that were off before)
         if (value > 0 && session.isEnabled) {
             // every value is shown on all controls right away, the session sends only the newest value it can
@@ -175,7 +177,7 @@ export class ViewUtils {
 
         session.update(value, v => {
             if (v > 0) {
-                return ctrl.setBrightnessValue(v, ctrl.liveUpdateMinInterval);
+                return ViewUtils.sendBrightness(ctrl, wasOn, v, ctrl.liveUpdateMinInterval);
             }
             return undefined;
         });
@@ -184,6 +186,7 @@ export class ViewUtils {
     private static sliderChanged(ev: Event, ctrl: ILightContainer, onChange: Action, session: LiveUpdateSession<number>) {
         const value = ViewUtils.getSliderValue(ev);
         if (value != null) {
+            const wasOn = ctrl.isOn();
             if (session.isEnabled) {
                 ctrl.previewBrightnessValue(value);
             }
@@ -191,7 +194,7 @@ export class ViewUtils {
             session.commit(value, v => {
                 // already sent by live update (e.g. single click fires both input and change)
                 if (v !== session.lastSentValue) {
-                    return ctrl.setBrightnessValue(v);
+                    return ViewUtils.sendBrightness(ctrl, wasOn, v);
                 }
                 return undefined;
             });
@@ -199,6 +202,17 @@ export class ViewUtils {
 
         // update styles
         onChange();
+    }
+
+    /**
+     * Sends brightness that could wait in the session. Zero is always sent - its preview already shows the lights as off.
+     * @param wasOn Whether the lights were on when the user set the value (before its preview) - when they went off meanwhile, the value is dropped (it would turn all of them on).
+     */
+    private static sendBrightness(ctrl: ILightContainer, wasOn: boolean, value: number, liveUpdateInterval?: number): Promise<void> | undefined {
+        if (value > 0 && wasOn && ctrl.isOff())
+            return undefined;
+
+        return ctrl.setBrightnessValue(value, liveUpdateInterval);
     }
 
     private static switchChanged(ev: Event, ctrl: ILightContainer, onChange: Action, switchOnScene?: string) {

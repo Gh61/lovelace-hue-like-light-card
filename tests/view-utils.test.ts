@@ -1,4 +1,10 @@
+import { HomeAssistant } from '../src/ha/types';
+import { AreaLightController } from '../src/core/area-light-controller';
+import { Color } from '../src/core/colors/color';
+import { LiveUpdateSession } from '../src/core/live-update-session';
 import { ViewUtils } from '../src/core/view-utils';
+import { Consts } from '../src/types/consts';
+import { noop } from '../src/types/functions';
 
 describe('ViewUtils.getHueVar', () => {
     it('should prefer the public variable over the default one', () => {
@@ -39,5 +45,80 @@ describe('ViewUtils.addThemeShadow', () => {
 
     it('should return an empty shadow until the card shadow is known', () => {
         expect(ViewUtils.addThemeShadow('', '0 2px 4px red')).toBe('');
+    });
+});
+
+describe('ViewUtils brightness slider', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    const createSlider = (name: string, state: 'on' | 'off') => {
+        const ids = [`light.${name}_a`, `light.${name}_b`];
+        const states = Object.fromEntries(ids.map(id => [id, { entity_id: id, state, attributes: { brightness: 255 } }]));
+        const callService = jest.fn((..._args: unknown[]) => Promise.resolve());
+        const area = new AreaLightController(ids, new Color(1, 2, 3));
+        area.hass = { states, callService } as unknown as HomeAssistant;
+
+        const session = new LiveUpdateSession<number>(true, () => area.releaseBrightnessPreview());
+        const createEvent = (value: number) => new CustomEvent('change', { detail: { value } });
+        return {
+            area,
+            slide: (value: number) => ViewUtils['sliderSliding'](createEvent(value), area, session),
+            release: (value: number) => ViewUtils['sliderChanged'](createEvent(value), area, noop, session),
+            getBrightnessCalls: () => callService.mock.calls.map(c => c[2] as { brightness?: number }).filter(d => d.brightness != null)
+        };
+    };
+
+    it('should drop the waiting value when the lights are turned off meanwhile', async () => {
+        const { area, slide, release, getBrightnessCalls } = createSlider('slider_off', 'on');
+
+        slide(50);
+        await jest.advanceTimersByTimeAsync(Consts.LiveUpdateMinInterval / 2); // sent
+        release(30); // waits for the minimal interval
+        area.turnOff();
+        await jest.advanceTimersByTimeAsync(Consts.LiveUpdateHoldTime * 2);
+
+        expect(getBrightnessCalls()).toHaveLength(2); // 50 % for both lights
+        expect(area.isOn()).toBe(false);
+    });
+
+    it('should drop the first sliding value when the lights are turned off before it is sent', async () => {
+        const { area, slide, getBrightnessCalls } = createSlider('slider_first', 'on');
+
+        slide(50);
+        area.turnOff();
+        await jest.advanceTimersByTimeAsync(Consts.LiveUpdateHoldTime * 2);
+
+        expect(getBrightnessCalls()).toEqual([]);
+        expect(area.isOn()).toBe(false);
+    });
+
+    it('should turn on all lights when they were off', async () => {
+        const { release, getBrightnessCalls } = createSlider('slider_on', 'off');
+
+        release(30);
+        await jest.advanceTimersByTimeAsync(Consts.LiveUpdateHoldTime * 2);
+
+        expect(getBrightnessCalls().map(d => d.brightness)).toEqual([77, 77]);
+    });
+
+    it('should turn on all lights when sliding up from off', async () => {
+        const { slide, release, getBrightnessCalls } = createSlider('slider_up', 'off');
+
+        slide(10);
+        slide(20);
+        release(30);
+        await jest.advanceTimersByTimeAsync(Consts.LiveUpdateHoldTime * 2);
+
+        expect(getBrightnessCalls().slice(-2).map(d => d.brightness)).toEqual([77, 77]);
+    });
+
+    it('should send zero', async () => {
+        const { release, getBrightnessCalls } = createSlider('slider_zero', 'on');
+
+        release(0);
+        await jest.advanceTimersByTimeAsync(Consts.LiveUpdateHoldTime * 2);
+
+        expect(getBrightnessCalls().map(d => d.brightness)).toEqual([0, 0]);
     });
 });

@@ -28,6 +28,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - Entities without a state (e.g. disabled ones) in an area, floor or label are skipped, the card no longer fails because of them.
 - Better performance - the card doesn't do unnecessary work before it is ready and when its styles are updated.
 - With `switchOnScene`, the lights that the scene leaves off are no longer shown as on and the brightness slider doesn't turn them on.
+- The lights no longer turn on again when you switch off the card right after moving its brightness slider.
 - Switches are aligned again, they were slightly shifted to the right since Home Assistant 2026.5.2.
 
 ## Closed issues ✅
