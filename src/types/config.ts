@@ -3,7 +3,7 @@ import { Consts } from './consts';
 import { Color } from '../core/colors/color';
 import { ColorResolver } from '../core/colors/color-resolvers';
 import { HomeAssistant } from '../ha/types';
-import { removeDuplicates, tryParseEnum } from './extensions';
+import { ensureEntityDomain, removeDuplicates, tryParseEnum } from './extensions';
 import { ColorExtended } from '../core/colors/color-extended';
 import { HassTextTemplate } from '../core/hass-text-template';
 import { HueLikeLightCardEntityConfigInterface, HueLikeLightCardConfigInterface, KnownIconSize, SceneConfig, SceneOrder, SceneProvider, SliderType } from './types-config';
@@ -105,6 +105,9 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         this.area = plainConfig.area;
         this.label = plainConfig.label;
         this.groupEntity = plainConfig.groupEntity;
+
+        this.validateEntities();
+
         this.description = plainConfig.description;
         this.iconSize = HueLikeLightCardConfig.getIconSize(plainConfig.iconSize);
         this.showSwitch = HueLikeLightCardConfig.getBoolean(plainConfig.showSwitch, true);
@@ -136,6 +139,17 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         else {
             this._isInitialized = true;
         }
+    }
+
+    /**
+     * Ensures all given entities have valid domains.
+     */
+    private validateEntities(){
+        const entityIds = this.getEntities().getIdList();
+        if (this.groupEntity) {
+            entityIds.push(this.groupEntity);
+        }
+        entityIds.forEach(id => ensureEntityDomain(id, 'light', 'switch'));
     }
 
     /**

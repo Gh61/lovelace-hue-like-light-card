@@ -18,6 +18,16 @@ describe('Config parse', () => {
         expect(config.sceneProvider).toStrictEqual([SceneProvider.HaScenes]);
     });
 
+    it('should accept only lights and switches', () => {
+        const error = 'Unsupported entity type: sensor';
+
+        expect(() => new HueLikeLightCardConfig({ entity: 'sensor.test' })).toThrow(error);
+        expect(() => new HueLikeLightCardConfig({ entities: ['light.test', 'sensor.test'] })).toThrow(error);
+        expect(() => new HueLikeLightCardConfig({ entities: [{ entity: 'sensor.test' }] })).toThrow(error);
+        expect(() => new HueLikeLightCardConfig({ entity: 'light.test', groupEntity: 'sensor.test' })).toThrow(error);
+        expect(() => new HueLikeLightCardConfig({ entities: ['light.test', 'switch.test'], groupEntity: 'light.group' })).not.toThrow();
+    });
+
     it('parse sceneProvider', () => {
         const config = new HueLikeLightCardConfig({
             entity: 'light.test',
