@@ -268,17 +268,17 @@ describe('HueDialog tile rows', () => {
     };
 
     it('should leave space for all used rows of lights under the light detail', () => {
-        expect(fitRows(844, 8, 1)).toMatchObject({ space: 200, singleRow: false });
-        expect(fitRows(844, 8, 2)).toMatchObject({ space: 355, singleRow: false });
-        expect(fitRows(844, 8, 3)).toMatchObject({ space: 510, singleRow: false });
-        expect(fitRows(844, 2, 3)).toMatchObject({ space: 355, singleRow: false });
+        expect(fitRows(844, 8, 1)).toMatchObject({ space: 185, singleRow: false });
+        expect(fitRows(844, 8, 2)).toMatchObject({ space: 340, singleRow: false });
+        expect(fitRows(844, 8, 3)).toMatchObject({ space: 495, singleRow: false });
+        expect(fitRows(844, 2, 3)).toMatchObject({ space: 340, singleRow: false });
     });
 
     it('should show the lights in a single row when there is not enough space for the light detail', () => {
-        expect(fitRows(730, 8, 3)).toMatchObject({ space: 510, singleRow: false }); // 220px left
-        expect(fitRows(729, 8, 3)).toMatchObject({ space: 200, singleRow: true });
-        expect(fitRows(390, 8, 2)).toMatchObject({ space: 200, singleRow: true });
-        expect(fitRows(390, 8, 1)).toMatchObject({ space: 200, singleRow: false });
+        expect(fitRows(745, 8, 3)).toMatchObject({ space: 495, singleRow: false }); // 250px left
+        expect(fitRows(744, 8, 3)).toMatchObject({ space: 185, singleRow: true });
+        expect(fitRows(390, 8, 2)).toMatchObject({ space: 185, singleRow: true });
+        expect(fitRows(390, 8, 1)).toMatchObject({ space: 185, singleRow: false });
     });
 
     it('should fit the rows only when the light detail opens, not when another light is selected', () => {

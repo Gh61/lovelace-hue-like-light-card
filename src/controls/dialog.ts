@@ -429,14 +429,23 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     private static readonly headerMargin = 8;
     private static readonly tileGap = 10;
     private static readonly haPadding = 24;
-    private static readonly lightRowSpace = 200;
-    private static readonly minDetailHeight = 220;
+    private static readonly bottomPadding = 10;
+    private static readonly lightRowSpace = 185;
+    private static readonly minDetailHeight = 250;
 
     public static override get styles() {
         return [
             HueDialog.haStyleDialog,
             ViewUtils.ControlStyles,
             css`
+    ha-dialog {
+        --dialog-content-padding: 0 ${HueDialog.haPadding}px ${HueDialog.bottomPadding}px;
+    }
+    /* no shadow of the scrolled content (.fade-top, .fade-bottom of ha-dialog, HA 2026.12) behind the light detail */
+    ha-dialog.detail-active {
+        --ha-color-shadow-scrollable-fade: transparent;
+    }
+
     /* hiding controls when light detail is open */
     .detail-hide {
         transition:${unsafeCSS(Consts.TransitionDefault)};
@@ -601,7 +610,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     @media all and (max-width: 450px), all and (max-height: 500px){
         .detail-active .tile-scroller.light-tiles{
             position: absolute;
-            bottom: 30px;
+            bottom: ${HueDialog.bottomPadding}px;
             width: calc(100% - ${2 * HueDialog.haPadding}px);
         }
     }
@@ -790,13 +799,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     }
 
     /**
-     * @returns Space (px) under the light detail, where the given number of light rows stays visible.
-     */
-    private static getLightsSpace(rows: number): number {
-        return HueDialog.lightRowSpace + (rows - 1) * (HueDialogLightTile.totalHeight + HueDialog.tileGap);
-    }
-
-    /**
      * Sets the height of the light detail, so the lights stay visible under it.
      * When there is not enough space left for the detail, all lights are moved to a single row.
      */
@@ -806,7 +808,9 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             return;
 
         const setHeight = (rows: number) => {
-            detail.style.height = `calc(100% - ${HueDialog.getLightsSpace(rows)}px - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px))`;
+            // space for the lights under the detail - the first row with the margins around it + the other rows
+            const lightsSpace = HueDialog.lightRowSpace + (rows - 1) * (HueDialogLightTile.totalHeight + HueDialog.tileGap);
+            detail.style.height = `calc(100% - ${lightsSpace}px - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px))`;
         };
 
         const rows = HueDialog.getUsedRows(this._ctrl.getLights().length, this._config.lightRows);
@@ -888,6 +892,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         /* eslint-disable @/indent */
         return keyed(this._showId, html`
         <ha-dialog
+          class="${classMap({ 'detail-active': this.isLightDetailOpen })}"
           .open=${this._open}
           @closed=${(ev: Event) => this.onDialogClosed(ev)}
           .heading=${cardTitle}
@@ -921,10 +926,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             </div>
             ${ViewUtils.createSlider(this._ctrl, this._config, this.onChangeHandler, this._sliderSession!)}
           </ha-dialog-header>
-          <div class="${classMap({
-            'content': true,
-            'detail-active': !!this._selectedLights.length
-        })}" tabindex="-1" dialogInitialFocus>
+          <div class="content" tabindex="-1" dialogInitialFocus>
             <div class='header detail-hide'>
                 <div class='title'>${sceneTiles.length ? localize(this._ctrl.hass, 'dialog.scenes') : nothing}</div>
             </div>
