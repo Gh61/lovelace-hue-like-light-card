@@ -67,7 +67,7 @@ With the production build, on the final state of the branch. Remove an item once
 - [ ] `theme: default` in dark mode with a custom global theme.
 - [ ] `offColor: theme-color` and `hueScreenBgColor: theme-color`, each alone and both together, with a theme that has a different dialog surface (Frosted Glass).
 - [ ] Slider without a handle and without a value when the lights are off and `allowZero` is not set.
-- [ ] card-mod theme with the README examples ("Style variables", "For theme authors") and the class `type-hue-dialog` (development builds have `type-hue-dialog-test`).
+- [ ] card-mod theme with the README examples ("Style variables") and the class `type-hue-dialog` (development builds have `type-hue-dialog-test`).
 - [ ] The oldest supported HA version (#14 above): opening and closing of the Hue screen, actions, switches and sliders.
 
 ## Planned 2.0 work without an issue
