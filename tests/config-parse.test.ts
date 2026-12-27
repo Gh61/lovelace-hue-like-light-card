@@ -178,6 +178,20 @@ describe('Config parse', () => {
         }).toThrow();
     });
 
+    // Groups
+    it('parse expandGroups', () => {
+        const scenes: string[] = [];
+
+        const unset = new HueLikeLightCardConfig({ entity: 'light.test', scenes });
+        expect(unset.expandGroups).toBe(false);
+        expect(unset.isInitialized).toBe(true);
+
+        // hass is needed to know the lights of the groups
+        const set = new HueLikeLightCardConfig({ entity: 'light.test', scenes, expandGroups: true });
+        expect(set.expandGroups).toBe(true);
+        expect(set.isInitialized).toBe(false);
+    });
+
     // LiveUpdate
     it('parse default liveUpdate', () => {
         const config = new HueLikeLightCardConfig({

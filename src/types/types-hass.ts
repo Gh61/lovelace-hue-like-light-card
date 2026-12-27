@@ -65,11 +65,17 @@ export interface HassLightAttributes extends HassEntityAttributeBase {
     /** Array [x, y] */
     xy_color?: number[];
 
-    /** Members of the group - set only on lights that represent a group (and only when the integration provides them) */
+    /** Members of the group - set only on lights that represent a group (and only when the integration provides them). Read them with `LightGroups`. */
     entity_id?: string[];
+
+    /** Members of the group or segments of the light (since HA 2026.4, only some integrations). Read them with `LightGroups`. */
+    group_entities?: string[];
 
     /** Set by the Hue integration on grouped lights (Hue room or zone) */
     is_hue_group?: boolean;
+
+    /** Set by the deCONZ integration on its lights (true for groups) */
+    is_deconz_group?: boolean;
 }
 
 export interface HassLabelInfo {

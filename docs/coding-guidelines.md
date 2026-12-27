@@ -107,6 +107,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 | Auto icons | `core/icon-helper.ts` |
 | Text templates `{{entity.attr}}` | `core/hass-text-template.ts` |
 | Light capabilities | `core/light-features.ts` |
+| Members of light groups, expanding groups | `core/light-groups.ts` (`LightGroups`) |
 | HA WebSocket queries | `core/hass-ws-client.ts` |
 | Wait until an element is displayed (has size) | `core/display-observer.ts` (`DisplayObserver`) |
 | Live updates while dragging (one call in flight, newest value wins, value pinning) | `core/live-update-session.ts` (`LiveUpdateSession`) |

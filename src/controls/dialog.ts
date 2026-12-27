@@ -804,12 +804,15 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
      */
     private fitLightRows() {
         const detail = this._lightDetailElement;
-        if (!detail)
+        const lights = this.shadowRoot?.querySelector<HTMLElement>('.light-tiles');
+        if (!detail || !lights)
             return;
 
         const setHeight = (rows: number) => {
-            // space for the lights under the detail - the first row with the margins around it + the other rows
-            const lightsSpace = HueDialog.lightRowSpace + (rows - 1) * (HueDialogLightTile.totalHeight + HueDialog.tileGap);
+            // space for the lights under the detail - the first row with the margins around it + the other rows + the scrollbar
+            // (measured - it's shown only when the lights overflow and its height depends on the browser and the system)
+            const scrollbarHeight = lights.offsetHeight - lights.clientHeight;
+            const lightsSpace = HueDialog.lightRowSpace + (rows - 1) * (HueDialogLightTile.totalHeight + HueDialog.tileGap) + scrollbarHeight;
             detail.style.height = `calc(100% - ${lightsSpace}px - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px))`;
         };
 

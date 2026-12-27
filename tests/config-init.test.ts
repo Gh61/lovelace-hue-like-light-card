@@ -1,6 +1,7 @@
+import { HassWsClient } from '../src/core/hass-ws-client';
 import { HomeAssistant } from '../src/ha/types';
 import { HueLikeLightCardConfig } from '../src/types/config';
-import { HueLikeLightCardConfigInterface, SceneOrder } from '../src/types/types-config';
+import { HueLikeLightCardConfigInterface, SceneOrder, SceneProvider } from '../src/types/types-config';
 import { HassLabelInfo, HassSearchDeviceResult } from '../src/types/types-hass';
 
 interface WsMessage {
@@ -267,5 +268,136 @@ describe('Config init', () => {
         await expect(config.init(hass)).rejects.toThrow(message);
 
         consoleError.mockRestore();
+    });
+});
+
+describe('Config init with expandGroups', () => {
+    let warnSpy: jest.SpyInstance;
+    beforeEach(() => warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined));
+    afterEach(() => warnSpy.mockRestore());
+
+    const initGroups = async (plainConfig: HueLikeLightCardConfigInterface, groups: Record<string, Record<string, unknown>>) => {
+        const { hass } = createHass();
+        Object.entries(groups).forEach(([id, attributes]) =>
+            hass.states[id] = { entity_id: id, state: 'on', attributes } as unknown as HomeAssistant['states'][string]);
+        const config = new HueLikeLightCardConfig({ sceneProvider: [], scenes: [], expandGroups: true, ...plainConfig });
+        await config.init(hass);
+        return config;
+    };
+    const living = { entity_id: ['light.living_1', 'light.living_2'] };
+
+    it('should replace groups by their lights, each of them once', async () => {
+        const config = await initGroups({ entity: 'light.house', entities: ['light.floor_1', 'light.living'] }, {
+            'light.house': { entity_id: ['light.living', 'light.party_1'] },
+            'light.living': living
+        });
+
+        expect(config.getEntities().getIdList()).toStrictEqual(['light.living_1', 'light.living_2', 'light.party_1', 'light.floor_1']);
+        expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not expand groups by default and never the groupEntity', async () => {
+        const groups = { 'light.living': living };
+        const unset = await initGroups({ entity: 'light.living', expandGroups: undefined }, groups);
+        const set = await initGroups({ entity: 'light.living', groupEntity: 'light.living' }, groups);
+
+        expect(unset.getEntities().getIdList()).toStrictEqual(['light.living']);
+        expect(set.groupEntity).toBe('light.living');
+    });
+
+    it('should know the entities before the groups were replaced', async () => {
+        const config = await initGroups({ entity: 'light.living', entities: ['light.party_1', 'light.living'] }, { 'light.living': living });
+
+        expect(config.getEntities().getIdList()).toStrictEqual(['light.living_1', 'light.living_2', 'light.party_1']);
+        expect(config.getOriginalEntityIds()).toStrictEqual(['light.living', 'light.party_1']);
+    });
+
+    it('should know the entities of a label before the groups were replaced', async () => {
+        const config = await initGroups({ entity: 'light.floor_1', label: 'Party' }, { 'light.party_1': living });
+
+        expect(config.getEntities().getIdList()).toStrictEqual(['light.floor_1', 'light.living_1', 'light.living_2']);
+        expect(config.getOriginalEntityIds()).toStrictEqual(['light.floor_1', 'light.party_1', 'light.living_1']);
+    });
+
+    it('should detect scenes from the area of the group, not from the areas of its lights', async () => {
+        const getArea = jest.spyOn(HassWsClient.prototype, 'getArea').mockImplementation(async id => `area of ${id}`);
+        const getScenes = jest.spyOn(HassWsClient.prototype, 'getScenes').mockImplementation(async area => [`scene.${area}`]);
+
+        try {
+            const config = await initGroups({ entity: 'light.living', scenes: undefined, sceneProvider: SceneProvider.HaScenes }, { 'light.living': living });
+            await new Promise(resolve => setTimeout(resolve)); // the scenes are loaded in the background
+
+            expect(config.scenes.map(s => s.entity)).toStrictEqual(['scene.area of light.living']);
+        }
+        finally {
+            getArea.mockRestore();
+            getScenes.mockRestore();
+        }
+    });
+
+    it('should keep title and icon of a light configured next to its group', async () => {
+        const config = await initGroups({ entities: [{ entity: 'light.living', title: 'Group' }, { entity: 'light.living_2', title: 'Lamp', icon: 'mdi:lamp' }] },
+            { 'light.living': living });
+        const entities = config.getEntities();
+
+        expect(entities.getIdList()).toStrictEqual(['light.living_1', 'light.living_2']);
+        expect(entities.getConfig('light.living_1').title).toBeUndefined();
+        expect(entities.getConfig('light.living_2').title).toBe('Lamp');
+        expect(entities.getConfig('light.living_2').icon).toBe('mdi:lamp');
+    });
+
+    it('should expand groups of an area and use its scenes', async () => {
+        const config = await initGroups({ area: 'Living Room', scenes: undefined }, { 'light.living_1': { entity_id: ['light.living_2', 'light.party_1'] } });
+
+        expect(config.getEntities().getIdList()).toStrictEqual(['light.living_2', 'light.party_1']);
+        expect(config.scenes.map(s => s.entity)).toStrictEqual(['scene.living_relax', 'scene.living_bright']);
+    });
+
+    it('should skip lights without a state and warn', async () => {
+        const config = await initGroups({ entity: 'light.group' }, { 'light.group': { entity_id: ['light.living_1', 'light.disabled_1'] } });
+
+        expect(config.getEntities().getIdList()).toStrictEqual(['light.living_1']);
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        expect(warnSpy.mock.calls[0][0]).toContain("Group 'light.group': skipping entities without a state (disabled?): light.disabled_1");
+    });
+
+    it.each([
+        { name: 'without members', groups: { 'light.group': { is_hue_group: true } } },
+        { name: 'with an empty list of members', groups: { 'light.group': { is_hue_group: true, entity_id: [] } } },
+        { name: 'with only itself', groups: { 'light.group': { entity_id: ['light.group'] } } },
+        { name: 'in a circle', groups: { 'light.group': { entity_id: ['light.other'] }, 'light.other': { entity_id: ['light.group'] } } }
+    ])('should keep a group $name as a light and warn', async ({ groups }) => {
+        const config = await initGroups({ entity: 'light.group' }, groups as unknown as Record<string, Record<string, unknown>>);
+
+        expect(config.getEntities().getIdList()).toStrictEqual(['light.group']);
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        expect(warnSpy.mock.calls[0][0]).toContain("Group 'light.group' can't be expanded");
+    });
+
+    it('should keep a group with only disabled lights as a light', async () => {
+        const config = await initGroups({ entity: 'light.group' }, { 'light.group': { entity_id: ['light.disabled_1'] } });
+
+        expect(config.getEntities().getIdList()).toStrictEqual(['light.group']);
+        expect(warnSpy).toHaveBeenCalledTimes(2);
+        expect(warnSpy.mock.calls[1][0]).toContain('none of its lights is available');
+    });
+
+    it('should keep a nested group without known members as a light and warn once', async () => {
+        const nested = { entity_id: ['light.living_1', 'light.nested'] };
+        const config = await initGroups({ entities: ['light.group_1', 'light.group_2'] },
+            { 'light.group_1': nested, 'light.group_2': nested, 'light.nested': { is_hue_group: true } });
+
+        expect(config.getEntities().getIdList()).toStrictEqual(['light.living_1', 'light.nested']);
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        expect(warnSpy.mock.calls[0][0]).toContain("Group 'light.nested' can't be expanded");
+    });
+
+    it.each([
+        [{ floor: 'Ground Floor' }, 'light.floor_1', 'light.floor_2'],
+        [{ label: 'Party' }, 'light.party_1', 'light.living_1']
+    ])('should expand groups of %p', async (plainConfig, group, light) => {
+        const config = await initGroups(plainConfig, { [group]: { entity_id: [light, 'light.living_2'] } });
+
+        expect(config.getEntities().getIdList()).toStrictEqual([light, 'light.living_2']);
     });
 });

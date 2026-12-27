@@ -28,10 +28,15 @@ export class AreaLightController extends NotifyBase<LightController> implements 
     private _hass: HomeAssistant;
     private _lightGroup?: LightController;
     private _lights: LightController[];
+    /** Lights that the automatic title and icon are taken from. */
+    private readonly _titleLights: LightController[];
     private _lightsFeatures: LightFeaturesCombined;
     private _defaultColor: Color;
 
-    public constructor(hass: HomeAssistant, entity_ids: string[], defaultColor: Color, lightGroupEntityId?: string) {
+    /**
+     * @param titleEntityIds Entities that the automatic title and icon are taken from, when they differ from the controlled ones (e.g. a group replaced by its lights).
+     */
+    public constructor(hass: HomeAssistant, entity_ids: string[], defaultColor: Color, lightGroupEntityId?: string, titleEntityIds = entity_ids) {
         super();
 
         // we need at least one
@@ -40,6 +45,7 @@ export class AreaLightController extends NotifyBase<LightController> implements 
 
         this._defaultColor = defaultColor;
         this._lights = entity_ids.map(e => GlobalLights.getLightContainer(e, hass));
+        this._titleLights = titleEntityIds.map(e => GlobalLights.getLightContainer(e, hass));
         this._lightsFeatures = new LightFeaturesCombined(() => this._lights.map(l => l.features));
         if (lightGroupEntityId) {
             this._lightGroup = GlobalLights.getLightContainer(lightGroupEntityId, hass);
@@ -75,11 +81,18 @@ export class AreaLightController extends NotifyBase<LightController> implements 
     }
 
     /**
+     * @returns the lights together with those used only for the title and icon.
+     */
+    private getLightsWithTitleLights(): Set<LightController> {
+        return new Set([...this._lights, ...this._titleLights]);
+    }
+
+    /**
      * Will register for changed events of the lights and of this controller (assumed state).
      */
     public override registerOnPropertyChanged(id: string, callback: Action2<(keyof LightController)[], LightController>, includeHass = false): void {
         super.registerOnPropertyChanged(id, callback, includeHass);
-        this._lights.forEach(l => l.registerOnPropertyChanged(id, callback, includeHass));
+        this.getLightsWithTitleLights().forEach(l => l.registerOnPropertyChanged(id, callback, includeHass));
     }
 
     /**
@@ -87,12 +100,12 @@ export class AreaLightController extends NotifyBase<LightController> implements 
      */
     public override unregisterOnPropertyChanged(id: string): void {
         super.unregisterOnPropertyChanged(id);
-        this._lights.forEach(l => l.unregisterOnPropertyChanged(id));
+        this.getLightsWithTitleLights().forEach(l => l.unregisterOnPropertyChanged(id));
     }
 
     public set hass(hass: HomeAssistant) {
         this._hass = hass;
-        this._lights.forEach(l => l.hass = hass);
+        this.getLightsWithTitleLights().forEach(l => l.hass = hass);
         if (this._lightGroup) {
             this._lightGroup.hass = hass;
         }
@@ -275,11 +288,8 @@ export class AreaLightController extends NotifyBase<LightController> implements 
     }
 
     public getIcon(): string {
-        if (this._lights.length === 1) {
-            return this._lights[0].getIcon() || IconHelper.getIcon(1);
-        }
-
-        return IconHelper.getIcon(this._lights.length);
+        const icon = this._titleLights.length === 1 ? this._titleLights[0].getIcon() : null;
+        return icon || IconHelper.getIcon(this._lights.length);
     }
 
     public getTitle() {
@@ -288,13 +298,13 @@ export class AreaLightController extends NotifyBase<LightController> implements 
         }
 
         let title = '';
-        for (let i = 0; i < this._lights.length && i < 3; i++) {
+        for (let i = 0; i < this._titleLights.length && i < 3; i++) {
             if (i > 0) {
                 title += ', ';
             }
-            title += this._lights[i].getTitle();
+            title += this._titleLights[i].getTitle();
         }
-        if (this._lights.length > 3)
+        if (this._titleLights.length > 3)
             title += ', ...';
 
         return new StaticTextTemplate(title);

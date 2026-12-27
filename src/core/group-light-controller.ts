@@ -2,6 +2,7 @@ import { HomeAssistant } from '../ha/types';
 import { Consts } from '../types/consts';
 import { HassLightEntity } from '../types/types-hass';
 import { LightController } from './light-controller';
+import { LightGroups } from './light-groups';
 
 /**
  * Serves as controller for a light entity that represents a group of lights (Home Assistant light group, Hue room or zone, ...).
@@ -22,7 +23,7 @@ export class GroupLightController extends LightController {
     public override set hass(value: HomeAssistant) {
         super.hass = value;
 
-        if (this._turningOnUntil && !this.getMembers(this._entity).some(m => m.state === 'off')) {
+        if (this._turningOnUntil && !this.getMembers().some(m => m.state === 'off')) {
             this._turningOnUntil = 0;
         }
     }
@@ -60,7 +61,7 @@ export class GroupLightController extends LightController {
         if (this.isOff() || Date.now() < this._turningOnUntil)
             return super.getChangeTarget();
 
-        const members = this.getMembers(this._entity);
+        const members = this.getMembers();
         const litMembers = members.filter(m => m.state === 'on');
         const isPartiallyLit = litMembers.length > 0 && members.some(m => m.state === 'off');
 
@@ -68,24 +69,13 @@ export class GroupLightController extends LightController {
     }
 
     /**
-     * @param visited IDs of the already processed entities (a light can be in more groups).
      * @returns states of all lights in the group, nested groups are replaced by their members.
      */
-    private getMembers(group: HassLightEntity, visited = new Set<string>()): HassLightEntity[] {
-        const members: HassLightEntity[] = [];
-        for (const id of group.attributes?.entity_id ?? []) {
-            const member = this._hass.states[id] as HassLightEntity | undefined;
-            if (!member || visited.has(id))
-                continue;
-
-            visited.add(id);
-            if (member.attributes?.entity_id) {
-                members.push(...this.getMembers(member, visited));
-            }
-            else {
-                members.push(member);
-            }
-        }
-        return members;
+    private getMembers(): HassLightEntity[] {
+        const groupId = this.getEntityId();
+        return LightGroups.expand(groupId, this._hass)
+            .filter(id => id !== groupId) // members are not known
+            .map(id => this._hass.states[id] as HassLightEntity | undefined)
+            .filter(member => member != null);
     }
 }

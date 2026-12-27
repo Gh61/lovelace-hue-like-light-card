@@ -14,6 +14,7 @@ import { LightingData, PresetConfig } from './types-hue-preset';
 import { MaybeArray } from './types-helpers';
 import { Action2, Func2 } from './functions';
 import { ConsoleLogger } from '../core/console-logger';
+import { LightGroups } from '../core/light-groups';
 
 const log = new ConsoleLogger('HueConfig');
 
@@ -105,6 +106,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         this.area = plainConfig.area;
         this.label = plainConfig.label;
         this.groupEntity = plainConfig.groupEntity;
+        this.expandGroups = HueLikeLightCardConfig.getBoolean(plainConfig.expandGroups, false);
 
         this.validateEntities();
 
@@ -135,7 +137,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         this.card_mod = plainConfig.card_mod;
 
         // need some init?
-        if (this._scenes == null || this.floor || this.area || this.label) {
+        if (this._scenes == null || this.floor || this.area || this.label || this.expandGroups) {
             this._isInitialized = false;
         }
         else {
@@ -292,6 +294,8 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     public readonly area?: string;
     public readonly label?: string;
     public readonly groupEntity?: string;
+    /** Replace the groups of lights by their lights (except `groupEntity`). */
+    public readonly expandGroups: boolean;
     public readonly description?: string;
     public readonly iconSize: number;
     public readonly showSwitch: boolean;
@@ -330,13 +334,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
      * @returns List of unique entity identifiers
      */
     public getEntities(): HueLikeLightCardEntityConfigCollection {
-        // create list of entities (prepend entity and then insert all entities)
-        const result: HueLikeLightCardEntityConfig[] = [];
-
-        this.entity && result.push(new HueLikeLightCardEntityConfig(this.entity));
-        this.entities && this.entities.forEach(e => {
-            result.push(new HueLikeLightCardEntityConfig(e));
-        });
+        const result = this._expandedEntities?.slice() ?? this.getConfiguredEntities();
 
         this._floorEntities && this._floorEntities.forEach(e => {
             result.push(new HueLikeLightCardEntityConfig(e));
@@ -349,6 +347,29 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         });
 
         return new HueLikeLightCardEntityConfigCollection(result);
+    }
+
+    /**
+     * The automatic title, icon and scenes of the card are taken from these entities.
+     * @returns Unique entity identifiers like in `getEntities`, but the groups are not replaced by their lights (see `expandGroups`).
+     */
+    public getOriginalEntityIds(): string[] {
+        return removeDuplicates([...this.getConfiguredEntities().map(c => c.entity), ...this._loadedEntityIds]);
+    }
+
+    /**
+     * @returns Entities from the `entity` and `entities` options.
+     */
+    private getConfiguredEntities(): HueLikeLightCardEntityConfig[] {
+        // create list of entities (prepend entity and then insert all entities)
+        const result: HueLikeLightCardEntityConfig[] = [];
+
+        this.entity && result.push(new HueLikeLightCardEntityConfig(this.entity));
+        this.entities && this.entities.forEach(e => {
+            result.push(new HueLikeLightCardEntityConfig(e));
+        });
+
+        return result;
     }
 
     /**
@@ -407,6 +428,10 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         // init is running
         this._isInitialized = true;
 
+        if (this.expandGroups) {
+            this.expandConfiguredEntities(hass);
+        }
+
         // load entities from floor if needed
         await this.tryLoadGroupInfo(hass, 'floor', this.floor,
             (client, floor) => client.getLightEntitiesFromFloor(floor),
@@ -444,11 +469,47 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         // end loading of scenes and presets
     }
 
+    // #region Expand groups
+
+    /** Entities from the `entity` and `entities` options with groups replaced by their lights (only with `expandGroups`). */
+    private _expandedEntities?: HueLikeLightCardEntityConfig[];
+
+    private expandConfiguredEntities(hass: HomeAssistant) {
+        const configured = this.getConfiguredEntities();
+        const ids = this.expandEntityIds(hass, configured.map(c => c.entity));
+        // a light configured next to its group keeps its title and icon
+        this._expandedEntities = ids.map(id => configured.find(c => c.entity === id) ?? new HueLikeLightCardEntityConfig(id));
+    }
+
+    /**
+     * @returns Unique entity identifiers with groups replaced by their lights. A group that can't be expanded is kept as a regular light.
+     */
+    private expandEntityIds(hass: HomeAssistant, entityIds: string[]): string[] {
+        const result = removeDuplicates(entityIds.flatMap(entityId => {
+            const expanded = LightGroups.expand(entityId, hass);
+            if (expanded[0] === entityId && expanded.length === 1) {
+                return expanded;
+            }
+
+            const lights = this.skipMissingEntities(hass, expanded, `Group '${entityId}'`);
+            return lights.length ? lights : [entityId];
+        }));
+
+        result.filter(id => LightGroups.isGroup(id, hass))
+            .forEach(id => log.warn(`Group '${id}' can't be expanded, none of its lights is available. It is used as a regular light.`));
+
+        return result;
+    }
+
+    // #endregion
+
     // #region Auto load entities
 
     private _floorEntities?: string[];
     private _areaEntities?: string[];
     private _labelEntities?: string[];
+    /** All entities loaded from the floor, area and label, before their groups are expanded. */
+    private readonly _loadedEntityIds: string[] = [];
 
     /**
      * Will try to load light entities of a floor, area or label from HA WS.
@@ -488,16 +549,16 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
             throw new Error(`${groupTypeTitle} '${groupName}' does not exist.`);
         }
 
-        // skip entities without a state - disabled entities are registered, but have no state (#398)
-        const missing = lightsInfo.lights.filter(id => !hass.states[id]);
-        if (missing.length) {
-            log.warn(`${groupTypeTitle} '${groupName}': skipping entities without a state (disabled?): ${missing.join(', ')}`);
-            lightsInfo.lights = lightsInfo.lights.filter(id => !missing.includes(id));
-        }
+        lightsInfo.lights = this.skipMissingEntities(hass, lightsInfo.lights, `${groupTypeTitle} '${groupName}'`);
 
         // check for at least one light entity
         if (lightsInfo.lights.length === 0) {
             throw new Error(`${groupTypeTitle} '${groupName}' has no light entities.`);
+        }
+
+        this._loadedEntityIds.push(...lightsInfo.lights);
+        if (this.expandGroups) {
+            lightsInfo.lights = this.expandEntityIds(hass, lightsInfo.lights);
         }
 
         // if no title is given, use group name
@@ -506,6 +567,19 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         }
 
         onLoaded(lightsInfo, client);
+    }
+
+    /**
+     * Disabled entities are registered, but have no state (#398).
+     * @param source - Where the entities come from (used in the warning).
+     * @returns Entity identifiers without those that have no state.
+     */
+    private skipMissingEntities(hass: HomeAssistant, entityIds: string[], source: string): string[] {
+        const missing = entityIds.filter(id => !hass.states[id]);
+        if (missing.length) {
+            log.warn(`${source}: skipping entities without a state (disabled?): ${missing.join(', ')}`);
+        }
+        return entityIds.filter(id => !missing.includes(id));
     }
 
     /**
@@ -551,7 +625,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
              */
 
             // get entities, and create ordered list based on order of entities in config
-            const entities = this.getEntities().getIdList();
+            const entities = this.getOriginalEntityIds();
             const lightRelations = entities.map(entityId => {
                 return { entityId };
             }) as EntityRelations[];

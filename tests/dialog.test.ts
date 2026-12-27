@@ -247,10 +247,12 @@ describe('HueDialog tile rows', () => {
     });
 
     /** Fits the light rows for a dialog of the given height, returns the space left under the detail. */
-    const fitRows = (dialogHeight: number, lightCount: number, lightRows: number) => {
+    const fitRows = (dialogHeight: number, lightCount: number, lightRows: number, scrollbarHeight = 0) => {
         const dialog = new HueDialog();
         const root = document.createElement('div');
         root.innerHTML = "<div class='light-tiles'></div>";
+        Object.defineProperty(root.firstChild, 'offsetHeight', { value: 163 + scrollbarHeight });
+        Object.defineProperty(root.firstChild, 'clientHeight', { value: 163 });
         const detail = document.createElement('div');
         const getSpace = () => Number(/100% - (\d+)px/.exec(detail.style.height)![1]);
         // jsdom has no layout and drops calc() with nested functions
@@ -272,6 +274,12 @@ describe('HueDialog tile rows', () => {
         expect(fitRows(844, 8, 2)).toMatchObject({ space: 340, singleRow: false });
         expect(fitRows(844, 8, 3)).toMatchObject({ space: 495, singleRow: false });
         expect(fitRows(844, 2, 3)).toMatchObject({ space: 340, singleRow: false });
+    });
+
+    it('should leave space also for the scrollbar of the lights', () => {
+        expect(fitRows(844, 8, 1, 15)).toMatchObject({ space: 200, singleRow: false });
+        expect(fitRows(844, 8, 2, 15)).toMatchObject({ space: 355, singleRow: false });
+        expect(fitRows(745, 8, 3, 15)).toMatchObject({ space: 200, singleRow: true });
     });
 
     it('should show the lights in a single row when there is not enough space for the light detail', () => {
