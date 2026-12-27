@@ -32,6 +32,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - With `switchOnScene`, the lights that the scene leaves off are no longer shown as on and the brightness slider doesn't turn them on. The card is on right away, the slider can be used when the state of the lights is known.
 - Changing the brightness or color of a light group (also a Hue room or zone) no longer turns on its lights that are off. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#light-groups-handling)
 - The lights no longer turn on again when you switch off the card right after moving its brightness slider.
+- The Hue Screen scrolls down to the lights again when you select a light.
 - Switches are aligned again, they were slightly shifted to the right since Home Assistant 2026.5.2.
 
 ## Closed issues ✅
