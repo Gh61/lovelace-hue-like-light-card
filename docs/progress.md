@@ -54,6 +54,21 @@ One row per work item - an issue can be split into several items that are implem
 | 16 | **Before the release:** new screenshots for the README (probably all of them) | - | The images in `doc_img/` show the look of 1.x (e.g. the switches and sliders are white now, the Hue Screen is a native HA dialog). |
 | 17 | Smooth color changes, no forced layout in the Hue screen, reliable Scene Presets | PR [#520](https://github.com/Gh61/lovelace-hue-like-light-card/pull/520) | Open PR against `milestone/2.0`, has conflicts. Its white slider and switches overlap with the `controls` part of `hueStyle` (#19 above). |
 | 18 | A light missing from the states (e.g. while HA is starting) is unavailable instead of failing the card until the page is reloaded | PR [#510](https://github.com/Gh61/lovelace-hue-like-light-card/pull/510) | Open PR against `main`, not decided yet. Related to #398 (#14 above), which only covers the lights of an area, floor or label. |
+| 19 | **Before the release:** manual tests in Home Assistant | - | See the [list below](#manual-tests-before-the-release). |
+
+## Manual tests before the release
+
+With the production build, on the final state of the branch. Remove an item once it is tested.
+
+- [ ] Phone / touch device: tap, hold and double tap on the card and on the tiles of the Hue screen, alignment of the switches, the right edge of the Hue screen (it was clipped by about 10px in a 400px wide iframe on a desktop, cause unknown).
+- [ ] Real Scene Presets in the Hue screen (the integration is not in the testing instance).
+- [ ] Deprecated `onClickAction: more-info` with `onClickData: media_player.x` opens more-info of the entity from the action.
+- [ ] API with `isVisible: false`: `#hue_card:<apiId>_openHueScreen` and `hue_card.<apiId>_openHueScreen()`, then the back button.
+- [ ] `theme: default` in dark mode with a custom global theme.
+- [ ] `offColor: theme-color` and `hueScreenBgColor: theme-color`, each alone and both together, with a theme that has a different dialog surface (Frosted Glass).
+- [ ] Slider without a handle and without a value when the lights are off and `allowZero` is not set.
+- [ ] card-mod theme with the README examples ("Style variables", "For theme authors") and the class `type-hue-dialog` (development builds have `type-hue-dialog-test`).
+- [ ] The oldest supported HA version (#14 above): opening and closing of the Hue screen, actions, switches and sliders.
 
 ## Planned 2.0 work without an issue
 
