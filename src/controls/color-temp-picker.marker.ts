@@ -278,6 +278,7 @@ export class HueColorTempPickerMarker {
         // and color
         const [r, g, b] = coordsAndColor.color;
         this._color = new Color(r, g, b);
+        this.renderColor();
     }
 
     public get icon() {
@@ -536,6 +537,8 @@ export class HueColorTempPickerMarker {
 
     private onDragEnd() {
         this.isDrag = false;
+        // the temperature range can change while the marker is pressed (the pressed light gets selected)
+        this.refresh();
 
         if (this._mergeTarget) {
             const target = this._mergeTarget;
@@ -685,6 +688,12 @@ export class HueColorTempPickerMultiMarker extends HueColorTempPickerMarker {
     public override set isDrag(value: boolean) {
         super.isDrag = value;
         this.markers?.forEach(m => m.isDrag = value);
+    }
+
+    public override refresh() {
+        super.refresh();
+        // merged markers have to stay at the same position, otherwise they would be unmerged
+        this.markers.forEach(m => m.refresh());
     }
 
     public override dispatchChangeEvent(immediate: boolean) {

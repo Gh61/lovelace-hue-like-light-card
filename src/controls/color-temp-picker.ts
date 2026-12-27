@@ -98,7 +98,7 @@ export class HueColorTempPicker extends LitElement {
 
     /**
      * Will change min and max temp in kelvins.
-     * Forcing the picker to re-render the temp wheel.
+     * Forcing the picker to re-render the temp wheel and move the markers to their new positions.
      */
     public setTempRange(minKelvin: number, maxKelvin: number): void {
         let changed = false;
@@ -111,9 +111,15 @@ export class HueColorTempPicker extends LitElement {
             changed = true;
         }
 
-        if (changed && this._isRendered && this.mode === 'temp') {
+        if (!changed)
+            return;
+
+        if (this._isRendered && this.mode === 'temp') {
             this.drawWheel();
         }
+
+        // position of the dragged marker is given by the pointer
+        this._markers.filter(m => m.mode === 'temp' && !m.isDrag).forEach(m => m.refresh());
     }
 
     private onResize(): void {
@@ -122,8 +128,8 @@ export class HueColorTempPicker extends LitElement {
 
     // #region Rendering
 
-    private _tempMin = 2000; // default hue min
-    private _tempMax = 6535; // default hue max
+    private _tempMin: number = Consts.DefaultMinKelvin;
+    private _tempMax: number = Consts.DefaultMaxKelvin;
     private _isRendered = false;
     private _canvas: HTMLDivElement;
     private _backgroundLayer: HTMLCanvasElement;

@@ -1,7 +1,31 @@
-import { LightFeatures } from '../src/core/light-features';
+import { LightFeatures, LightFeaturesCombined } from '../src/core/light-features';
 import { createLightEntity } from './test.helper';
 
 describe('Light features', () => {
+    describe('minimal color temperature', () => {
+        const createFeatures = (minKelvin?: number) => new LightFeatures(createLightEntity('on', {
+            supported_color_modes: ['color_temp'],
+            min_color_temp_kelvin: minKelvin,
+            max_color_temp_kelvin: 6535
+        }));
+
+        it.each([
+            [2202, 2202],
+            [1000, 1000],
+            [15, null], // 65535 mireds
+            [undefined, null]
+        ])('should read %p as %p', (minKelvin, expected) => {
+            expect(createFeatures(minKelvin).colorTempMinKelvin).toBe(expected);
+        });
+
+        it('should not let an invalid value of one light change the range of more lights', () => {
+            const features = new LightFeaturesCombined(() => [createFeatures(15), createFeatures(2202)]);
+
+            expect(features.colorTempMinKelvin).toBe(2202);
+            expect(features.colorTempMaxKelvin).toBe(6535);
+        });
+    });
+
     it('should recognize onoff', () => {
         const entityAttributes = {
             supported_color_modes: [

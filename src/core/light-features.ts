@@ -3,6 +3,9 @@ import { ILightFeatures } from '../types/types-interface';
 import { HassLightColorMode, HassLightEntity } from '../types/types-hass';
 
 export class LightFeatures implements ILightFeatures {
+    /** Lower minimal color temperatures are not real. */
+    private static readonly MinValidKelvin = 1000;
+
     public constructor(lightEntity: HassLightEntity) {
 
         // no modes
@@ -43,9 +46,20 @@ export class LightFeatures implements ILightFeatures {
         }
 
         if (this.colorTemp) {
-            this.colorTempMinKelvin = lightEntity.attributes.min_color_temp_kelvin || null;
+            this.colorTempMinKelvin = LightFeatures.getValidMinKelvin(lightEntity.attributes.min_color_temp_kelvin);
             this.colorTempMaxKelvin = lightEntity.attributes.max_color_temp_kelvin || null;
         }
+    }
+
+    /**
+     * Workaround: some lights on the Hue bridge (e.g. GLEDOPTO) have the invalid maximum of 65535 mireds (= 15 K). The aiohue library
+     * replaces it by 500 mireds (= 2000 K, https://github.com/home-assistant-libs/aiohue/pull/83), but only when the light is loaded -
+     * a later update from the bridge brings the invalid value back (aiohue 4.9.3 in HA 2026.12.2, https://github.com/home-assistant-libs/aiohue/issues/728).
+     * Can be removed when the issue is fixed.
+     * @returns the given minimum or null when it's missing or invalid.
+     */
+    private static getValidMinKelvin(minKelvin: number | undefined): number | null {
+        return minKelvin && minKelvin >= LightFeatures.MinValidKelvin ? minKelvin : null;
     }
 
     public isEmpty(): boolean {
