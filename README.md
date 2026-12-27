@@ -123,6 +123,14 @@ Some of these options may not be in the latest version. Please always check the 
     <td><b>Light</b> entity ID that represents the group of light entities (eg. <code>light.my_light_group</code>). Some platforms (<i>like hue</i>) will provide an entity representing the room, in addition to the individual light entities (<i>might be disabled by default</i>). This can be defined to toggle the lights all at once, rather than successively.</td>
   </tr>
   <tr>
+    <td><code>expandGroups</code></td>
+    <td>bool</td>
+    <td>no</td>
+    <td>2.0.0</td>
+    <td><code>false</code></td>
+    <td>If set to <code>true</code>, light groups are replaced by their lights. See <a href="#expanding-groups">Expanding groups</a>.</td>
+  </tr>
+  <tr>
     <td><code>title</code></td>
     <td><a href="#text-template">Text Template</a></td>
     <td>no</td>
@@ -710,9 +718,29 @@ When working with light groups (Home Assistant light group, Hue room or zone, ..
 
 *Since version 2.0.0*
 
-This card is trying to mitigate this issue by "unwrapping" the group and setting the brightness (or color) only to lit lights - like the Hue App does.
+This card is trying to mitigate this issue by expanding the group and setting the brightness (or color) only to lit lights - like the Hue App does.
 
-*In order for this to work, the group must have the list of its lights in the `entity_id` attribute. Also when using HA group with `All entities` option, this won't work (because the group is off until all its lights are on).*
+*In order for this to work, the group must have the list of its lights in the `entity_id` or `group_entities` attribute. Also when using HA group with `All entities` option, this won't work (because the group is off until all its lights are on).*
+
+### Expanding groups
+*Since version 2.0.0*
+
+By default, a light group is shown as one light. Set `expandGroups` to `true` to control and show its lights separately in the [Hue screen](#hue-screen). Groups inside the group are expanded too.
+
+```yaml
+type: custom:hue-like-light-card
+title: Living room
+entity: light.living_room_group
+groupEntity: light.living_room_group
+expandGroups: true
+```
+
+- It works for groups in `entity` and `entities`, and for groups found in `floor`, `area` and `label`. Every light is shown only once.
+- `groupEntity` is never expanded. Set it to the group, as in the example, to turn all the lights on and off at once.
+- To change the title or icon of a light from the group, add the light to `entities` as well.
+- Segments of a single light (e.g. WLED) are not expanded.
+- A group whose lights are not known (e.g. an unavailable one) stays as one light. If the card can recognize that it is a group, it writes a warning to the browser console.
+- After you change the lights of the group in Home Assistant, reload the page.
 
 ## Live updates
 *Since version 1.12.0*
