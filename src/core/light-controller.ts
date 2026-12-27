@@ -136,6 +136,9 @@ export class LightController extends NotifyBase<LightController> implements ISin
     public isOff(): boolean {
         return !this.isOn();
     }
+    public isWaitingForScene(): boolean {
+        return false; // only a whole area shows an assumed state
+    }
     public turnOn(scene?: string): void {
         if (scene) {
             this.releaseBrightnessPreview();

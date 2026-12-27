@@ -168,11 +168,13 @@ export class SceneData {
     /**
      * Will activate the scene with given entity id.
      * States of the lights are not changed here - only Home Assistant knows which lights the scene turns on.
+     * @returns data of the activated scene.
      */
-    public static activateScene(entityId: string, hass: HomeAssistant): void {
+    public static activateScene(entityId: string, hass: HomeAssistant): SceneData {
         const scene = new SceneData(entityId);
         scene.hass = hass;
         scene.activate();
+        return scene;
     }
 
     public set hass(value: HomeAssistant) {
@@ -271,7 +273,8 @@ export class SceneData {
     public getBrightnessValue(): number | null {
         this.ensureHass();
 
-        const result = this._entity.attributes.brightness;
+        // the scene can be missing in the states (or might not have brightness attribute)
+        const result = this._entity?.attributes.brightness;
         if (typeof result === 'number') {
             return Math.round((result / 255.0) * 100); // brightness is 0-255
         }

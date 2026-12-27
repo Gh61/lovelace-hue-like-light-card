@@ -92,6 +92,11 @@ export interface ILightContainer extends ILightConfig {
     isUnavailable(): boolean;
 
     /**
+     * @returns true if a scene was just activated and it's not known yet which lights it turns on - the shown state is only assumed.
+     */
+    isWaitingForScene(): boolean;
+
+    /**
      * Will turn all lights on.
      *  @param scene When passed, only given scene will be activated instead - the lights change when Home Assistant sends their new state.
      */

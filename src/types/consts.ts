@@ -40,6 +40,7 @@ export class Consts {
     public static readonly LiveUpdateDefaultTransition = 400; // ms - default transition of a Hue light (used when no transition is sent)
     public static readonly LiveUpdateConfirmTimeout = 5000; // ms
     public static readonly LiveUpdateHoldTime = 1500; // ms
+    public static readonly AssumedStateTimeout = 3000; // ms
 
     // Theme colors
     public static readonly ThemeDefault = 'default';

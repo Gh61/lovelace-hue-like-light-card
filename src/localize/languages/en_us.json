@@ -3,6 +3,7 @@
   "card.description.noLightsOn": "All lights are off",
   "card.description.oneLightOn": "1 light is on",
   "card.description.someLightsAreOn": "%s lights are on",
+  "card.description.turningOn": "Turning on...",
   "dialog.lights": "Lights",
   "dialog.scenes": "My scenes",
   "effects.candle": "Candle",

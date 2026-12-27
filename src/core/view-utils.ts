@@ -118,6 +118,7 @@ export class ViewUtils {
         const max = 100;
         const step = 1;
         const value = session.pinnedValue ?? ctrl.brightnessValue;
+        const disabled = ctrl.isWaitingForScene() || (config.allowZero ? ctrl.isUnavailable() : ctrl.isOff());
 
         if (config.slider === SliderType.Mushroom) {
             return html`
@@ -126,7 +127,7 @@ export class ViewUtils {
                     .min=${min}
                     .max=${max}
                     .step=${step}
-                    .disabled=${config.allowZero ? ctrl.isUnavailable() : ctrl.isOff()}
+                    .disabled=${disabled}
                     .value=${value}
                     .showActive=${true}
                     @current-change=${(ev: Event) => ViewUtils.sliderSliding(ev, ctrl, session)}
@@ -140,7 +141,7 @@ export class ViewUtils {
             .min=${min}
             .max=${max}
             .step=${step}
-            .disabled=${config.allowZero ? ctrl.isUnavailable() : ctrl.isOff()}
+            .disabled=${disabled}
             .value=${value}
             @input=${(ev: Event) => ViewUtils.sliderSliding(ev, ctrl, session)}
             @change=${(ev: Event) => ViewUtils.sliderChanged(ev, ctrl, onChange, session)}

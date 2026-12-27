@@ -10,6 +10,7 @@ import { IconHelper } from './icon-helper';
 import { localize } from '../localize/localize';
 import { SceneData } from '../types/types-config';
 import { Action2 } from '../types/functions';
+import { Consts } from '../types/consts';
 
 /** Brightness of the controller and of its lit lights at some moment. */
 interface BrightnessBaseline {
@@ -28,6 +29,7 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
     private _lights: LightController[];
     private _lightsFeatures: LightFeaturesCombined;
     private _defaultColor: Color;
+    private readonly _propertyChangedCallbacks: Record<string, Action2<(keyof LightController)[], LightController>> = {};
 
     public constructor(entity_ids: string[], defaultColor: Color, lightGroupEntityId?: string) {
         // we need at least one
@@ -74,6 +76,7 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
      * Will register for light changed events.
      */
     public registerOnPropertyChanged(id: string, callback: Action2<(keyof LightController)[], LightController>, includeHass = false): void {
+        this._propertyChangedCallbacks[id] = callback;
         this._lights.forEach(l => l.registerOnPropertyChanged(id, callback, includeHass));
     }
 
@@ -81,6 +84,7 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
      * Will unregister light changed events.
      */
     public unregisterOnPropertyChanged(id: string): void {
+        delete this._propertyChangedCallbacks[id];
         this._lights.forEach(l => l.unregisterOnPropertyChanged(id));
     }
 
@@ -90,18 +94,51 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
         if (this._lightGroup) {
             this._lightGroup.hass = hass;
         }
+
+        // the group can be reported later than its lights - the card would go off for a moment
+        if (this._lights.some(l => l.isOn()) && (!this._lightGroup || this._lightGroup.isOn())) {
+            this.setAssumedBrightness(null);
+        }
     }
     public get hass() {
         return this._hass;
     }
 
+    /** Brightness of the just activated scene - the area is shown as on until Home Assistant sends the real state (null when nothing is assumed). */
+    private _assumedBrightness: number | null = null;
+    private _assumedTimeout: ReturnType<typeof setTimeout>;
+
+    private setAssumedBrightness(value: number | null): void {
+        // re-set timer for clearing assumed value
+        clearTimeout(this._assumedTimeout);
+        if (value != null) {
+            this._assumedTimeout = setTimeout(() => this.setAssumedBrightness(null), Consts.AssumedStateTimeout);
+        }
+
+        // when value changes, notify about possible changed values
+        if (this._assumedBrightness !== value) {
+            this._assumedBrightness = value;
+            Object.values(this._propertyChangedCallbacks).forEach(callback => callback(['isOn', 'isOff', 'brightnessValue'], this._lights[0]));
+        }
+    }
+
+    public isWaitingForScene(): boolean {
+        return this._assumedBrightness != null;
+    }
+
     public isOn(): boolean {
+        if (this.isWaitingForScene())
+            return true;
+
         if (this._lightGroup) {
             return this._lightGroup.isOn();
         }
         return this._lights.some(l => l.isOn());
     }
     public isOff(): boolean {
+        if (this.isWaitingForScene())
+            return false;
+
         if (this._lightGroup) {
             return this._lightGroup.isOff();
         }
@@ -118,7 +155,8 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
         this.releaseBrightnessPreview();
 
         if (scene) {
-            SceneData.activateScene(scene, this._hass);
+            const sceneData = SceneData.activateScene(scene, this._hass);
+            this.setAssumedBrightness(sceneData.getBrightnessValue() || 100);
             return;
         }
 
@@ -131,10 +169,14 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
     public turnOff(): void {
         this.releaseBrightnessPreview();
 
+        // any light can be just turning on by the scene
+        const lights = this.isWaitingForScene() ? this._lights : this._lights.filter(l => l.isOn());
+        this.setAssumedBrightness(null);
+
         if (this._lightGroup) {
             return this._lightGroup.turnOff();
         }
-        this._lights.filter(l => l.isOn()).forEach(l => l.turnOff());
+        lights.forEach(l => l.turnOff());
     }
 
     public get brightnessValue() {
@@ -145,6 +187,10 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
     }
 
     public async setBrightnessValue(value: number, liveUpdateInterval?: number): Promise<void> {
+        // during waiting for scene no brightness change is allowed (might be value from before the scene activation)
+        if (this.isWaitingForScene())
+            return;
+
         const lightValues = this.getLightBrightnessValues(value, this._previewBaseline ?? this.createBrightnessBaseline());
         await Promise.all(lightValues.map(([l, v]) => l.setBrightnessValue(v, liveUpdateInterval)));
     }
@@ -218,8 +264,9 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
                 total += e.brightnessValue;
             }
         });
-        if (count === 0)
-            return 0;
+        if (count === 0){
+            return this._assumedBrightness ?? 0;
+        }
 
         const value = total / count * 1.0;
         return value;
@@ -273,7 +320,12 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
             result = '';
         }
         else if (lit === 0) {
-            result = localize(this.hass, 'card.description.noLightsOn');
+            if (this.isWaitingForScene()){
+                result = localize(this.hass, 'card.description.turningOn');
+            }
+            else {
+                result = localize(this.hass, 'card.description.noLightsOn');
+            }
         }
         else if (lit === total) {
             result = localize(this.hass, 'card.description.allLightsOn');
@@ -290,8 +342,13 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
 
     public getBackground(): Background | null {
         const backgrounds = this._lights.filter(l => l.isOn()).map(l => l.getBackground() || this._defaultColor);
-        if (backgrounds.length === 0)
+        if (backgrounds.length === 0){
+            if (this.isWaitingForScene()){
+                return new Background([this._defaultColor]);
+            }
+
             return null;
+        }
         return new Background(backgrounds);
     }
 
@@ -308,13 +365,9 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
             // use group entity, if available
             entityId = this._lightGroup.getEntityId();
         }
-        else if (this.isOn()) {
-            // if is on, get first onLight
-            entityId = this.getLitLights()[0].getEntityId();
-        }
         else {
-            // simply return first light
-            entityId = this._lights[0].getEntityId();
+            // get first onLight, or simply first light
+            entityId = (this.getLitLights()[0] ?? this._lights[0]).getEntityId();
         }
 
         return entityId;

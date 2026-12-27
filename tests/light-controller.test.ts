@@ -134,6 +134,9 @@ describe('AreaLightController', () => {
 });
 
 describe('Turn on with a scene', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
     it('should only activate the scene and leave the state of the lights to Home Assistant', () => {
         const { hass, callService } = createHass({
             'light.scene_a': { state: 'off' },
@@ -166,7 +169,7 @@ describe('Turn on with a scene', () => {
         expect(calls.slice(1).map(c => c.data)).toEqual([{ entity_id: 'light.scene_lit', brightness: 51 }]);
     });
 
-    it('should not show the group entity as on before Home Assistant confirms it', () => {
+    it('should not change the state of the group entity before Home Assistant confirms it', () => {
         const { hass, callService } = createHass({
             'light.scene_group': { state: 'off' },
             'light.scene_member': { state: 'off' }
@@ -177,7 +180,7 @@ describe('Turn on with a scene', () => {
         area.turnOn('scene.test');
 
         expect(callService.mock.calls).toEqual([['scene', 'turn_on', { entity_id: 'scene.test' }]]);
-        expect(area.isOn()).toBe(false);
+        expect(hass.states['light.scene_group'].state).toBe('off');
     });
 
     it('should only activate the scene on a single light', () => {
@@ -222,6 +225,97 @@ describe('Turn on with a scene', () => {
 
         expect(calls.map(c => c.data.entity_id)).toEqual(['light.no_scene_a', 'light.no_scene_c']);
         expect(area.getLitLights().length).toBe(3);
+    });
+});
+
+describe('Assumed state after activating a scene', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    /** Creates area with lights (and group) that are off and activates a scene with given brightness. */
+    const activateScene = (name: string, sceneBrightness?: number, withGroup = false) => {
+        const ids = { a: `light.${name}_a`, b: `light.${name}_b`, group: `light.${name}_group` };
+        const created = createHass({ [ids.a]: { state: 'off' }, [ids.b]: { state: 'off' }, [ids.group]: { state: 'off' } });
+        let hass = created.hass;
+        (hass.states as Record<string, unknown>)['scene.test'] = { attributes: { brightness: sceneBrightness } };
+
+        const area = new AreaLightController([ids.a, ids.b], new Color(1, 2, 3), withGroup ? ids.group : undefined);
+        area.hass = hass;
+        const onChange = jest.fn();
+        area.registerOnPropertyChanged('test', onChange);
+        area.turnOn('scene.test');
+
+        /** Home Assistant sends the light as on. */
+        const confirmOn = (id: string) => {
+            hass = { ...hass, states: { ...hass.states, ...createHass({ [id]: { state: 'on', brightness: 204 } }).hass.states } } as HomeAssistant;
+            area.hass = hass;
+        };
+        const getDescription = () => area.getDescription(undefined).resolveToString(hass);
+        return { area, ids, onChange, confirmOn, getDescription, calls: created.calls };
+    };
+
+    it('should show the area as on with the brightness of the scene, but not its lights', () => {
+        const { area, ids, onChange, getDescription } = activateScene('assumed_show', 128);
+
+        expect(area.isWaitingForScene()).toBe(true);
+        expect(area.isOn()).toBe(true);
+        expect(area.isOff()).toBe(false);
+        expect(area.brightnessValue).toBe(50);
+        expect(area.getBackground()?.getAverageColor().toString()).toBe(new Color(1, 2, 3).toString());
+        expect(getDescription()).toBe('Turning on...');
+        expect(area.getLitLights()).toEqual([]);
+        expect(area.getMoreInfoEntityId()).toBe(ids.a);
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('should assume full brightness when the scene has none', () => {
+        expect(activateScene('assumed_full').area.brightnessValue).toBe(100);
+    });
+
+    it('should use the real state as soon as Home Assistant sends it', () => {
+        const { area, ids, onChange, confirmOn, getDescription } = activateScene('assumed_confirm', 128);
+
+        confirmOn(ids.b);
+
+        expect(area.isWaitingForScene()).toBe(false);
+        expect(area.brightnessValue).toBe(80);
+        expect(getDescription()).toBe('1 light is on');
+        expect(onChange).toHaveBeenCalledTimes(2);
+        expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it('should go back to the state from Home Assistant when it sends nothing', () => {
+        const { area, onChange } = activateScene('assumed_timeout', 128);
+
+        jest.advanceTimersByTime(Consts.AssumedStateTimeout - 1);
+        expect(area.isOn()).toBe(true);
+        jest.advanceTimersByTime(1);
+
+        expect(area.isOn()).toBe(false);
+        expect(area.brightnessValue).toBe(0);
+        expect(onChange).toHaveBeenCalledTimes(2);
+    });
+
+    it('should stay on until also the group entity is on', () => {
+        const { area, ids, confirmOn } = activateScene('assumed_group', 128, true);
+
+        confirmOn(ids.a);
+        expect(area.isOn()).toBe(true);
+        expect(area.isWaitingForScene()).toBe(true);
+
+        confirmOn(ids.group);
+        expect(area.isOn()).toBe(true);
+        expect(area.isWaitingForScene()).toBe(false);
+    });
+
+    it('should turn off all lights when turned off before the real state is known', () => {
+        const { area, ids, calls } = activateScene('assumed_off', 128);
+
+        area.turnOff();
+
+        expect(area.isOn()).toBe(false);
+        expect(calls.slice(1).map(c => c.data.entity_id)).toEqual([ids.a, ids.b]);
+        expect(jest.getTimerCount()).toBe(0);
     });
 });
 
