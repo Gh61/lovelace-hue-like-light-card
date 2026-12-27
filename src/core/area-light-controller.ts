@@ -1,5 +1,5 @@
 import { HomeAssistant } from '../ha/types';
-import { IHassTextTemplate, ILightContainer, ILightFeatures, INotifyGeneric, ISingleLightContainer } from '../types/types-interface';
+import { IHassTextTemplate, ILightContainer, ILightFeatures, ISingleLightContainer } from '../types/types-interface';
 import { Background } from './colors/background';
 import { Color } from './colors/color';
 import { GlobalLights } from './global-lights';
@@ -7,6 +7,7 @@ import { HassTextTemplate, StaticTextTemplate } from './hass-text-template';
 import { LightController } from './light-controller';
 import { LightFeaturesCombined } from './light-features';
 import { IconHelper } from './icon-helper';
+import { NotifyBase } from './notify-base';
 import { localize } from '../localize/localize';
 import { SceneData } from '../types/types-config';
 import { Action2 } from '../types/functions';
@@ -23,15 +24,16 @@ interface BrightnessBaseline {
  * This can contain multiple lights even some interactions can be different.
  * (Instead of turnOn, activate scene).
  */
-export class AreaLightController implements ILightContainer, INotifyGeneric<LightController> {
+export class AreaLightController extends NotifyBase<LightController> implements ILightContainer {
     private _hass: HomeAssistant;
     private _lightGroup?: LightController;
     private _lights: LightController[];
     private _lightsFeatures: LightFeaturesCombined;
     private _defaultColor: Color;
-    private readonly _propertyChangedCallbacks: Record<string, Action2<(keyof LightController)[], LightController>> = {};
 
     public constructor(entity_ids: string[], defaultColor: Color, lightGroupEntityId?: string) {
+        super();
+
         // we need at least one
         if (!entity_ids.length)
             throw new Error('No entity specified.');
@@ -73,18 +75,18 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
     }
 
     /**
-     * Will register for light changed events.
+     * Will register for changed events of the lights and of this controller (assumed state).
      */
-    public registerOnPropertyChanged(id: string, callback: Action2<(keyof LightController)[], LightController>, includeHass = false): void {
-        this._propertyChangedCallbacks[id] = callback;
+    public override registerOnPropertyChanged(id: string, callback: Action2<(keyof LightController)[], LightController>, includeHass = false): void {
+        super.registerOnPropertyChanged(id, callback, includeHass);
         this._lights.forEach(l => l.registerOnPropertyChanged(id, callback, includeHass));
     }
 
     /**
-     * Will unregister light changed events.
+     * Will unregister changed events of the lights and of this controller.
      */
-    public unregisterOnPropertyChanged(id: string): void {
-        delete this._propertyChangedCallbacks[id];
+    public override unregisterOnPropertyChanged(id: string): void {
+        super.unregisterOnPropertyChanged(id);
         this._lights.forEach(l => l.unregisterOnPropertyChanged(id));
     }
 
@@ -118,7 +120,7 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
         // when value changes, notify about possible changed values
         if (this._assumedBrightness !== value) {
             this._assumedBrightness = value;
-            Object.values(this._propertyChangedCallbacks).forEach(callback => callback(['isOn', 'isOff', 'brightnessValue'], this._lights[0]));
+            this.raisePropertyChanged('isOn', 'isOff', 'brightnessValue');
         }
     }
 
