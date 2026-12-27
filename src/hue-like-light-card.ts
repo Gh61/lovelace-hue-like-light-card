@@ -148,7 +148,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         // stop listening to the replaced controller - updated() registers on the new one
         this.unregisterCtrlListener();
 
-        const ctrl = new AreaLightController(this.hass, this._config.getEntities().getIdList(), this._config.getDefaultColor(), this._config.groupEntity, this._config.getTitleEntityIds());
+        const ctrl = new AreaLightController(this.hass, this._config.getEntities().getIdList(), this._config.getDefaultColor(), this._config.groupEntity, this._config.getOriginalEntityIds());
         this._ctrl = ctrl;
         this._sliderSession?.stop();
         this._sliderSession = new LiveUpdateSession<number>(this._config.liveUpdate, () => {

@@ -735,13 +735,10 @@ groupEntity: light.living_room_group
 expandGroups: true
 ```
 
-- It works for groups in `entity` and `entities`, and for groups found in `floor`, `area` and `label`. Every light is shown only once.
-- `groupEntity` is never expanded. Set it to the group, as in the example, to turn all the lights on and off at once.
-- With groups in `entity` and `entities`, the automatic title and icon of the card are still taken from the groups, not from their lights.
-- To change the title or icon of a light from the group, add the light to `entities` as well.
-- Segments of a single light (e.g. WLED) are not expanded.
-- A group whose lights are not known (e.g. an unavailable one) stays as one light. If the card can recognize that it is a group, it writes a warning to the browser console.
-- After you change the lights of the group in Home Assistant, reload the page.
+- Groups found in `floor`, `area` and `label` are expanded too.
+- The card keeps the title, icon and scenes of the group.
+- Set `groupEntity` to the same group to turn all the lights on and off at once.
+- To change the title or icon of a single light, add it to `entities`.
 
 ## Live updates
 *Since version 1.12.0*

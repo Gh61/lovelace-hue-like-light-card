@@ -1,6 +1,7 @@
+import { HassWsClient } from '../src/core/hass-ws-client';
 import { HomeAssistant } from '../src/ha/types';
 import { HueLikeLightCardConfig } from '../src/types/config';
-import { HueLikeLightCardConfigInterface, SceneOrder } from '../src/types/types-config';
+import { HueLikeLightCardConfigInterface, SceneOrder, SceneProvider } from '../src/types/types-config';
 import { HassLabelInfo, HassSearchDeviceResult } from '../src/types/types-hass';
 
 interface WsMessage {
@@ -304,11 +305,34 @@ describe('Config init with expandGroups', () => {
         expect(set.groupEntity).toBe('light.living');
     });
 
-    it('should take the automatic title and icon from the configured groups', async () => {
+    it('should know the entities before the groups were replaced', async () => {
         const config = await initGroups({ entity: 'light.living', entities: ['light.party_1', 'light.living'] }, { 'light.living': living });
 
         expect(config.getEntities().getIdList()).toStrictEqual(['light.living_1', 'light.living_2', 'light.party_1']);
-        expect(config.getTitleEntityIds()).toStrictEqual(['light.living', 'light.party_1']);
+        expect(config.getOriginalEntityIds()).toStrictEqual(['light.living', 'light.party_1']);
+    });
+
+    it('should know the entities of a label before the groups were replaced', async () => {
+        const config = await initGroups({ entity: 'light.floor_1', label: 'Party' }, { 'light.party_1': living });
+
+        expect(config.getEntities().getIdList()).toStrictEqual(['light.floor_1', 'light.living_1', 'light.living_2']);
+        expect(config.getOriginalEntityIds()).toStrictEqual(['light.floor_1', 'light.party_1', 'light.living_1']);
+    });
+
+    it('should detect scenes from the area of the group, not from the areas of its lights', async () => {
+        const getArea = jest.spyOn(HassWsClient.prototype, 'getArea').mockImplementation(async id => `area of ${id}`);
+        const getScenes = jest.spyOn(HassWsClient.prototype, 'getScenes').mockImplementation(async area => [`scene.${area}`]);
+
+        try {
+            const config = await initGroups({ entity: 'light.living', scenes: undefined, sceneProvider: SceneProvider.HaScenes }, { 'light.living': living });
+            await new Promise(resolve => setTimeout(resolve)); // the scenes are loaded in the background
+
+            expect(config.scenes.map(s => s.entity)).toStrictEqual(['scene.area of light.living']);
+        }
+        finally {
+            getArea.mockRestore();
+            getScenes.mockRestore();
+        }
     });
 
     it('should keep title and icon of a light configured next to its group', async () => {

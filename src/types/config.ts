@@ -350,14 +350,11 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     }
 
     /**
-     * @returns Unique identifiers of entities that the automatic title and icon of the card are taken from - expanded groups are kept as configured.
+     * The automatic title, icon and scenes of the card are taken from these entities.
+     * @returns Unique entity identifiers like in `getEntities`, but the groups are not replaced by their lights (see `expandGroups`).
      */
-    public getTitleEntityIds(): string[] {
-        // floor, area and label: the title is its name, the icon follows the number of lights (or is set by the label)
-        const entities = this.floor || this.area || this.label
-            ? this.getEntities()
-            : new HueLikeLightCardEntityConfigCollection(this.getConfiguredEntities());
-        return entities.getIdList();
+    public getOriginalEntityIds(): string[] {
+        return removeDuplicates([...this.getConfiguredEntities().map(c => c.entity), ...this._loadedEntityIds]);
     }
 
     /**
@@ -511,6 +508,8 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     private _floorEntities?: string[];
     private _areaEntities?: string[];
     private _labelEntities?: string[];
+    /** All entities loaded from the floor, area and label, before their groups are expanded. */
+    private readonly _loadedEntityIds: string[] = [];
 
     /**
      * Will try to load light entities of a floor, area or label from HA WS.
@@ -557,6 +556,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
             throw new Error(`${groupTypeTitle} '${groupName}' has no light entities.`);
         }
 
+        this._loadedEntityIds.push(...lightsInfo.lights);
         if (this.expandGroups) {
             lightsInfo.lights = this.expandEntityIds(hass, lightsInfo.lights);
         }
@@ -625,7 +625,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
              */
 
             // get entities, and create ordered list based on order of entities in config
-            const entities = this.getEntities().getIdList();
+            const entities = this.getOriginalEntityIds();
             const lightRelations = entities.map(entityId => {
                 return { entityId };
             }) as EntityRelations[];
