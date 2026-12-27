@@ -5,10 +5,10 @@ import { GroupLightController } from '../src/core/group-light-controller';
 import { HomeAssistant } from '../src/ha/types';
 import { Consts } from '../src/types/consts';
 
-type TestStates = Record<string, { state: string, members?: string[] }>;
+type TestStates = Record<string, { state: string, members?: string[], groupEntities?: string[] }>;
 
 const createStates = (states: TestStates) => Object.fromEntries(Object.entries(states).map(([id, s]) =>
-    [id, { entity_id: id, state: s.state, attributes: { brightness: s.state === 'on' ? 255 : undefined, entity_id: s.members } }]));
+    [id, { entity_id: id, state: s.state, attributes: { brightness: s.state === 'on' ? 255 : undefined, entity_id: s.members, group_entities: s.groupEntities } }]));
 
 /** Creates controller of `light.group`. */
 function createGroup(states: TestStates) {
@@ -121,6 +121,19 @@ describe('GroupLightController', () => {
         expect(getTargets()).toEqual([['light.a', 'light.b']]);
     });
 
+    it('should use members from group_entities', () => {
+        const { group, getTargets } = createGroup({
+            'light.group': { state: 'on', groupEntities: members },
+            'light.a': { state: 'on' },
+            'light.b': { state: 'off' },
+            'light.c': { state: 'on' }
+        });
+
+        group.setBrightnessValue(20);
+
+        expect(getTargets()).toEqual([['light.a', 'light.c']]);
+    });
+
     it('should turn the whole group on and off', () => {
         const { group, getTargets } = createGroup(partiallyLit);
 
@@ -199,15 +212,24 @@ describe('GlobalLights', () => {
     it('should create the group controller only for lights that are or can be groups', () => {
         const hass = { states: createStates({
             'light.global_group': { state: 'on', members },
+            'light.global_group_entities': { state: 'on', groupEntities: members },
             'light.global_single': { state: 'on' },
             'light.global_unavailable': { state: 'unavailable' }
         }) } as unknown as HomeAssistant;
         const isGroup = (id: string) => GlobalLights.getLightContainer(id, hass) instanceof GroupLightController;
 
         expect(isGroup('light.global_group')).toBe(true);
+        expect(isGroup('light.global_group_entities')).toBe(true);
         expect(isGroup('light.global_single')).toBe(false);
         expect(isGroup('light.global_unavailable')).toBe(true);
         expect(isGroup('light.global_missing')).toBe(true);
+    });
+
+    it('should create the group controller for a group without known members', () => {
+        const id = 'light.global_helper';
+        const hass = { states: createStates({ [id]: { state: 'on' } }), entities: { [id]: { platform: 'group' } } } as unknown as HomeAssistant;
+
+        expect(GlobalLights.getLightContainer(id, hass)).toBeInstanceOf(GroupLightController);
     });
 
     it('should create the plain controller for groups of the relative light group integrations', () => {

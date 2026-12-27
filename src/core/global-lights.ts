@@ -3,6 +3,7 @@ import { HassLightEntity } from '../types/types-hass';
 import { ConsoleLogger } from './console-logger';
 import { GroupLightController } from './group-light-controller';
 import { LightController } from './light-controller';
+import { LightGroups } from './light-groups';
 
 const log = new ConsoleLogger('GlobalLights');
 
@@ -39,6 +40,6 @@ export class GlobalLights {
             return false;
 
         const entity = hass.states[entity_id] as HassLightEntity | undefined;
-        return !entity || entity.state === 'unavailable' || !!entity.attributes?.entity_id;
+        return !entity || entity.state === 'unavailable' || LightGroups.isGroup(entity_id, hass);
     }
 }
