@@ -23,6 +23,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - **CSS variables for themes and card-mod** - change the background, text, shadow, switch, slider and tiles, no `!important` needed. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#style-variables)
 - **Colors of the lights for card-mod** - the CSS variables `--hue-light-color` (average color of the lights) and `--hue-light-gradient`. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#light-color-variables)
 - **Icons from Home Assistant** - switches, outlets and lights whose integration has a special icon for them (e.g. LED strips) show this icon instead of a light bulb. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#automatic-icon)
+- **More rows in the Hue Screen** - choose the number of rows for scenes (`sceneRows`) and lights (`lightRows`), from 1 to 3.
 
 ## Fixed 🐞
 
@@ -37,6 +38,7 @@ Existing configurations keep working, but a few things behave differently. See t
 
 - Extend and standardize actions [#167](https://github.com/Gh61/lovelace-hue-like-light-card/issues/167)
 - In a scene where certain lights are turned off, moving the brightness slider turns those lights on even when sliding the brightness down [#261](https://github.com/Gh61/lovelace-hue-like-light-card/issues/261)
+- Option for Multiple rows of lights? [#358](https://github.com/Gh61/lovelace-hue-like-light-card/issues/358)
 - Theme Styling Conflicts with Custom CSS Variables [#376](https://github.com/Gh61/lovelace-hue-like-light-card/issues/376)
 - Frosted Glass Theme and hue like light card [#389](https://github.com/Gh61/lovelace-hue-like-light-card/issues/389)
 - using switchOnScene applies scene but also turns on all lamps in group [#393](https://github.com/Gh61/lovelace-hue-like-light-card/issues/393)

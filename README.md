@@ -298,6 +298,22 @@ Some of these options may not be in the latest version. Please always check the 
     <td>If turned off, the card will take border settings from current Home Assistant theme. Use <a href="#hue-style"><code>hueStyle</code></a> instead.</td>
   </tr>
   <tr>
+    <td><code>sceneRows</code></td>
+    <td>number (<code>1</code> - <code>3</code>)</td>
+    <td>no</td>
+    <td>2.0.0</td>
+    <td><code>2</code></td>
+    <td>Number of rows with scenes in the <a href="#hue-screen">Hue Screen</a>.</td>
+  </tr>
+  <tr>
+    <td><code>lightRows</code></td>
+    <td>number (<code>1</code> - <code>3</code>)</td>
+    <td>no</td>
+    <td>2.0.0</td>
+    <td><code>1</code></td>
+    <td>Number of rows with lights in the <a href="#hue-screen">Hue Screen</a>.</td>
+  </tr>
+  <tr>
     <td><code>apiId</code></td>
     <td>string</td>
     <td>no</td>
