@@ -2,6 +2,7 @@ import { css, nothing, PropertyValues, unsafeCSS } from 'lit';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit-html/directives/class-map.js';
+import { styleMap } from 'lit/directives/style-map.js';
 import { Background } from '../core/colors/background';
 import { AreaLightController } from '../core/area-light-controller';
 import { ViewUtils } from '../core/view-utils';
@@ -17,7 +18,7 @@ import { IdLitElement } from '../core/id-lit-element';
 import { HueDialogLightTile, ILightSelectedEventDetail } from './dialog-light-tile';
 import { ILightContainer } from '../types/types-interface';
 import { ITileEventDetail } from './dialog-tile';
-import { Func1 } from '../types/functions';
+import { Func2 } from '../types/functions';
 import { HueLightDetail } from './light-detail';
 import { LiveUpdateSession } from '../core/live-update-session';
 import { LightController } from '../core/light-controller';
@@ -134,6 +135,11 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             // to be in sync
             (ev.detail.tileElement as HueDialogLightTile).isSelected = true;
 
+            // only when opening - the rows don't change while the detail is open
+            if (!wasOpen) {
+                this.fitLightRows();
+            }
+
             // scroll to selected light
             HueDialog.tileScrollTo(ev.detail.tileElement);
 
@@ -168,6 +174,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
     private hideLightDetailInternal(instant = false) {
         this.clearSelectedLights();
+        this.toggleSingleLightRow(false);
         this._lightDetailElement?.hide(instant);
     }
 
@@ -177,20 +184,34 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             el.classList.toggle('hue-hidden', show);
         });
 
-        // scroll content down to lights
+        // scroll content to lights
         const dialogShadowRoot = this.shadowRoot?.querySelector('ha-dialog')?.shadowRoot;
         if (dialogShadowRoot) {
-            const contentDiv = dialogShadowRoot.getElementById('content');
+            const contentDiv = dialogShadowRoot.querySelector<HTMLElement>('.body'); // scrollable content of ha-dialog (HA 2026.3 or newer)
             if (contentDiv) {
                 if (show) {
                     contentDiv.style.overflowY = 'hidden';
-                    contentDiv.scrollBy({ top: contentDiv.scrollHeight, behavior: 'smooth' });
+                    // the layout of the open detail is rendered with the selected lights
+                    this.updateComplete.then(() => this.scrollToLights(contentDiv));
                 }
                 else {
                     contentDiv.style.overflowY = '';
                 }
             }
         }
+    }
+
+    /**
+     * Scrolls the dialog content, so the lights are visible under the light detail.
+     */
+    private scrollToLights(contentDiv: HTMLElement) {
+        const lights = this.shadowRoot?.querySelector('.light-tiles');
+        if (!lights || !this.isLightDetailOpen)
+            return;
+
+        // on small screens the lights are at the bottom of the unscrolled content (see .detail-active)
+        const isAtBottom = getComputedStyle(lights).position === 'absolute';
+        contentDiv.scrollTo({ top: isAtBottom ? 0 : contentDiv.scrollHeight, behavior: 'smooth' });
     }
 
     private afterSceneTileActivated(ev: CustomEvent<ITileEventDetail>) {
@@ -409,6 +430,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     private static readonly tileGap = 10;
     private static readonly haPadding = 24;
     private static readonly lightRowSpace = 200;
+    private static readonly minDetailHeight = 220;
 
     public static override get styles() {
         return [
@@ -547,6 +569,21 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         /* Flex loosing right padding, when overflowing */
         content: '';
         min-width: ${HueDialog.haPadding - HueDialog.tileGap}px;
+        order: 9999; /* always after the tiles, they have their own order */
+    }
+
+    /* all rows in one line, the tiles are sorted by their order */
+    .tile-scroller.single-row{
+        flex-flow: row;
+        gap: ${HueDialog.tileGap}px;
+        padding-top: ${HueDialog.headerMargin}px;
+        padding-bottom: ${HueDialog.tileGap}px;
+    }
+    .single-row .tiles{
+        display: contents;
+    }
+    .single-row .tiles::after{
+        display: none;
     }
 
     /* Scene tiles */
@@ -557,6 +594,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     /* Light tiles */
     .tile-scroller.light-tiles{
         transition: ${unsafeCSS(Consts.TransitionDefault)};
+        transition-property: bottom; /* not the padding - the layout is measured right after the change to a single row */
         bottom: 100px;
     }
 
@@ -614,7 +652,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                     // the dialog surface has safe-area padding in the companion app (notch, home indicator),
                     // absolute positioning ignores that padding, so we need to respect it manually
                     detailElement.style.top = 'var(--safe-area-inset-top, 0px)';
-                    detailElement.style.height = `calc(100% - ${this.getLightsSpace()}px - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px))`;
                     detailElement.style.zIndex = '2'; // over header
 
                     detailElement.areaController = this._ctrl;
@@ -753,25 +790,57 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     }
 
     /**
-     * @returns Space (px) under the light detail, where all the rows of lights stay visible.
+     * @returns Space (px) under the light detail, where the given number of light rows stays visible.
      */
-    private getLightsSpace(): number {
+    private static getLightsSpace(rows: number): number {
+        return HueDialog.lightRowSpace + (rows - 1) * (HueDialogLightTile.totalHeight + HueDialog.tileGap);
+    }
+
+    /**
+     * Sets the height of the light detail, so the lights stay visible under it.
+     * When there is not enough space left for the detail, all lights are moved to a single row.
+     */
+    private fitLightRows() {
+        const detail = this._lightDetailElement;
+        if (!detail)
+            return;
+
+        const setHeight = (rows: number) => {
+            detail.style.height = `calc(100% - ${HueDialog.getLightsSpace(rows)}px - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px))`;
+        };
+
         const rows = HueDialog.getUsedRows(this._ctrl.getLights().length, this._config.lightRows);
-        return HueDialog.lightRowSpace + Math.max(rows - 1, 0) * (HueDialogLightTile.totalHeight + HueDialog.tileGap);
+        setHeight(rows);
+        if (rows === 1) {
+            return;
+        }
+
+        detail.style.removeProperty('display'); // a hidden element can't be measured
+        if (detail.clientHeight < HueDialog.minDetailHeight) {
+            this.toggleSingleLightRow(true);
+            setHeight(1);
+        }
+    }
+
+    /**
+     * Shows all lights in a single row. Done only by styles - the tiles must stay the same elements (they hold the selection).
+     */
+    private toggleSingleLightRow(singleRow: boolean) {
+        this.shadowRoot?.querySelector('.light-tiles')?.classList.toggle('single-row', singleRow);
     }
 
     /**
      * Renders the tiles into rows. The rows are filled by columns: the first tile of every row, then the second one, ...
      * @param items Data of the tiles
      * @param maxRows Maximum number of rows
-     * @param renderTile Renders one tile
+     * @param renderTile Renders one tile, gets also its index in the items
      */
-    private static renderTileRows<T>(items: T[], maxRows: number, renderTile: Func1<T, unknown>) {
+    private static renderTileRows<T>(items: T[], maxRows: number, renderTile: Func2<T, number, unknown>) {
         const rowCount = HueDialog.getUsedRows(items.length, maxRows);
-        const rows = Array.from({ length: rowCount }, () => new Array<T>());
-        items.forEach((item, i) => rows[i % rowCount].push(item));
+        const rows = Array.from({ length: rowCount }, () => new Array<unknown>());
+        items.forEach((item, i) => rows[i % rowCount].push(renderTile(item, i)));
 
-        return rows.map(row => html`<div class='tiles'>${row.map(item => renderTile(item))}</div>`);
+        return rows.map(row => html`<div class='tiles'>${row}</div>`);
     }
 
     protected override render() {
@@ -867,8 +936,9 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                 <div class='title'>${localize(this._ctrl.hass, 'dialog.lights')}</div>
             </div>
             <div class='tile-scroller light-tiles' ${horizontalScroll()}>
-                ${HueDialog.renderTileRows(this._ctrl.getLights(), this._config.lightRows, l =>
+                ${HueDialog.renderTileRows(this._ctrl.getLights(), this._config.lightRows, (l, i) =>
                     html`<${unsafeStatic(HueDialogLightTile.ElementName)}
+                            style=${styleMap({ order: i })}
                             .cardTitle=${cardTitle}
                             .lightContainer=${l}
                             .entityConfig=${this._entitiesConfig.getConfig(l.getEntityId())}
