@@ -1,5 +1,5 @@
 import { HomeAssistant } from '../ha/types';
-import { HassLabelInfo, HassSearchDeviceResult } from '../types/types-hass';
+import { HassIconCategory, HassIconsResult, HassLabelInfo, HassSearchDeviceResult } from '../types/types-hass';
 import { removeDiacritics } from '../types/extensions';
 
 export interface HassSearchLightsResult {
@@ -15,6 +15,7 @@ export interface HassSearchLightsResult {
  * More info:
  * https://github.com/home-assistant/core/blob/dev/homeassistant/components/search/__init__.py
  * https://github.com/home-assistant/core/blob/dev/homeassistant/components/config/label_registry.py
+ * https://github.com/home-assistant/core/blob/dev/homeassistant/components/frontend/__init__.py
  */
 export class HassWsClient {
     private readonly _hass;
@@ -194,6 +195,23 @@ export class HassWsClient {
         }
 
         return [];
+    }
+
+    /**
+     * Will get icons that Home Assistant uses for entities without their own icon.
+     * @param category - Category of the icons.
+     * @param integration - Integration (or domain) the icons are defined by.
+     * @returns Icons of the integration or null, when it doesn't define any.
+     */
+    public async getIcons<TIcons>(category: HassIconCategory, integration: string): Promise<TIcons | null> {
+        // since HA 2024.2
+        const result = await this._hass.connection.sendMessagePromise<HassIconsResult<TIcons> | null>({
+            type: 'frontend/get_icons',
+            category: category,
+            integration: integration
+        });
+
+        return result?.resources?.[integration] ?? null;
     }
 
     private slugify(name: string) : string {

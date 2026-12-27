@@ -4,6 +4,7 @@ import { ISingleLightContainer, ILightFeatures } from '../types/types-interface'
 import { Background } from './colors/background';
 import { Color } from './colors/color';
 import { StaticTextTemplate } from './hass-text-template';
+import { IconHelper } from './icon-helper';
 import { LightFeatures } from './light-features';
 import { NotifyBase } from './notify-base';
 import { SceneData } from '../types/types-config';
@@ -20,6 +21,7 @@ export class LightController extends NotifyBase<LightController> implements ISin
     private _entityFeatures: LightFeatures;
     private _domain: 'light' | 'switch';
     private readonly _lightState: LightState;
+    private _defaultIcon: string | null = null; // HA icon if should be used
 
     public constructor(entity_id: string) {
         super();
@@ -30,6 +32,7 @@ export class LightController extends NotifyBase<LightController> implements ISin
     }
 
     public set hass(value: HomeAssistant) {
+        const oldHass = this._hass as HomeAssistant | undefined;
         this._hass = value;
         if (!this._hass.states) {
             throw new Error('No \'states\' available on passed hass instance.');
@@ -43,6 +46,22 @@ export class LightController extends NotifyBase<LightController> implements ISin
         this._lightState.refresh(this._entity);
         this._entityFeatures = new LightFeatures(this._entity);
         this.raisePropertyChanged('hass');
+
+        // hass is set on every change in Home Assistant, but the icon depends on the entity registry
+        if (oldHass?.entities !== value.entities) {
+            this.updateDefaultIcon();
+        }
+    }
+
+    private async updateDefaultIcon(): Promise<void> {
+        if (this._entity.attributes.icon)
+            return;
+
+        const icon = await IconHelper.getEntityIcon(this._entity_id, this._entity, this._hass);
+        if (icon !== this._defaultIcon) {
+            this._defaultIcon = icon;
+            this.raisePropertyChanged('getIcon');
+        }
     }
 
     //#region Info
@@ -52,7 +71,7 @@ export class LightController extends NotifyBase<LightController> implements ISin
     }
 
     public getIcon() {
-        return this._entity && this._entity.attributes.icon;
+        return this._entity && (this._entity.attributes.icon || this._defaultIcon);
     }
 
     public getTitle() {

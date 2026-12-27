@@ -80,6 +80,19 @@ export interface HassLabelInfo {
     description?: string;
 }
 
+/** Icons of one entity type (translation key or device class) - the default one and those different for some states. */
+export interface HassEntityIcons {
+    default?: string;
+    state?: Record<string, string>;
+}
+
+/** Category of the icons in `frontend/get_icons`: icons of an integration (domain -> translation key) or of a domain (device class, `_` = without it). */
+export type HassIconCategory = 'entity' | 'entity_component';
+
+export interface HassIconsResult<TIcons> {
+    resources: Record<string, TIcons | undefined>;
+}
+
 /** Bit flags of `supported_features` of a light entity (HA `LightEntityFeature`). */
 export enum HassLightEntityFeature {
     Transition = 32
