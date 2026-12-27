@@ -121,7 +121,7 @@ export class HueLightDetail extends IdLitElement {
         }
         else {
             const entities = lights.map(l => l.getEntityId());
-            const controller = new AreaLightController(entities, this.areaController.defaultColor);
+            const controller = new AreaLightController(this.areaController.hass, entities, this.areaController.defaultColor);
             this.lightContainer = controller;
         }
 

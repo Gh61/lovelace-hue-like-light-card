@@ -16,8 +16,8 @@ import { Consts } from '../types/consts';
  */
 export class LightController extends NotifyBase<LightController> implements ISingleLightContainer {
     private _entity_id: string;
-    private _hass: HomeAssistant;
-    private _entity: HassLightEntity;
+    protected _hass: HomeAssistant;
+    protected _entity: HassLightEntity;
     private _entityFeatures: LightFeatures;
     private _domain: 'light' | 'switch';
     private readonly _lightState: LightState;
@@ -77,6 +77,13 @@ export class LightController extends NotifyBase<LightController> implements ISin
             return Consts.LiveUpdateHueGroupMinInterval;
 
         return Consts.LiveUpdateMinInterval;
+    }
+
+    /**
+     * @returns ID(s) of the entities that changes of brightness and color are sent to.
+     */
+    protected getChangeTarget(): string | string[] {
+        return this._entity_id;
     }
 
     //#endregion
@@ -194,11 +201,12 @@ export class LightController extends NotifyBase<LightController> implements ISin
         }
 
         value = LightController.clampBrightnessValue(value);
+        const target = this.getChangeTarget(); // depends on the state before the change
         this.notifyBrightnessValueChanged(value);
         const brightness = Math.round((value / 100.0) * 255); // value is 0-100
         // HA types return the service response - the callers only await the call
         await this._hass.callService('light', 'turn_on', {
-            entity_id: this._entity_id,
+            entity_id: target,
             ['brightness']: brightness,
             ...this.getLiveUpdateTransition(liveUpdateInterval)
         });
@@ -277,7 +285,7 @@ export class LightController extends NotifyBase<LightController> implements ISin
 
         this.notifyColorTempChanged(newTemp);
         await this._hass.callService('light', 'turn_on', {
-            entity_id: this._entity_id,
+            entity_id: this.getChangeTarget(),
             ['color_temp_kelvin']: newTemp,
             //['kelvin']: newTemp, // Deprecated since 2025.1, removed in 2026.1
             ...this.getLiveUpdateTransition(liveUpdateInterval)
@@ -303,7 +311,7 @@ export class LightController extends NotifyBase<LightController> implements ISin
             return;
 
         let mode: HassLightColorMode;
-        const serviceData: Record<string, unknown> = { entity_id: this._entity_id, ...this.getLiveUpdateTransition(liveUpdateInterval) };
+        const serviceData: Record<string, unknown> = { entity_id: this.getChangeTarget(), ...this.getLiveUpdateTransition(liveUpdateInterval) };
         if (newColor.getOriginalMode() === 'hsv') {
             mode = HassLightColorMode.hs;
             serviceData.hs_color = [newColor.getHue(), newColor.getSaturation() * 100];

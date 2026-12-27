@@ -83,7 +83,7 @@ describe('AreaLightController', () => {
             'light.area_a': { state: 'on', brightness: 255 },
             'light.area_b': { state: 'on', brightness: 128 }
         });
-        const area = new AreaLightController(['light.area_a', 'light.area_b'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.area_a', 'light.area_b'], new Color(255, 255, 255));
         area.hass = hass;
 
         const promise = area.setBrightnessValue(30);
@@ -101,7 +101,7 @@ describe('AreaLightController', () => {
             'light.area_single_a': { state: 'on', brightness: 255 },
             'light.area_single_b': { state: 'off' }
         });
-        const area = new AreaLightController(['light.area_single_a', 'light.area_single_b'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.area_single_a', 'light.area_single_b'], new Color(255, 255, 255));
         area.hass = hass;
 
         const promise = area.setBrightnessValue(30);
@@ -119,7 +119,7 @@ describe('AreaLightController', () => {
             'light.area_off_a': { state: 'off' },
             'light.area_off_b': { state: 'off' }
         });
-        const area = new AreaLightController(['light.area_off_a', 'light.area_off_b'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.area_off_a', 'light.area_off_b'], new Color(255, 255, 255));
         area.hass = hass;
 
         const promise = area.setBrightnessValue(30);
@@ -143,7 +143,7 @@ describe('Turn on with a scene', () => {
             'light.scene_b': { state: 'off' },
             'switch.scene_c': { state: 'off' }
         });
-        const area = new AreaLightController(['light.scene_a', 'light.scene_b', 'switch.scene_c'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.scene_a', 'light.scene_b', 'switch.scene_c'], new Color(255, 255, 255));
         area.hass = hass;
 
         area.turnOn('scene.test');
@@ -157,7 +157,7 @@ describe('Turn on with a scene', () => {
             'light.scene_lit': { state: 'off' },
             'light.scene_unlit': { state: 'off' }
         });
-        const area = new AreaLightController(['light.scene_lit', 'light.scene_unlit'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.scene_lit', 'light.scene_unlit'], new Color(255, 255, 255));
         area.hass = hass;
 
         area.turnOn('scene.test');
@@ -174,7 +174,7 @@ describe('Turn on with a scene', () => {
             'light.scene_group': { state: 'off' },
             'light.scene_member': { state: 'off' }
         });
-        const area = new AreaLightController(['light.scene_member'], new Color(255, 255, 255), 'light.scene_group');
+        const area = new AreaLightController(hass, ['light.scene_member'], new Color(255, 255, 255), 'light.scene_group');
         area.hass = hass;
 
         area.turnOn('scene.test');
@@ -199,7 +199,7 @@ describe('Turn on with a scene', () => {
             'light.scene_preview_a': { state: 'on', brightness: 255 },
             'light.scene_preview_b': { state: 'on', brightness: 255 }
         });
-        const area = new AreaLightController(['light.scene_preview_a'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.scene_preview_a'], new Color(255, 255, 255));
         area.hass = hass;
         const light = new LightController('light.scene_preview_b');
         light.hass = hass;
@@ -218,7 +218,7 @@ describe('Turn on with a scene', () => {
             'light.no_scene_b': { state: 'on', brightness: 255 },
             'light.no_scene_c': { state: 'off' }
         });
-        const area = new AreaLightController(['light.no_scene_a', 'light.no_scene_b', 'light.no_scene_c'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.no_scene_a', 'light.no_scene_b', 'light.no_scene_c'], new Color(255, 255, 255));
         area.hass = hass;
 
         area.turnOn();
@@ -239,7 +239,7 @@ describe('Assumed state after activating a scene', () => {
         let hass = created.hass;
         (hass.states as Record<string, unknown>)['scene.test'] = { attributes: { brightness: sceneBrightness } };
 
-        const area = new AreaLightController([ids.a, ids.b], new Color(1, 2, 3), withGroup ? ids.group : undefined);
+        const area = new AreaLightController(hass, [ids.a, ids.b], new Color(1, 2, 3), withGroup ? ids.group : undefined);
         area.hass = hass;
         const onChange = jest.fn();
         area.registerOnPropertyChanged('test', onChange);
@@ -395,9 +395,9 @@ describe('Live update min interval', () => {
             'light.interval_area_regular': { state: 'on', brightness: 255 },
             'light.interval_area_group': { state: 'on', brightness: 255, hueGroup: true }
         });
-        const mixed = new AreaLightController(['light.interval_area_regular', 'light.interval_area_group'], new Color(255, 255, 255));
+        const mixed = new AreaLightController(hass, ['light.interval_area_regular', 'light.interval_area_group'], new Color(255, 255, 255));
         mixed.hass = hass;
-        const regular = new AreaLightController(['light.interval_area_regular'], new Color(255, 255, 255));
+        const regular = new AreaLightController(hass, ['light.interval_area_regular'], new Color(255, 255, 255));
         regular.hass = hass;
 
         expect(mixed.liveUpdateMinInterval).toBe(Consts.LiveUpdateHueGroupMinInterval);
@@ -458,7 +458,7 @@ describe('Live update transition', () => {
             'light.transition_area_a': { state: 'on', brightness: 255, supportedFeatures: transitionFeature },
             'light.transition_area_b': { state: 'on', brightness: 128 }
         });
-        const area = new AreaLightController(['light.transition_area_a', 'light.transition_area_b'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.transition_area_a', 'light.transition_area_b'], new Color(255, 255, 255));
         area.hass = hass;
 
         area.setBrightnessValue(30, 1000);
@@ -518,7 +518,7 @@ describe('Brightness preview', () => {
             'light.preview_area_a': { state: 'on', brightness: 204 }, // 80 %
             'light.preview_area_b': { state: 'on', brightness: 77 } // 30 %
         });
-        const area = new AreaLightController(['light.preview_area_a', 'light.preview_area_b'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.preview_area_a', 'light.preview_area_b'], new Color(255, 255, 255));
         area.hass = hass;
         const [a, b] = area.getLights();
 
@@ -536,7 +536,7 @@ describe('Brightness preview', () => {
             'light.preview_send_a': { state: 'on', brightness: 204 },
             'light.preview_send_b': { state: 'on', brightness: 77 }
         });
-        const area = new AreaLightController(['light.preview_send_a', 'light.preview_send_b'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.preview_send_a', 'light.preview_send_b'], new Color(255, 255, 255));
         area.hass = hass;
 
         area.previewBrightnessValue(60);
@@ -555,7 +555,7 @@ describe('Brightness preview', () => {
             'light.preview_all_off_a': { state: 'off' },
             'light.preview_all_off_b': { state: 'off' }
         });
-        const area = new AreaLightController(['light.preview_all_off_a', 'light.preview_all_off_b'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.preview_all_off_a', 'light.preview_all_off_b'], new Color(255, 255, 255));
         area.hass = hass;
 
         area.previewBrightnessValue(30);
@@ -568,7 +568,7 @@ describe('Brightness preview', () => {
             'light.preview_one_lit_a': { state: 'on', brightness: 255 },
             'light.preview_one_lit_b': { state: 'off' }
         });
-        const area = new AreaLightController(['light.preview_one_lit_a', 'light.preview_one_lit_b'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.preview_one_lit_a', 'light.preview_one_lit_b'], new Color(255, 255, 255));
         area.hass = hass;
         const [a, b] = area.getLights();
 
@@ -626,7 +626,7 @@ describe('Brightness preview', () => {
             'light.preview_area_off_a': { state: 'on', brightness: 255 },
             'light.preview_area_off_b': { state: 'on', brightness: 128 }
         });
-        const area = new AreaLightController(['light.preview_area_off_a', 'light.preview_area_off_b'], new Color(255, 255, 255));
+        const area = new AreaLightController(hass, ['light.preview_area_off_a', 'light.preview_area_off_b'], new Color(255, 255, 255));
         area.hass = hass;
 
         area.previewBrightnessValue(30);

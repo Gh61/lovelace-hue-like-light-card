@@ -31,7 +31,7 @@ export class AreaLightController extends NotifyBase<LightController> implements 
     private _lightsFeatures: LightFeaturesCombined;
     private _defaultColor: Color;
 
-    public constructor(entity_ids: string[], defaultColor: Color, lightGroupEntityId?: string) {
+    public constructor(hass: HomeAssistant, entity_ids: string[], defaultColor: Color, lightGroupEntityId?: string) {
         super();
 
         // we need at least one
@@ -39,10 +39,10 @@ export class AreaLightController extends NotifyBase<LightController> implements 
             throw new Error('No entity specified.');
 
         this._defaultColor = defaultColor;
-        this._lights = entity_ids.map(e => GlobalLights.getLightContainer(e));
+        this._lights = entity_ids.map(e => GlobalLights.getLightContainer(e, hass));
         this._lightsFeatures = new LightFeaturesCombined(() => this._lights.map(l => l.features));
         if (lightGroupEntityId) {
-            this._lightGroup = GlobalLights.getLightContainer(lightGroupEntityId);
+            this._lightGroup = GlobalLights.getLightContainer(lightGroupEntityId, hass);
         }
     }
 

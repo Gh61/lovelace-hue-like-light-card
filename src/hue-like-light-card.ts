@@ -104,7 +104,8 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             const oldConfig = this._config;
             this._config = new HueLikeLightCardConfig(plainConfig as HueLikeLightCardConfigInterface);
 
-            if (this._config.isInitialized) {
+            // the controller needs hass to be created
+            if (this._config.isInitialized && this.hass) {
                 this.useInitializedConfig(oldConfig);
             }
             else {
@@ -141,11 +142,13 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     private useInitializedConfig(oldConfig: HueLikeLightCardConfig | undefined) {
         if (this._config?.isInitialized !== true)
             throw new Error('Config is not initialized.');
+        if (!this.hass)
+            throw new Error('Hass is not set.');
 
         // stop listening to the replaced controller - updated() registers on the new one
         this.unregisterCtrlListener();
 
-        const ctrl = new AreaLightController(this._config.getEntities().getIdList(), this._config.getDefaultColor(), this._config.groupEntity);
+        const ctrl = new AreaLightController(this.hass, this._config.getEntities().getIdList(), this._config.getDefaultColor(), this._config.groupEntity);
         this._ctrl = ctrl;
         this._sliderSession?.stop();
         this._sliderSession = new LiveUpdateSession<number>(this._config.liveUpdate, () => {

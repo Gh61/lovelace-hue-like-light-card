@@ -25,6 +25,20 @@ describe('Card', () => {
         });
     });
 
+    it('should create the controller only after hass is set', async () => {
+        const card = new HueLikeLightCard();
+        card.setConfig({
+            type: 'custom:' + Consts.CardElementName,
+            entity: 'light.test',
+            scenes: [] // no async config init
+        });
+        expect(card['_ctrl']).toBeUndefined();
+
+        card.hass = hassMockup;
+        await new Promise(resolve => setTimeout(resolve));
+        expect(card['_ctrl']).toBeDefined();
+    });
+
     it('works with style', () => {
         const s = '*{color:white}';
         const card = new HueLikeLightCard();
@@ -217,7 +231,7 @@ describe('Card', () => {
 
         const elementId = card['_elementId'];
         const hasCardCallback = (entityId: string) =>
-            elementId in GlobalLights.getLightContainer(entityId)['_propertyChangedCallbacks'];
+            elementId in GlobalLights.getLightContainer(entityId, hass)['_propertyChangedCallbacks'];
 
         expect(hasCardCallback('light.test')).toBe(true);
 

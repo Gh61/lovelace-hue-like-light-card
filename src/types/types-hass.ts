@@ -65,6 +65,9 @@ export interface HassLightAttributes extends HassEntityAttributeBase {
     /** Array [x, y] */
     xy_color?: number[];
 
+    /** Members of the group - set only on lights that represent a group (and only when the integration provides them) */
+    entity_id?: string[];
+
     /** Set by the Hue integration on grouped lights (Hue room or zone) */
     is_hue_group?: boolean;
 }

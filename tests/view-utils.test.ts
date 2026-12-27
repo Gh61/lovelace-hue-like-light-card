@@ -56,8 +56,9 @@ describe('ViewUtils brightness slider', () => {
         const ids = [`light.${name}_a`, `light.${name}_b`];
         const states = Object.fromEntries(ids.map(id => [id, { entity_id: id, state, attributes: { brightness: 255 } }]));
         const callService = jest.fn((..._args: unknown[]) => Promise.resolve());
-        const area = new AreaLightController(ids, new Color(1, 2, 3));
-        area.hass = { states, callService } as unknown as HomeAssistant;
+        const hass = { states, callService } as unknown as HomeAssistant;
+        const area = new AreaLightController(hass, ids, new Color(1, 2, 3));
+        area.hass = hass;
 
         const session = new LiveUpdateSession<number>(true, () => area.releaseBrightnessPreview());
         const createEvent = (value: number) => new CustomEvent('change', { detail: { value } });
