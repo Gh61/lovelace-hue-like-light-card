@@ -117,19 +117,16 @@ export class AreaLightController implements ILightContainer, INotifyGeneric<Ligh
         // turning on/off ends the preview (also of lights not switched directly - e.g. through the group entity)
         this.releaseBrightnessPreview();
 
-        if (this._lightGroup) {
-            return this._lightGroup.turnOn(scene);
-        }
-
-        // if scene is passed, activate it once and pass data to all lights
-        let sceneData: SceneData;
         if (scene) {
-            sceneData = new SceneData(scene);
-            sceneData.hass = this._hass;
-            sceneData.activate();
+            SceneData.activateScene(scene, this._hass);
+            return;
         }
 
-        this._lights.filter(l => l.isOff()).forEach(l => l.turnOn(sceneData));
+        if (this._lightGroup) {
+            return this._lightGroup.turnOn();
+        }
+
+        this._lights.filter(l => l.isOff()).forEach(l => l.turnOn());
     }
     public turnOff(): void {
         this.releaseBrightnessPreview();

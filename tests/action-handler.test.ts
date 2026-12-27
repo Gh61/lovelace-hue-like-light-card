@@ -103,6 +103,19 @@ describe('ActionHandler', () => {
         card.remove();
     });
 
+    it('should activate the scene of the scene action', async () => {
+        const card = await createCard({ tap_action: { action: 'scene', scene: 'scene.test' } });
+        const callService = jest.fn();
+        const ctrl = card['_ctrl']!;
+        ctrl.hass = { ...ctrl.hass, callService } as unknown as HomeAssistant;
+
+        new ActionHandler(card['_config']!, ctrl, card).handleCardAction('tap');
+
+        expect(callService.mock.calls).toEqual([['scene', 'turn_on', { entity_id: 'scene.test' }]]);
+
+        card.remove();
+    });
+
     it('should fire hass-more-info for more-info', async () => {
         const card = await createCard();
          

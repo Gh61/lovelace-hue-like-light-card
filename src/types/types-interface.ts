@@ -93,7 +93,7 @@ export interface ILightContainer extends ILightConfig {
 
     /**
      * Will turn all lights on.
-     *  @param scene When passed, instead of turning on the light, given scene will be activated.
+     *  @param scene When passed, only given scene will be activated instead - the lights change when Home Assistant sends their new state.
      */
     turnOn(scene?: string): void;
 

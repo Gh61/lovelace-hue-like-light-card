@@ -3,6 +3,7 @@ import { AreaLightController } from '../src/core/area-light-controller';
 import { Color } from '../src/core/colors/color';
 import { LightController } from '../src/core/light-controller';
 import { Consts } from '../src/types/consts';
+import { SceneData } from '../src/types/types-config';
 import { HassLightEntityFeature } from '../src/types/types-hass';
 
 /** Creates hass with given light states, callService returns a promise resolved by the test (one per call). */
@@ -129,6 +130,107 @@ describe('AreaLightController', () => {
 
         calls[1].resolve();
         expect(await isSettled(promise)).toBe(true);
+    });
+});
+
+describe('Turn on with a scene', () => {
+    it('should only activate the scene and leave the state of the lights to Home Assistant', () => {
+        const { hass, callService } = createHass({
+            'light.scene_a': { state: 'off' },
+            'light.scene_b': { state: 'off' },
+            'switch.scene_c': { state: 'off' }
+        });
+        const area = new AreaLightController(['light.scene_a', 'light.scene_b', 'switch.scene_c'], new Color(255, 255, 255));
+        area.hass = hass;
+
+        area.turnOn('scene.test');
+
+        expect(callService.mock.calls).toEqual([['scene', 'turn_on', { entity_id: 'scene.test' }]]);
+        expect(area.getLitLights()).toEqual([]);
+    });
+
+    it('should change brightness only of the lights turned on by the scene', () => {
+        const { hass, calls } = createHass({
+            'light.scene_lit': { state: 'off' },
+            'light.scene_unlit': { state: 'off' }
+        });
+        const area = new AreaLightController(['light.scene_lit', 'light.scene_unlit'], new Color(255, 255, 255));
+        area.hass = hass;
+
+        area.turnOn('scene.test');
+        // Home Assistant sends only the changed light - the object of the other one stays the same
+        const litState = createHass({ 'light.scene_lit': { state: 'on', brightness: 128 } }).hass.states;
+        area.hass = { ...hass, states: { ...hass.states, ...litState } } as HomeAssistant;
+        area.setBrightnessValue(20);
+
+        expect(calls.slice(1).map(c => c.data)).toEqual([{ entity_id: 'light.scene_lit', brightness: 51 }]);
+    });
+
+    it('should not show the group entity as on before Home Assistant confirms it', () => {
+        const { hass, callService } = createHass({
+            'light.scene_group': { state: 'off' },
+            'light.scene_member': { state: 'off' }
+        });
+        const area = new AreaLightController(['light.scene_member'], new Color(255, 255, 255), 'light.scene_group');
+        area.hass = hass;
+
+        area.turnOn('scene.test');
+
+        expect(callService.mock.calls).toEqual([['scene', 'turn_on', { entity_id: 'scene.test' }]]);
+        expect(area.isOn()).toBe(false);
+    });
+
+    it('should only activate the scene on a single light', () => {
+        const { hass, callService } = createHass({ 'light.scene_single': { state: 'off' } });
+        const light = new LightController('light.scene_single');
+        light.hass = hass;
+
+        light.turnOn('scene.test');
+
+        expect(callService.mock.calls).toEqual([['scene', 'turn_on', { entity_id: 'scene.test' }]]);
+        expect(light.isOn()).toBe(false);
+    });
+
+    it('should drop the brightness preview when a scene is activated', () => {
+        const { hass } = createHass({
+            'light.scene_preview_a': { state: 'on', brightness: 255 },
+            'light.scene_preview_b': { state: 'on', brightness: 255 }
+        });
+        const area = new AreaLightController(['light.scene_preview_a'], new Color(255, 255, 255));
+        area.hass = hass;
+        const light = new LightController('light.scene_preview_b');
+        light.hass = hass;
+
+        [area, light].forEach(ctrl => {
+            ctrl.previewBrightnessValue(30);
+            ctrl.turnOn('scene.test');
+
+            expect(ctrl.brightnessValue).toBe(100);
+        });
+    });
+
+    it('should turn on all lights that are off without a scene', () => {
+        const { hass, calls } = createHass({
+            'light.no_scene_a': { state: 'off' },
+            'light.no_scene_b': { state: 'on', brightness: 255 },
+            'light.no_scene_c': { state: 'off' }
+        });
+        const area = new AreaLightController(['light.no_scene_a', 'light.no_scene_b', 'light.no_scene_c'], new Color(255, 255, 255));
+        area.hass = hass;
+
+        area.turnOn();
+
+        expect(calls.map(c => c.data.entity_id)).toEqual(['light.no_scene_a', 'light.no_scene_c']);
+        expect(area.getLitLights().length).toBe(3);
+    });
+});
+
+describe('SceneData.getBrightnessValue', () => {
+    it.each([[255, 100], [128, 50], [0, 0], [null, null], [undefined, null]])('should convert scene brightness %p to %p', (brightness, expected) => {
+        const scene = new SceneData('scene.test');
+        scene.hass = { states: { 'scene.test': { attributes: { brightness } } } } as unknown as HomeAssistant;
+
+        expect(scene.getBrightnessValue()).toBe(expected);
     });
 });
 

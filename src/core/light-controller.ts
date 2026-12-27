@@ -83,15 +83,9 @@ export class LightController extends NotifyBase<LightController> implements ISin
 
     //#region StateCache
 
-    private notifyTurnOn(sceneData?: SceneData): void {
+    private notifyTurnOn(): void {
         this._previewBrightnessValue = null;
         this._lightState.state = 'on';
-
-        // try read brightness from scene
-        const brightnessValue = sceneData?.getBrightnessValue();
-        if (brightnessValue) {
-            this._lightState.brightnessValue = brightnessValue;
-        }
 
         this.raisePropertyChanged('isOn', 'isOff', 'brightnessValue');
     }
@@ -142,18 +136,24 @@ export class LightController extends NotifyBase<LightController> implements ISin
     public isOff(): boolean {
         return !this.isOn();
     }
-    public turnOn(scene?: string | SceneData): void {
-        this.toggle(true, scene);
+    public turnOn(scene?: string): void {
+        if (scene) {
+            this.releaseBrightnessPreview();
+            SceneData.activateScene(scene, this._hass);
+            return;
+        }
+
+        this.toggle(true);
     }
     public turnOff(): void {
         this.toggle(false);
     }
-    private toggle(on: boolean, scene?: string | SceneData) {
+    private toggle(on: boolean) {
         if (this.isUnavailable())
             return;
 
         if (this._domain === 'switch') {
-            // Switches do not support scenes or brightness
+            // Switches do not support brightness
             if (on) {
                 this.notifyTurnOn();
             }
@@ -166,28 +166,7 @@ export class LightController extends NotifyBase<LightController> implements ISin
 
         // Light logic (existing)
         if (on) {
-            
-            let activateScene = false;
-            // we want the scene to activate
-            if (typeof scene === 'string') {
-                activateScene = true;
-                scene = new SceneData(scene);
-                scene.hass = this._hass;
-            }
-
-            this.notifyTurnOn(scene);
-
-            // if scene is passed, activate it
-            if (scene) {
-
-                // if scene id was passed, activate it
-                if (activateScene) {
-                    scene.hass = this._hass;
-                    scene.activate();
-                }
-
-                return;
-            }
+            this.notifyTurnOn();
         }
         else {
             this.notifyTurnOff();

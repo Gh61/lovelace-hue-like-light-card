@@ -61,12 +61,9 @@ export class ActionHandler {
                     this._ctrl.turnOn();
                 }
                 break;
-            case 'scene': {
-                const scene = new SceneData(action.scene);
-                scene.hass = this._ctrl.hass;
-                scene.activate();
+            case 'scene':
+                SceneData.activateScene(action.scene, this._ctrl.hass);
                 break;
-            }
             case 'hue-screen':
                 this.openHueScreen();
                 break;
