@@ -516,6 +516,8 @@ Based on number of lit lights in group, one of the 4 localized text is used (pri
 - **1** light on
 - **X/Y** lights on
 
+Right after the scene from `switchOnScene` is activated, **Turning on...** is shown for a moment, until the state of the lights is known.
+
 ### Icon size
 *Since version 1.4.2*
 
