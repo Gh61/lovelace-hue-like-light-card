@@ -35,6 +35,13 @@ Allowed exceptions (state the reason when skipping `/task`):
 | `consistency-checker` | config option ↔ types/parsing/tests/README, localization keys, `Consts`, Dev flags/version untouched |
 | `browser-tester` | changed behavior and design on the HA testing dashboard, console errors - a regular part for every change that can affect the UI; skipped only for changes that can't (docs, tests, build config) |
 
+## Look it up instead of guessing
+
+- **External facts** (library compatibility, release notes, deprecations, issue / PR status): when not certain, search the web or read the source, and cite what you found - don't guess.
+- **Unexpected behavior of a dependency** (Home Assistant frontend, Lit, card-mod, build tools, ...), including a suspected bug found by reading its source: before designing a workaround, search its issues, PRs and release notes (e.g. `gh search issues --repo lit/lit "keyed"`, `home-assistant/frontend`, then the web). Someone has usually reported it already - look for the cause, a recommended solution and a version with the fix.
+- Prefer a fix or a recommended solution from upstream over an own workaround. If nothing is found, say so; report a new issue upstream only when the developer asks.
+- Every workaround is documented in the code ([coding guidelines §1](docs/coding-guidelines.md#1-principles)) and listed in the final summary of the task, no matter how it was solved.
+
 ## Hard rules
 
 - **Browser testing scope:** in Home Assistant, navigate **only** within the developer's testing dashboard and its views. Never open other dashboards, settings, entity/device configuration, or anything else - regardless of the URL given. The testing dashboard itself may be edited (e.g. temporary test cards), but must always be restored exactly to its original state. The testing URL comes from the developer: stored in `.claude/testing-dashboard.local.json` (asked once, then reused and printed in every task plan) - never guess one.

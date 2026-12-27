@@ -28,13 +28,16 @@ Testing environment (`.claude/testing-dashboard.local.json`, gitignored, per dev
 
 Also ask (when relevant): the GitHub issue number for the commit scope.
 
-Then present a short plan (files to change, approach, tests, docs, browser scenarios, **testing dashboard URL that will be used**) - as a normal message, not a question.
+Then present a short plan (files to change, approach, tests, docs, browser scenarios, **testing dashboard URL that will be used**, **branch**) - as a normal message, not a question.
+
+Branch: work on a dedicated branch for the task. If the current branch isn't one, create it from the current branch before the first edit. Deviate only if the developer's local preferences (AI memory) say so.
 
 ## Phase 3 - Implement
 
 - Follow the coding guidelines; match surrounding code.
 - Keep the change focused (no unrelated refactoring/reformatting).
 - Add/extend Jest tests for logic; update README for user-visible changes / options (user view only, no internals - guidelines §1); new UI texts only into `en_us.json`.
+- Unexpected behavior of Home Assistant, Lit or another dependency: search for existing issues before designing a workaround (`CLAUDE.md`, "Look it up instead of guessing").
 - If a new decision appears mid-way, **stop and ask** with AskUserQuestion - don't guess.
 - Run `npm run lintfix` at the end of implementation.
 
@@ -58,10 +61,11 @@ Finish with a concise report:
 1. **What changed** - files with clickable links and one line each.
 2. **Decisions made** - including answers from the question rounds.
 3. **Verification** - lint / build / tests / guard agents / browser results (honest: what failed, what was skipped and why).
-4. **Please check manually** - concrete checklist for the developer:
+4. **Workarounds** - every problem of a dependency met during the task, even if it was solved without a workaround in the end: what is wrong, the upstream issue / PR (or "none found" and where you searched), how it was solved, when the workaround can be removed. Write "none" if there were none.
+5. **Please check manually** - concrete checklist for the developer:
    - code spots worth a careful look (link to lines),
    - browser scenarios to try on the testing dashboard (including edge cases the agent could not cover: other themes, mobile, HA more-info, back button).
-5. **Suggested commit(s)** per `COMMIT.md` (e.g. `fix(#123): ...`, separate `doc(#123): ...` for README).
+6. **Suggested commit(s)** per `COMMIT.md` (e.g. `fix(#123): ...`, separate `doc(#123): ...` for README).
 
 If you discovered new **necessary** issues out of scope (bugs, duplication, rule violations - not feature ideas or optional cleanups), list them in the hand-off so the developer can decide how to track them.
 

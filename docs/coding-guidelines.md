@@ -18,6 +18,7 @@ Rules marked **[lint]** are enforced by ESLint/TypeScript; the rest are checked 
   - [progress.md](progress.md) - technical state, risks and remaining work, for developers,
   - [progress-extras.md](progress-extras.md) - designs of features for the very end of 2.0 or after its release.
 - **Home Assistant compatibility** - HA frontend changes often; workarounds for a specific HA version must have a comment with the HA version (e.g. `// since HA 2026.5`).
+- **Workarounds for dependencies** (Home Assistant, Lit, ...) - the comment says what is wrong, in which version, links the upstream issue / PR (or says that none was found) and when the workaround can be removed (example: `directives/keyed.ts`).
 
 ## 2. Formatting
 
