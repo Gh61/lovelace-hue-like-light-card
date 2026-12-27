@@ -50,6 +50,17 @@ describe('LightController', () => {
         expect(await isSettled(promise)).toBe(true);
     });
 
+    it('should not set color temperature under the valid minimum', () => {
+        const { hass, calls } = createHass({ 'light.ctrl_invalid_min': { state: 'on', brightness: 255 } });
+        hass.states['light.ctrl_invalid_min'].attributes['min_color_temp_kelvin'] = 15;
+        const light = new LightController('light.ctrl_invalid_min');
+        light.hass = hass;
+
+        light.setColorTemp(1500);
+
+        expect(calls[0].data).toEqual({ entity_id: 'light.ctrl_invalid_min', color_temp_kelvin: 2000 });
+    });
+
     it('should resolve setColorTemp and setColor after the service call is confirmed', async () => {
         const { hass, calls } = createHass({ 'light.ctrl_color': { state: 'on', brightness: 255 } });
         const light = new LightController('light.ctrl_color');

@@ -36,6 +36,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - The Hue Screen scrolls down to the lights again when you select a light.
 - Smaller empty space under the lights in the Hue Screen, more of it is left for the light detail.
 - Lights in the color picker stay at the right color temperature when you select a light with a different temperature range.
+- The color temperature picker works also for lights that report an invalid temperature range (some third-party lights on the Hue bridge).
 - Switches are aligned again, they were slightly shifted to the right since Home Assistant 2026.5.2.
 
 ## Closed issues ✅

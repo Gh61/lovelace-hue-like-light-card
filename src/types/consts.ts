@@ -36,6 +36,8 @@ export class Consts {
     public static readonly DefaultSceneRows = 2;
     public static readonly DefaultLightRows = 1;
     public static readonly MaxTileRows = 3; // of scenes and lights in the Hue screen
+    public static readonly DefaultMinKelvin = 2000;
+    public static readonly DefaultMaxKelvin = 6500;
     public static readonly GradientOffset = 7; // percent
     public static readonly TransitionDefault = 'all 0.3s ease-out 0s';
     public static readonly LiveUpdateMinInterval = 200; // ms

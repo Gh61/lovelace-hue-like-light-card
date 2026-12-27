@@ -288,8 +288,8 @@ export class LightController extends NotifyBase<LightController> implements ISin
         if (!newTemp)
             return;
 
-        const minTemp = this._entity?.attributes?.min_color_temp_kelvin ?? 2000;
-        const maxTemp = this._entity?.attributes?.max_color_temp_kelvin ?? 6500;
+        const minTemp = this._entityFeatures?.colorTempMinKelvin ?? Consts.DefaultMinKelvin;
+        const maxTemp = this._entityFeatures?.colorTempMaxKelvin ?? Consts.DefaultMaxKelvin;
 
         // just to be sure
         if (newTemp < minTemp) {

@@ -128,8 +128,8 @@ export class HueColorTempPicker extends LitElement {
 
     // #region Rendering
 
-    private _tempMin = 2000; // default hue min
-    private _tempMax = 6535; // default hue max
+    private _tempMin: number = Consts.DefaultMinKelvin;
+    private _tempMax: number = Consts.DefaultMaxKelvin;
     private _isRendered = false;
     private _canvas: HTMLDivElement;
     private _backgroundLayer: HTMLCanvasElement;
