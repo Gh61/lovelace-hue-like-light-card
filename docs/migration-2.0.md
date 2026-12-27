@@ -23,6 +23,8 @@ These options are deprecated. They still work in 2.0 (with a warning in the brow
 
 The names of the actions stay the same, only `default` is gone - leave the option out instead. The data are part of the action (`scene` for the `scene` action, `entity` for `more-info`).
 
+The `scene` action without a scene (e.g. `offClickAction: scene` without `offClickData`) now shows an error on the card. In 1.x the card was shown and only the click failed.
+
 Before:
 ```yaml
 type: custom:hue-like-light-card
@@ -58,6 +60,12 @@ Remove the old options from the card when you add the new ones. An old option wo
 
 Version 1.x ignored them, version 2.0 uses them. Remove them if you don't want them. An invalid action shows an error on the card.
 
+## Hold takes longer
+
+**Who is affected:** everyone who uses hold on the card or on the tiles of the Hue Screen.
+
+Tap and hold are now detected by Home Assistant, the same way as on its own cards. Hold needs half a second (a quarter of a second in 1.x). When the card has a `double_tap_action`, the tap action runs after a short delay, because the card waits for a possible second tap.
+
 ## `hueBorders` and `offShadow`
 
 **Who is affected:** cards with `hueBorders` or `offShadow`.
@@ -83,7 +91,7 @@ When `hueStyle` is set, the old options are ignored.
 
 ## White switches and sliders
 
-**Who is affected:** everyone (except the `mushroom` slider).
+**Who is affected:** everyone. The `mushroom` slider keeps its look, but the switch next to it is white too.
 
 The switches and brightness sliders are white, like in the Hue App. In 1.x they had the colors of the theme. When the lights are off and the slider can't turn them on (`allowZero` is off), the slider has no handle and shows no value.
 
@@ -98,6 +106,12 @@ hueStyle:
 **Who is affected:** cards with `offColor: theme-color`, unless `hueScreenBgColor` is also `theme-color`.
 
 When the lights are off, the header of the Hue Screen now has the background of the Hue Screen (dark by default) instead of the card color of the theme. To take both from the theme, add `hueScreenBgColor: theme-color`.
+
+## Hue Screen with `hueScreenBgColor: theme-color`
+
+**Who is affected:** cards with `hueScreenBgColor: theme-color`.
+
+The Hue Screen now has the dialog background of the theme, like the other Home Assistant dialogs (including transparency and blur). In 1.x it had the card background of the theme. Most themes use the same color for both. For a different one, set `hueScreenBgColor` to a color.
 
 ## CSS variables of the card
 
@@ -124,8 +138,12 @@ After:
 
 The Hue borders (`hueStyle` part `borders`) remove the border of the card, so a plain `ha-card` selector isn't strong enough for a border, use the one above. With `hueStyle: { borders: false }` a plain `ha-card` works.
 
+The card no longer sets `--ha-card-box-shadow` and `--ha-default-shadow`, and its `ha-card` no longer has the class `new-borders`. Remove them from your card-mod styles.
+
 ## Hue Screen and card-mod themes
 
 **Who is affected:** users of a theme that styles dialogs with card-mod (`card-mod-dialog`).
 
 Hue Screen is now a native Home Assistant dialog, so these styles apply to it too and it can look different than in 1.x. To style (or exclude) only the Hue Screen, use the class `type-hue-dialog` of the dialog.
+
+The browser back button still closes the light detail first and then the Hue Screen. The forward button no longer opens the closed Hue Screen again.

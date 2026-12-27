@@ -33,9 +33,12 @@ Existing configurations keep working, but a few things behave differently. See t
 ## Closed issues ✅
 
 - Extend and standardize actions [#167](https://github.com/Gh61/lovelace-hue-like-light-card/issues/167)
+- Theme Styling Conflicts with Custom CSS Variables [#376](https://github.com/Gh61/lovelace-hue-like-light-card/issues/376)
+- Frosted Glass Theme and hue like light card [#389](https://github.com/Gh61/lovelace-hue-like-light-card/issues/389)
 - Disabled entities are not ignored when working with areas [#398](https://github.com/Gh61/lovelace-hue-like-light-card/issues/398)
 - FR: add variable for light color [#423](https://github.com/Gh61/lovelace-hue-like-light-card/issues/423)
 - Card causes Frontend to suffer serious performance degradation [#424](https://github.com/Gh61/lovelace-hue-like-light-card/issues/424)
+- FR: theme-aware (or configurable) background for the tiles in the Hue screen [#509](https://github.com/Gh61/lovelace-hue-like-light-card/issues/509)
 
 ## Thanks ❤️
 

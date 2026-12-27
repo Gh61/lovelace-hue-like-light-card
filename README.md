@@ -161,7 +161,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td>1.2.1</td>
     <td><code>true</code></td>
     <td>When set to <code>false</code>, toggle switch will not be visible on card. This will give more space for <code>title</code>.<br/>
-    (You can then use <code>offClickAction</code> and <code>onClickAction</code> to turn the lights on/off.)</td>
+    (You can then use the <code>toggle</code> <a href="#actions">action</a> in <code>tap_action</code> to turn the lights on/off.)</td>
   </tr>
   <tr>
     <td><code>switchOnScene</code></td>
@@ -1246,8 +1246,8 @@ title: '[ TV - {{ light.tv_backlight }} ] No switch = more space for title'
 entity: light.tv_backlight
 icon: mdi:television
 showSwitch: false
-offClickAction: turn-on
-onClickAction: turn-off
+tap_action:
+  action: toggle
 offColor: rgb(28,28,28)
 ```
 
