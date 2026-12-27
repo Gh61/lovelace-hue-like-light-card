@@ -22,6 +22,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - **White switches and sliders** like in the Hue App, visible on any color of the lights.
 - **CSS variables for themes and card-mod** - change the background, text, shadow, switch, slider and tiles, no `!important` needed. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#style-variables)
 - **Colors of the lights for card-mod** - the CSS variables `--hue-light-color` (average color of the lights) and `--hue-light-gradient`. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#light-color-variables)
+- **Icons from Home Assistant** - switches, outlets and lights whose integration has a special icon for them (e.g. LED strips) show this icon instead of a light bulb. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#automatic-icon)
 
 ## Fixed 🐞
 
@@ -42,6 +43,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - Disabled entities are not ignored when working with areas [#398](https://github.com/Gh61/lovelace-hue-like-light-card/issues/398)
 - FR: add variable for light color [#423](https://github.com/Gh61/lovelace-hue-like-light-card/issues/423)
 - Card causes Frontend to suffer serious performance degradation [#424](https://github.com/Gh61/lovelace-hue-like-light-card/issues/424)
+- Display correct icon of Home Assistant entitites [#460](https://github.com/Gh61/lovelace-hue-like-light-card/issues/460)
 - FR: theme-aware (or configurable) background for the tiles in the Hue screen [#509](https://github.com/Gh61/lovelace-hue-like-light-card/issues/509)
 
 ## Thanks ❤️

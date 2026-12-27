@@ -121,6 +121,17 @@ hueStyle:
   controls: false
 ```
 
+## Icons of switches and some lights
+
+**Who is affected:** cards with one entity, and the tiles and color picker markers in the Hue Screen, when the entity has no icon of its own.
+
+Switches, outlets and lights whose integration has a special icon for them (e.g. LED strips) now show the icon from Home Assistant instead of a light bulb. To get the light bulb back everywhere (also in the color picker), set the icon of the entity in Home Assistant. For a single card or tile, use the `icon` option:
+```yaml
+type: custom:hue-like-light-card
+entity: switch.floor_lamp
+icon: mdi:lightbulb
+```
+
 ## Header of the Hue Screen with `offColor: theme-color`
 
 **Who is affected:** cards with `offColor: theme-color`, unless `hueScreenBgColor` is also `theme-color`.
