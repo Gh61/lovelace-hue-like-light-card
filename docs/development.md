@@ -116,6 +116,7 @@ src/
 ├─ logging.json             Log levels per category (dev / prod)
 ├─ core/                    Logic: controllers, actions, API, helpers
 │  ├─ light-controller.ts         One light/switch entity (state, optimistic updates, service calls)
+│  ├─ group-light-controller.ts   LightController of a light group (changes only its lit members)
 │  ├─ area-light-controller.ts    Group of LightControllers (what the card controls)
 │  ├─ global-lights.ts            Shared LightController cache (one per entity across all cards)
 │  ├─ notify-base.ts              Property-changed notification base

@@ -5,7 +5,6 @@ What to check in your dashboards and themes when you update the Hue-Like Light C
 <!--
 Not decided / not merged yet - add a section when it lands on milestone/2.0:
 - minimum Home Assistant version (docs/progress.md, remaining work)
-- #261: the brightness slider changes only the lights that are on
 -->
 
 ## Click and hold actions
@@ -71,6 +70,21 @@ Tap and hold are now detected by Home Assistant, the same way as on its own card
 **Who is affected:** cards with `switchOnScene` that also contain `switch.*` entities.
 
 The switch of the card now only activates the scene. In 1.x it also turned on all `switch.*` entities of the card, even when they were not part of the scene. If you want them to turn on, add them to the scene.
+
+## Brightness and color of light groups
+
+**Who is affected:** cards with a light group (Home Assistant light group, Hue room or zone, ...), also when it comes from `area`, `floor` or `label`.
+
+When only some lights of the group are on, the brightness slider and the color picker now change only these lights. In 1.x they also turned on the rest of the group. When all lights of the group are off, the slider still turns all of them on (with `allowZero`).
+
+To turn on all lights of a partially lit group from the card, call Home Assistant directly, e.g. with a double tap:
+```yaml
+double_tap_action:
+  action: perform-action
+  perform_action: light.turn_on
+  target:
+    entity_id: light.living_room_group
+```
 
 ## `hueBorders` and `offShadow`
 
