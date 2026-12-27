@@ -301,6 +301,8 @@ export interface HueLikeLightCardConfigInterface extends HueLikeLightCardEntityC
     readonly scenes?: (string | SceneConfig)[];
     readonly sceneOrder?: SceneOrder;
     readonly sceneProvider?: MaybeArray<string | SceneProvider>;
+    readonly sceneRows?: number;
+    readonly lightRows?: number;
     readonly tap_action?: CardActionConfig;
     readonly hold_action?: CardActionConfig;
     readonly double_tap_action?: CardActionConfig;

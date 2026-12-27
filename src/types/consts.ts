@@ -33,6 +33,9 @@ export class Consts {
     public static readonly ControlShadow = '0px 1px 4px rgba(0,0,0,0.6)'; // keeps the white thumb visible on a white light
     public static readonly DialogFgLightColor = new Color('#aaa');
     public static readonly DialogOffColor = '#363636';
+    public static readonly DefaultSceneRows = 2;
+    public static readonly DefaultLightRows = 1;
+    public static readonly MaxTileRows = 3; // of scenes and lights in the Hue screen
     public static readonly GradientOffset = 7; // percent
     public static readonly TransitionDefault = 'all 0.3s ease-out 0s';
     public static readonly LiveUpdateMinInterval = 200; // ms

@@ -309,6 +309,7 @@ export class HueLightDetail extends IdLitElement {
         margin-top: -30px;
         opacity: 0;
         transition:${unsafeCSS(Consts.TransitionDefault)};
+        transition-property: opacity, margin-top; /* not the height - the picker is sized by it right after it's set */
     }
     :host(.visible) {
         margin-top: 0;

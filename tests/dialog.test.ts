@@ -194,6 +194,8 @@ describe('HueDialog.showDialog', () => {
             Object.assign(params.config, {
                 getTitle: () => ({ resolveToString: () => 'Card' }),
                 sceneProvider: [],
+                sceneRows: 2,
+                lightRows: 1,
                 hueScreenStyle: {}
             });
             Object.assign(params.lightController, { getLights: () => [], hass: {} });
@@ -222,5 +224,103 @@ describe('HueDialog.showDialog', () => {
 
         createSwitch.mockRestore();
         createSlider.mockRestore();
+    });
+});
+
+describe('HueDialog tile rows', () => {
+    const renderRows = (count: number, maxRows: number) => {
+        const container = document.createElement('div');
+        const items = Array.from({ length: count }, (_, i) => i + 1);
+        render(HueDialog['renderTileRows'](items, maxRows, i => `${i} `), container);
+        return Array.from(container.querySelectorAll('.tiles')).map(r => r.textContent!.trim());
+    };
+
+    it('should fill the rows by columns', () => {
+        expect(renderRows(5, 1)).toStrictEqual(['1 2 3 4 5']);
+        expect(renderRows(5, 2)).toStrictEqual(['1 3 5', '2 4']);
+        expect(renderRows(7, 3)).toStrictEqual(['1 4 7', '2 5', '3 6']);
+    });
+
+    it('should not render empty rows', () => {
+        expect(renderRows(2, 3)).toStrictEqual(['1', '2']);
+        expect(renderRows(0, 2)).toStrictEqual([]);
+    });
+
+    /** Fits the light rows for a dialog of the given height, returns the space left under the detail. */
+    const fitRows = (dialogHeight: number, lightCount: number, lightRows: number) => {
+        const dialog = new HueDialog();
+        const root = document.createElement('div');
+        root.innerHTML = "<div class='light-tiles'></div>";
+        const detail = document.createElement('div');
+        const getSpace = () => Number(/100% - (\d+)px/.exec(detail.style.height)![1]);
+        // jsdom has no layout and drops calc() with nested functions
+        Object.defineProperty(detail, 'style', { value: { height: '', removeProperty: jest.fn() } });
+        Object.defineProperty(detail, 'clientHeight', { get: () => Math.max(dialogHeight - getSpace(), 0) });
+        Object.defineProperty(dialog, 'shadowRoot', { value: root });
+        dialog['_ctrl'] = { getLights: () => new Array(lightCount).fill({}), unregisterOnPropertyChanged: jest.fn() } as never;
+        dialog['_config'] = { lightRows } as never;
+        dialog['_lightDetailElement'] = detail as never;
+
+        dialog['fitLightRows']();
+
+        const tiles = root.querySelector('.light-tiles')!;
+        return { dialog, tiles, space: getSpace(), singleRow: tiles.classList.contains('single-row') };
+    };
+
+    it('should leave space for all used rows of lights under the light detail', () => {
+        expect(fitRows(844, 8, 1)).toMatchObject({ space: 185, singleRow: false });
+        expect(fitRows(844, 8, 2)).toMatchObject({ space: 340, singleRow: false });
+        expect(fitRows(844, 8, 3)).toMatchObject({ space: 495, singleRow: false });
+        expect(fitRows(844, 2, 3)).toMatchObject({ space: 340, singleRow: false });
+    });
+
+    it('should show the lights in a single row when there is not enough space for the light detail', () => {
+        expect(fitRows(745, 8, 3)).toMatchObject({ space: 495, singleRow: false }); // 250px left
+        expect(fitRows(744, 8, 3)).toMatchObject({ space: 185, singleRow: true });
+        expect(fitRows(390, 8, 2)).toMatchObject({ space: 185, singleRow: true });
+        expect(fitRows(390, 8, 1)).toMatchObject({ space: 185, singleRow: false });
+    });
+
+    it('should fit the rows only when the light detail opens, not when another light is selected', () => {
+        const pushState = jest.spyOn(window.history, 'pushState').mockImplementation(() => undefined);
+        const { dialog } = fitRows(844, 8, 2);
+        dialog['_lightDetailElement'] = null;
+        const fit = jest.spyOn(dialog as never, 'fitLightRows');
+        const scroller = document.createElement('div');
+        scroller.className = 'tile-scroller';
+        const select = () => dialog['onLightSelected'](new CustomEvent('selected-change', {
+            detail: { isSelected: true, lightContainer: {}, tileElement: scroller.appendChild(document.createElement('div')) }
+        }) as never);
+
+        select();
+        select();
+
+        expect(fit).toHaveBeenCalledTimes(1);
+        pushState.mockRestore();
+    });
+
+    it.each([
+        { direction: 'down to the lights', position: 'static', top: 500 },
+        { direction: 'up on small screens, where the lights are at the bottom of the unscrolled content', position: 'absolute', top: 0 }
+    ])('should scroll the content $direction', ({ position, top }) => {
+        const { dialog, tiles } = fitRows(844, 8, 2);
+        document.body.appendChild(tiles.parentElement!);
+        (tiles as HTMLElement).style.position = position;
+        dialog['_selectedLights'].push({} as ILightContainer);
+        const scrollTo = jest.fn();
+
+        dialog['scrollToLights']({ scrollHeight: 500, scrollTo } as never);
+
+        expect(scrollTo).toHaveBeenCalledWith({ top, behavior: 'smooth' });
+        tiles.parentElement!.remove();
+    });
+
+    it('should return the rows when the light detail is closed', () => {
+        const { dialog, tiles } = fitRows(390, 8, 2);
+        dialog['_lightDetailElement'] = null;
+
+        dialog['hideLightDetailInternal']();
+
+        expect(tiles.classList.contains('single-row')).toBe(false);
     });
 });

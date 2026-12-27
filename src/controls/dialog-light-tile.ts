@@ -54,6 +54,9 @@ export class HueDialogLightTile extends HueDialogTile {
     private static readonly selectorWidth = 2;
     private static readonly selectorSpacing = 2;
 
+    /** Height of the whole tile (px), including its padding. */
+    public static readonly totalHeight = HueDialogTile.height + HueDialogLightTile.switchHeight + 2 * HueDialogTile.padding;
+
     public static override get styles() {
         return [
             HueDialogTile.hueDialogStyle,
