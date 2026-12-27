@@ -687,10 +687,12 @@ card_mod:
 
 When only some lights are on, the brightness slider changes only these lights, like in the Hue App. When all lights are off, it turns all of them on (only with `allowZero`, the slider is disabled otherwise).
 
-When working with light groups (Home Assistant light group, Hue room or zone, ...) exposed as single `light.group_entity`, native HA behavior is to set new brightness to all lights in the group (even the lights that are off). There is [proposal](https://github.com/home-assistant/architecture/discussions/537) to add new service for changing only the lit lights. Until then, you can also use the [Relative Light Group](https://github.com/Cheerpipe/ha-relative-light-group) integration.
+When working with light groups (Home Assistant light group, Hue room or zone, ...) exposed as single `light.group_entity`, native HA behavior is to set new brightness to all lights in the group (even the lights that are off). There is a [proposal](https://github.com/home-assistant/architecture/discussions/537) to add a new service for changing only the lit lights. Until then, you can also use the [Relative Light Group](https://github.com/Cheerpipe/ha-relative-light-group) integration.
 
 *Since version 2.0.0*
-This card is trying to mitigate this issue by "unwraping" the group and setting the brightness (or color) only to lit lights - like the Hue App does.
+
+This card is trying to mitigate this issue by "unwrapping" the group and setting the brightness (or color) only to lit lights - like the Hue App does.
+
 *In order for this to work, the group must have the list of its lights in the `entity_id` attribute. Also when using HA group with `All entities` option, this won't work (because the group is off until all its lights are on).*
 
 ## Live updates
