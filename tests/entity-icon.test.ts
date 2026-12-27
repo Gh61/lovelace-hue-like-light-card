@@ -140,4 +140,27 @@ describe('AreaLightController.getIcon', () => {
         expect(area.getIcon()).toBe('mdi:toggle-switch-variant');
         expect(callback).toHaveBeenCalledTimes(1);
     });
+
+    it('should use the title and icon of the group replaced by its lights and notify about them', async () => {
+        const { hass } = createHass('switch.title_group', {});
+        hass.states['switch.title_a'] = { ...hass.states['switch.title_group'], attributes: { icon: 'mdi:lamp' } };
+        hass.states['switch.title_b'] = hass.states['switch.title_a'];
+        const area = new AreaLightController(hass, ['switch.title_a', 'switch.title_b'], new Color(255, 255, 255), undefined, ['switch.title_group']);
+        const callback = jest.fn();
+        area.registerOnPropertyChanged('test', callback);
+
+        area.hass = hass;
+        expect(area.getIcon()).toBe(IconHelper.getIcon(2)); // the icon of the group is not loaded yet
+        await flush();
+
+        expect(area.getTitle().resolveToString()).toBe('switch.title_group');
+        expect(area.getIcon()).toBe('mdi:toggle-switch-variant');
+        expect(callback).toHaveBeenCalledTimes(1);
+        expect(area.count).toBe(2);
+
+        area.unregisterOnPropertyChanged('test');
+        area.hass = { ...hass, states: { ...hass.states, 'switch.title_group': { ...hass.states['switch.title_group'], state: 'on' } } };
+        await flush();
+        expect(callback).toHaveBeenCalledTimes(1);
+    });
 });

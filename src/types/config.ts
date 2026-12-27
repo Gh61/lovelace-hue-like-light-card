@@ -350,6 +350,17 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     }
 
     /**
+     * @returns Unique identifiers of entities that the automatic title and icon of the card are taken from - expanded groups are kept as configured.
+     */
+    public getTitleEntityIds(): string[] {
+        // floor, area and label: the title is its name, the icon follows the number of lights (or is set by the label)
+        const entities = this.floor || this.area || this.label
+            ? this.getEntities()
+            : new HueLikeLightCardEntityConfigCollection(this.getConfiguredEntities());
+        return entities.getIdList();
+    }
+
+    /**
      * @returns Entities from the `entity` and `entities` options.
      */
     private getConfiguredEntities(): HueLikeLightCardEntityConfig[] {
@@ -479,7 +490,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     private expandEntityIds(hass: HomeAssistant, entityIds: string[]): string[] {
         const result = removeDuplicates(entityIds.flatMap(entityId => {
             const expanded = LightGroups.expand(entityId, hass);
-            if (expanded[0] === entityId && expanded.length == 1) {
+            if (expanded[0] === entityId && expanded.length === 1) {
                 return expanded;
             }
 

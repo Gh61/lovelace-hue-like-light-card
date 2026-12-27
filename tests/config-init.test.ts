@@ -304,6 +304,13 @@ describe('Config init with expandGroups', () => {
         expect(set.groupEntity).toBe('light.living');
     });
 
+    it('should take the automatic title and icon from the configured groups', async () => {
+        const config = await initGroups({ entity: 'light.living', entities: ['light.party_1', 'light.living'] }, { 'light.living': living });
+
+        expect(config.getEntities().getIdList()).toStrictEqual(['light.living_1', 'light.living_2', 'light.party_1']);
+        expect(config.getTitleEntityIds()).toStrictEqual(['light.living', 'light.party_1']);
+    });
+
     it('should keep title and icon of a light configured next to its group', async () => {
         const config = await initGroups({ entities: [{ entity: 'light.living', title: 'Group' }, { entity: 'light.living_2', title: 'Lamp', icon: 'mdi:lamp' }] },
             { 'light.living': living });
