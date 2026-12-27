@@ -33,6 +33,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - Changing the brightness or color of a light group (also a Hue room or zone) no longer turns on its lights that are off. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#light-groups-handling)
 - The lights no longer turn on again when you switch off the card right after moving its brightness slider.
 - The Hue Screen scrolls down to the lights again when you select a light.
+- Smaller empty space under the lights in the Hue Screen, more of it is left for the light detail.
 - Switches are aligned again, they were slightly shifted to the right since Home Assistant 2026.5.2.
 
 ## Closed issues ✅
