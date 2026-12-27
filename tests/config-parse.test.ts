@@ -54,6 +54,28 @@ describe('Config parse', () => {
         expect(config.sceneProvider).toStrictEqual([]);
     });
 
+    // Rows of tiles
+    it('parse unset sceneRows and lightRows', () => {
+        const config = new HueLikeLightCardConfig({ entity: 'light.test' });
+
+        expect(config.sceneRows).toBe(2);
+        expect(config.lightRows).toBe(1);
+    });
+
+    it('parse sceneRows and lightRows', () => {
+        const config = new HueLikeLightCardConfig({ entity: 'light.test', sceneRows: 1, lightRows: 3 });
+
+        expect(config.sceneRows).toBe(1);
+        expect(config.lightRows).toBe(3);
+    });
+
+    it.each([0, 4, -1, 1.5, '2'])('should not accept %p as sceneRows and lightRows', value => {
+        const rows = value as number;
+
+        expect(() => new HueLikeLightCardConfig({ entity: 'light.test', sceneRows: rows })).toThrow(`sceneRows '${value}' is not valid`);
+        expect(() => new HueLikeLightCardConfig({ entity: 'light.test', lightRows: rows })).toThrow(`lightRows '${value}' is not valid`);
+    });
+
     // Colors
     it('parse unset offColor and hueScreenBgColor as Hue App colors', () => {
         const config = new HueLikeLightCardConfig({

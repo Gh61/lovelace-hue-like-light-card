@@ -116,6 +116,8 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         this._scenes = HueLikeLightCardConfig.getScenesArray(plainConfig.scenes);
         this.sceneOrder = HueLikeLightCardConfig.getSceneOrder(plainConfig.sceneOrder);
         this.sceneProvider = HueLikeLightCardConfig.getSceneProviders(plainConfig.sceneProvider);
+        this.sceneRows = HueLikeLightCardConfig.getTileRows(plainConfig.sceneRows, Consts.DefaultSceneRows, 'sceneRows');
+        this.lightRows = HueLikeLightCardConfig.getTileRows(plainConfig.lightRows, Consts.DefaultLightRows, 'lightRows');
         this.actions = new CardActions(plainConfig);
         this.allowZero = HueLikeLightCardConfig.getBoolean(plainConfig.allowZero, false);
         this.liveUpdate = HueLikeLightCardConfig.getBoolean(plainConfig.liveUpdate, true);
@@ -225,6 +227,20 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     }
 
     /**
+     * @returns Number of tile rows, default for empty or throws exception.
+     */
+    private static getTileRows(plain: number | undefined, def: number, name: string): number {
+        if (plain == null)
+            return def;
+
+        if (!Number.isInteger(plain) || plain < 1 || plain > Consts.MaxTileRows) {
+            throw new Error(`${name} '${plain}' is not valid. It must be a whole number from 1 to ${Consts.MaxTileRows}.`);
+        }
+
+        return plain;
+    }
+
+    /**
      * @returns array of SceneConfig - parsed from passed plain config.
      * @param plain Plain value from config
      */
@@ -286,6 +302,10 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     }
     public readonly sceneOrder: SceneOrder;
     public readonly sceneProvider: SceneProvider[];
+    /** Maximum number of rows with scenes in the Hue screen. */
+    public readonly sceneRows: number;
+    /** Maximum number of rows with lights in the Hue screen. */
+    public readonly lightRows: number;
     public readonly actions: CardActions;
     public readonly allowZero: boolean;
     public readonly liveUpdate: boolean;

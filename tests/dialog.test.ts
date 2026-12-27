@@ -194,6 +194,8 @@ describe('HueDialog.showDialog', () => {
             Object.assign(params.config, {
                 getTitle: () => ({ resolveToString: () => 'Card' }),
                 sceneProvider: [],
+                sceneRows: 2,
+                lightRows: 1,
                 hueScreenStyle: {}
             });
             Object.assign(params.lightController, { getLights: () => [], hass: {} });
@@ -222,5 +224,40 @@ describe('HueDialog.showDialog', () => {
 
         createSwitch.mockRestore();
         createSlider.mockRestore();
+    });
+});
+
+describe('HueDialog tile rows', () => {
+    const renderRows = (count: number, maxRows: number) => {
+        const container = document.createElement('div');
+        const items = Array.from({ length: count }, (_, i) => i + 1);
+        render(HueDialog['renderTileRows'](items, maxRows, i => `${i} `), container);
+        return Array.from(container.querySelectorAll('.tiles')).map(r => r.textContent!.trim());
+    };
+
+    it('should fill the rows by columns', () => {
+        expect(renderRows(5, 1)).toStrictEqual(['1 2 3 4 5']);
+        expect(renderRows(5, 2)).toStrictEqual(['1 3 5', '2 4']);
+        expect(renderRows(7, 3)).toStrictEqual(['1 4 7', '2 5', '3 6']);
+    });
+
+    it('should not render empty rows', () => {
+        expect(renderRows(2, 3)).toStrictEqual(['1', '2']);
+        expect(renderRows(0, 2)).toStrictEqual([]);
+    });
+
+    it('should leave space for all used rows of lights under the light detail', () => {
+        const getSpace = (lightCount: number, lightRows: number) => {
+            const dialog = new HueDialog();
+            dialog['_ctrl'] = { getLights: () => new Array(lightCount).fill({}), unregisterOnPropertyChanged: jest.fn() } as never;
+            dialog['_config'] = { lightRows } as never;
+            return dialog['getLightsSpace']();
+        };
+
+        expect(getSpace(8, 1)).toBe(200);
+        expect(getSpace(8, 2)).toBe(355);
+        expect(getSpace(8, 3)).toBe(510);
+        expect(getSpace(2, 3)).toBe(355);
+        expect(getSpace(0, 3)).toBe(200);
     });
 });
