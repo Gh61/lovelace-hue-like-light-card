@@ -293,6 +293,7 @@ export interface HueLikeLightCardConfigInterface extends HueLikeLightCardEntityC
     readonly area?: string;
     readonly label?: string;
     readonly groupEntity?: string;
+    readonly expandGroups?: boolean;
     readonly description?: string;
     readonly iconSize?: string | number;
     readonly showSwitch?: boolean;
