@@ -66,6 +66,12 @@ Version 1.x ignored them, version 2.0 uses them. Remove them if you don't want t
 
 Tap and hold are now detected by Home Assistant, the same way as on its own cards. Hold needs half a second (a quarter of a second in 1.x). When the card has a `double_tap_action`, the tap action runs after a short delay, because the card waits for a possible second tap.
 
+## `switchOnScene` with switches
+
+**Who is affected:** cards with `switchOnScene` that also contain `switch.*` entities.
+
+The switch of the card now only activates the scene. In 1.x it also turned on all `switch.*` entities of the card, even when they were not part of the scene. If you want them to turn on, add them to the scene.
+
 ## `hueBorders` and `offShadow`
 
 **Who is affected:** cards with `hueBorders` or `offShadow`.

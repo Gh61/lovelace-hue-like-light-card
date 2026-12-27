@@ -27,6 +27,7 @@ Existing configurations keep working, but a few things behave differently. See t
 
 - Entities without a state (e.g. disabled ones) in an area, floor or label are skipped, the card no longer fails because of them.
 - Better performance - the card doesn't do unnecessary work before it is ready and when its styles are updated.
+- With `switchOnScene`, the lights that the scene leaves off are no longer shown as on and the brightness slider doesn't turn them on.
 - Switches are aligned again, they were slightly shifted to the right since Home Assistant 2026.5.2.
 
 ## Closed issues ✅
@@ -34,6 +35,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - Extend and standardize actions [#167](https://github.com/Gh61/lovelace-hue-like-light-card/issues/167)
 - Theme Styling Conflicts with Custom CSS Variables [#376](https://github.com/Gh61/lovelace-hue-like-light-card/issues/376)
 - Frosted Glass Theme and hue like light card [#389](https://github.com/Gh61/lovelace-hue-like-light-card/issues/389)
+- using switchOnScene applies scene but also turns on all lamps in group [#393](https://github.com/Gh61/lovelace-hue-like-light-card/issues/393)
 - Disabled entities are not ignored when working with areas [#398](https://github.com/Gh61/lovelace-hue-like-light-card/issues/398)
 - FR: add variable for light color [#423](https://github.com/Gh61/lovelace-hue-like-light-card/issues/423)
 - Card causes Frontend to suffer serious performance degradation [#424](https://github.com/Gh61/lovelace-hue-like-light-card/issues/424)

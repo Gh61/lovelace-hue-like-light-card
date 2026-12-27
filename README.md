@@ -169,7 +169,7 @@ Some of these options may not be in the latest version. Please always check the 
     <td>no</td>
     <td>1.6.0</td>
     <td>-</td>
-    <td><b>Scene</b> entity ID (eg. <code>scene.office_bright</code>).<br/>If set, this scene will be activated when switch changes from OFF to ON (instead of just runing all lights on).</td>
+    <td><b>Scene</b> entity ID (eg. <code>scene.office_bright</code>).<br/>If set, this scene will be activated when switch changes from OFF to ON (instead of just turning all lights on).</td>
   </tr>
   <tr>
     <td><code>slider</code></td>
