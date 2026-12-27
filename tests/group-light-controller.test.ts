@@ -210,6 +210,15 @@ describe('GlobalLights', () => {
         expect(isGroup('light.global_missing')).toBe(true);
     });
 
+    it('should create the plain controller for groups of the relative light group integrations', () => {
+        ['relative_light_group', 'relative_brightness_light_group'].forEach(platform => {
+            const id = `light.global_${platform}`;
+            const hass = { states: createStates({ [id]: { state: 'on', members } }), entities: { [id]: { platform } } } as unknown as HomeAssistant;
+
+            expect(GlobalLights.getLightContainer(id, hass)).not.toBeInstanceOf(GroupLightController);
+        });
+    });
+
     it('should let the area change only the lit members of its group', () => {
         const callService = jest.fn((..._args: unknown[]) => Promise.resolve());
         const hass = { states: createStates({ ...partiallyLit, 'light.area_group': { state: 'on', members } }), callService } as unknown as HomeAssistant;
