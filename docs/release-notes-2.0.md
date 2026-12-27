@@ -28,6 +28,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - Entities without a state (e.g. disabled ones) in an area, floor or label are skipped, the card no longer fails because of them.
 - Better performance - the card doesn't do unnecessary work before it is ready and when its styles are updated.
 - Hue Screen can be closed (X, Esc, click outside) and opened again when more lights have the same color.
+- Switches are aligned again, they were slightly shifted to the right since Home Assistant 2026.5.2.
 
 ## Closed issues ✅
 

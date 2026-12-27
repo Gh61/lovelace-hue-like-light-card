@@ -57,9 +57,6 @@ export class ViewUtils {
         --hue-default-slider-color: ${unsafeCSS(Consts.ControlColor)};
     }
     ha-switch {
-        /* since HA 2026.5 - compensate for inner label margin */
-        margin-inline-end: -0.5em;
-
         --ha-switch-checked-thumb-background-color: ${unsafeCSS(ViewUtils.getHueVar('switch-color', 'inherit'))};
         --ha-switch-checked-thumb-border-color: ${unsafeCSS(ViewUtils.getHueVar('switch-color', 'inherit'))};
     }
