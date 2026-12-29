@@ -39,6 +39,8 @@ VersionNotifier.toConsole();
 @customElement(Consts.CardElementName)
 export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     private readonly _cardHeight = new ElementHeight(() => this.updateStylesInner(false));
+    private _themeShadow = '';
+    private _themeShadowFrame: number | null = null;
     private _config?: HueLikeLightCardConfig;
     private _hass?: HomeAssistant;
     private _ctrl?: AreaLightController;
@@ -332,16 +334,15 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         this.setupListeners();
         this.updateStylesInner();
 
+        // only when the themes or the config change - applying the theme reads computed styles. An update from the light
+        // controller (e.g. a moving slider) has no 'hass' in changedProps, its missing old value doesn't mean new themes.
         const oldHass = changedProps.get('hass') as HomeAssistant | undefined;
-        const oldConfig = changedProps.get('_config') as HueLikeLightCardConfig | undefined;
+        const themesChanged = changedProps.has('hass') && oldHass?.themes !== this.hass.themes;
+        if (themesChanged || changedProps.has('_config')) {
+            ThemeHelper.applyTheme(this, this.hass.themes, this._config.theme);
 
-        if (!oldHass || !oldConfig || oldHass.themes !== this.hass.themes || oldConfig.theme !== this._config.theme) {
-
-            // Try apply theme
-            if (ThemeHelper.applyTheme(this, this.hass.themes, this._config.theme)) {
-                // Update styles - when theme changes
-                this.updateStylesInner(true);
-            }
+            // also when the same theme stays applied - the detected card background can be different in the new themes
+            this.updateStylesInner(true);
         }
     }
 
@@ -361,7 +362,13 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
 
         // Detect theme color if needed
         if (this._offBackground == null) {
-            ThemeHelper.detectThemeCardBackground(this, forceRefresh);
+            if (this.isConnected) {
+                ThemeHelper.detectThemeCardBackground(this, forceRefresh);
+            }
+            else if (forceRefresh) {
+                // no computed styles while disconnected - detected again by connectedCallback
+                delete this.dataset.hueBgDetected;
+            }
         }
 
         // Theme colors:
@@ -401,12 +408,31 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             this.style.removeProperty('--hue-light-gradient');
         }
 
-        // the theme's card shadow under our own - read from the card itself
-        const themeShadow = card ? getComputedStyle(card).getPropertyValue('--ha-card-box-shadow').trim() : '';
+        // the theme's card shadow under our own
+        this.requestThemeShadow(card);
         this.style.setProperty(
             '--hue-default-card-box-shadow',
-            ViewUtils.addThemeShadow(shadow, themeShadow)
+            ViewUtils.addThemeShadow(shadow, this._themeShadow)
         );
+    }
+
+    /**
+     * Reads the theme's card shadow (--ha-card-box-shadow) from the card itself and updates the styles when it differs.
+     * Computed styles read between the style changes of the cards force a recalculation for each of them, so they are read
+     * once in the next frame, still before it is painted.
+     */
+    private requestThemeShadow(card: HTMLElement | null): void {
+        if (!card || !this.isConnected || this._themeShadowFrame != null)
+            return;
+
+        this._themeShadowFrame = requestAnimationFrame(() => {
+            this._themeShadowFrame = null;
+            const themeShadow = getComputedStyle(card).getPropertyValue('--ha-card-box-shadow').trim();
+            if (themeShadow !== this._themeShadow) {
+                this._themeShadow = themeShadow;
+                this.updateStylesInner();
+            }
+        });
     }
 
     private onChangeHandler = () => this.onChangeCallback();
@@ -468,6 +494,10 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     public override disconnectedCallback(): void {
         this.destroyListeners();
         this._cardHeight.stop();
+        if (this._themeShadowFrame != null) {
+            cancelAnimationFrame(this._themeShadowFrame);
+            this._themeShadowFrame = null;
+        }
         super.disconnectedCallback();
     }
 

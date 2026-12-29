@@ -3,6 +3,7 @@ import { HueLikeLightCard } from '../src/hue-like-light-card';
 import { GlobalLights } from '../src/core/global-lights';
 import { ViewUtils } from '../src/core/view-utils';
 import { Consts } from '../src/types/consts';
+import { ThemeHelper } from '../src/types/theme-helper';
 import { hassMockup } from './mockup-hass-states';
 import './mockup-ha-elements';
 
@@ -61,6 +62,103 @@ describe('Card', () => {
         });
 
         expect(card['_config']?.card_mod).toBe(s);
+    });
+
+    describe('theme', () => {
+        const themes = { default_theme: 'default', themes: {} };
+        const hass = { ...hassMockup, themes } as unknown as HomeAssistant;
+
+        async function connectCard() {
+            const card = new HueLikeLightCard();
+            card.setConfig({
+                type: 'custom:' + Consts.CardElementName,
+                entity: 'light.test',
+                scenes: [] // no async config init
+            });
+            card.hass = hass;
+            document.body.appendChild(card);
+            await card.updateComplete;
+            return card;
+        }
+
+        afterEach(() => {
+            document.body.innerHTML = '';
+            jest.restoreAllMocks();
+        });
+
+        it('should be applied only when the themes change', async () => {
+            const applyTheme = jest.spyOn(ThemeHelper, 'applyTheme');
+            const card = await connectCard();
+            const initialCalls = applyTheme.mock.calls.length;
+            expect(initialCalls).toBeGreaterThan(0);
+
+            card['onChangeHandler'](); // light controller
+            await card.updateComplete;
+            card.hass = { ...hass };
+            await card.updateComplete;
+            expect(applyTheme).toHaveBeenCalledTimes(initialCalls);
+
+            card.hass = { ...hass, themes: { ...themes } } as unknown as HomeAssistant;
+            await card.updateComplete;
+            expect(applyTheme).toHaveBeenCalledTimes(initialCalls + 1);
+        });
+
+        it('should be applied when the config changes', async () => {
+            const card = await connectCard();
+            const applyTheme = jest.spyOn(ThemeHelper, 'applyTheme');
+
+            card.setConfig({ type: 'custom:' + Consts.CardElementName, entity: 'light.test', scenes: [], theme: 'my-theme' });
+            await card.updateComplete;
+
+            expect(applyTheme).toHaveBeenLastCalledWith(card, themes, 'my-theme');
+        });
+
+        it.each([
+            { name: 'changed', newThemes: { ...themes }, isDetected: false },
+            { name: 'stayed the same', newThemes: themes, isDetected: true }
+        ])('should detect the card background after a reconnect only when needed - themes $name', async ({ newThemes, isDetected }) => {
+            const card = await connectCard();
+            card['_offBackground'] = null; // offColor: theme-color
+            card['updateStylesInner']();
+            const detected = card.dataset.hueBgDetected;
+            expect(detected).toBeDefined();
+
+            card.remove();
+            const detect = jest.spyOn(ThemeHelper, 'detectThemeCardBackground');
+            card.hass = { ...hass, themes: newThemes } as unknown as HomeAssistant;
+            await card.updateComplete;
+            expect(detect).not.toHaveBeenCalled(); // no computed styles
+            expect(card.dataset.hueBgDetected).toBe(isDetected ? detected : undefined);
+
+            document.body.appendChild(card);
+            expect(detect).toHaveBeenLastCalledWith(card, false);
+            expect(card.dataset.hueBgDetected).toBe(detected);
+        });
+
+        it('should not read the theme shadow after a disconnect', async () => {
+            const card = await connectCard();
+            card['onChangeHandler']();
+            expect(card['_themeShadowFrame']).not.toBeNull();
+
+            card.remove();
+
+            expect(card['_themeShadowFrame']).toBeNull();
+        });
+
+        it('should add the card shadow of the theme, also when it is set later', async () => {
+            let themeShadow = '';
+            jest.spyOn(window, 'getComputedStyle').mockImplementation(() => ({ getPropertyValue: () => themeShadow }) as unknown as CSSStyleDeclaration);
+            const addThemeShadow = jest.spyOn(ViewUtils, 'addThemeShadow').mockImplementation(shadow => shadow);
+            const card = await connectCard();
+            const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+            await nextFrame();
+            expect(addThemeShadow).toHaveBeenLastCalledWith(expect.anything(), '');
+
+            themeShadow = '0 0 5px red';
+            card['onChangeHandler']();
+            await nextFrame();
+            expect(addThemeShadow).toHaveBeenLastCalledWith(expect.anything(), '0 0 5px red');
+        });
     });
 
     it('should not register listeners while disconnected', async () => {
