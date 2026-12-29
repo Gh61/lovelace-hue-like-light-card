@@ -448,7 +448,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
     /* hiding controls when light detail is open */
     .detail-hide {
-        transition:${unsafeCSS(Consts.TransitionDefault)};
+        /* not 'all' - it would animate also the inherited colors (e.g. scrollbar-color) and repaint the scrolled tiles every frame */
+        transition: opacity ${unsafeCSS(Consts.TransitionTiming)};
     }
 
     .hue-hidden {
@@ -462,7 +463,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         
         background:${unsafeCSS(ViewUtils.getHueVar('background', 'transparent'))};
         box-shadow:${unsafeCSS(ViewUtils.getHueVar('box-shadow'))}, 0px 5px 10px rgba(0,0,0,0.5);
-        transition:${unsafeCSS(Consts.TransitionDefault)};
+        transition: background-color ${unsafeCSS(Consts.TransitionTiming)}, box-shadow ${unsafeCSS(Consts.TransitionTiming)}, opacity ${unsafeCSS(Consts.TransitionTiming)};
 
         border-bottom-left-radius: ${unsafeCSS(Consts.DialogBorderRadiusVar)};
         border-bottom-right-radius: ${unsafeCSS(Consts.DialogBorderRadiusVar)};
@@ -602,8 +603,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
     /* Light tiles */
     .tile-scroller.light-tiles{
-        transition: ${unsafeCSS(Consts.TransitionDefault)};
-        transition-property: bottom; /* not the padding - the layout is measured right after the change to a single row */
+        transition: bottom ${unsafeCSS(Consts.TransitionTiming)}; /* not the padding - the layout is measured right after the change to a single row */
         bottom: 100px;
     }
 
