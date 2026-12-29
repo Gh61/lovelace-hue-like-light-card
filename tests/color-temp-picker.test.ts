@@ -1,11 +1,42 @@
 import { HueColorTempPicker } from '../src/controls/color-temp-picker';
 
 describe('HueTempPicker', () => {
-    describe('setTempRange', () => {
-        const svgPrototype = SVGElement.prototype as unknown as { getBBox?: () => unknown };
-        beforeAll(() => svgPrototype.getBBox = () => ({ width: 0, height: 0 })); // not implemented in jsdom
-        afterAll(() => delete svgPrototype.getBBox);
+    describe('getRadius', () => {
+        const originalResizeObserver = globalThis.ResizeObserver;
+        afterEach(() => {
+            globalThis.ResizeObserver = originalResizeObserver;
+        });
 
+        const createPicker = () => {
+            const picker = new HueColorTempPicker();
+            const canvas = { clientWidth: 200 };
+            picker['_canvas'] = canvas as HTMLDivElement;
+            return { picker, canvas };
+        };
+
+        it('should be measured only after a resize', () => {
+            globalThis.ResizeObserver = class { } as unknown as typeof ResizeObserver;
+            const { picker, canvas } = createPicker();
+            expect(picker.getRadius()).toBe(100);
+
+            canvas.clientWidth = 300;
+            expect(picker.getRadius()).toBe(100);
+
+            picker['onResize']();
+            expect(picker.getRadius()).toBe(150);
+        });
+
+        it('should be measured every time without ResizeObserver support', () => {
+            globalThis.ResizeObserver = undefined as unknown as typeof ResizeObserver;
+            const { picker, canvas } = createPicker();
+            expect(picker.getRadius()).toBe(100);
+
+            canvas.clientWidth = 300;
+            expect(picker.getRadius()).toBe(150);
+        });
+    });
+
+    describe('setTempRange', () => {
         const createPicker = () => {
             const picker = new HueColorTempPicker();
             picker.mode = 'temp';

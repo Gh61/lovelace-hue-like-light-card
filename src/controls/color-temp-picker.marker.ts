@@ -414,19 +414,12 @@ export class HueColorTempPickerMarker {
      * @returns offset of marker tip (point where color is taken).
      */
     private getMarkerOffset() {
-        let rect = this._markerPath.getBBox() as { width: number, height: number };
+        const isActive = this.isActive || this.isPreview;
 
-        // init fallback
-        if (rect.width === 0) {
-            if (this.isActive || this.isPreview) {
-                rect = HueColorTempPickerMarker.markerActivePathSize;
-            }
-            else {
-                rect = HueColorTempPickerMarker.markerNonActivePathSize;
-            }
-        }
+        // constant sizes - measuring the path (getBBox) after style changes would force a layout of the whole page
+        const rect = isActive ? HueColorTempPickerMarker.markerActivePathSize : HueColorTempPickerMarker.markerNonActivePathSize;
 
-        if (this.isActive || this.isPreview) {
+        if (isActive) {
             // we want the pointer (bottom middle) of active marker
             const x = rect.width / 2;
             const y = rect.height;
