@@ -22,7 +22,7 @@ import { actionHandler } from './ha/panels/lovelace/common/directives/action-han
 import { IdLitElement } from './core/id-lit-element';
 import { HueApiProvider } from './core/api-provider';
 import { ICardApi } from './types/types-api';
-import { DisplayObserver } from './core/display-observer';
+import { ElementHeight } from './core/element-height';
 import { LiveUpdateSession } from './core/live-update-session';
 
 // Show version info in console
@@ -38,7 +38,7 @@ VersionNotifier.toConsole();
 
 @customElement(Consts.CardElementName)
 export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
-    private readonly _displayObserver = new DisplayObserver(() => this.updateStylesInner(false));
+    private readonly _cardHeight = new ElementHeight(() => this.updateStylesInner(false));
     private _config?: HueLikeLightCardConfig;
     private _hass?: HomeAssistant;
     private _ctrl?: AreaLightController;
@@ -368,8 +368,9 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         // BG: --card-background-color OR OLD: --paper-card-background-color
         // FG: --primary-text-color (for off: --secondary-text-color)
 
+        const cardHeight = card && this.isConnected ? this._cardHeight.get(card) : 0;
         const bfg = ViewUtils.calculateBackAndForeground(this._ctrl, this._offBackground);
-        const shadow = ViewUtils.calculateDefaultShadow(card, this._ctrl, this._config.hueStyle.offShadow);
+        const shadow = ViewUtils.calculateDefaultShadow(cardHeight, this._ctrl, this._config.hueStyle.offShadow);
 
         this.style.setProperty(
             '--hue-default-background',
@@ -406,17 +407,6 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             '--hue-default-card-box-shadow',
             ViewUtils.addThemeShadow(shadow, themeShadow)
         );
-
-        // sometimes the element is not yet displayed, so we need to calculate shadow later
-        // (when the card is not rendered yet, updated() will call this again)
-        if (!shadow) {
-            if (card) {
-                this._displayObserver.waitForDisplay(card);
-            }
-        }
-        else {
-            this._displayObserver.stop();
-        }
     }
 
     private onChangeHandler = () => this.onChangeCallback();
@@ -477,7 +467,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
 
     public override disconnectedCallback(): void {
         this.destroyListeners();
-        this._displayObserver.stop();
+        this._cardHeight.stop();
         super.disconnectedCallback();
     }
 

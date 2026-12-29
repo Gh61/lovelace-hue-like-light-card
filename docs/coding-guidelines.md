@@ -109,7 +109,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 | Light capabilities | `core/light-features.ts` |
 | Members of light groups, expanding groups | `core/light-groups.ts` (`LightGroups`) |
 | HA WebSocket queries | `core/hass-ws-client.ts` |
-| Wait until an element is displayed (has size) | `core/display-observer.ts` (`DisplayObserver`) |
+| Height of an element without forcing a layout (and a callback when it gets displayed / resized) | `core/element-height.ts` (`ElementHeight`) |
 | Live updates while dragging (one call in flight, newest value wins, value pinning) | `core/live-update-session.ts` (`LiveUpdateSession`) |
 | Sequenced animations | `core/effect-queue.ts` (`HueEffectQueue`) |
 | New elements whenever a key changes | `keyed()` in `directives/keyed.ts` (not the one from Lit - it leaks the replaced content) |

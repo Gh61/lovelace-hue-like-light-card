@@ -24,7 +24,7 @@ import { LiveUpdateSession } from '../core/live-update-session';
 import { LightController } from '../core/light-controller';
 import { localize } from '../localize/localize';
 import { ActionHandler } from '../core/action-handler';
-import { DisplayObserver } from '../core/display-observer';
+import { ElementHeight } from '../core/element-height';
 import { HueDialogSceneHATile } from './dialog-scene-ha-tile';
 import { horizontalScroll } from '../directives/horizontal-scroll';
 import { keyed } from '../directives/keyed';
@@ -68,7 +68,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     https://material-components.github.io/material-components-web-catalog/#/component/dialog
     */
 
-    private readonly _displayObserver = new DisplayObserver(() => this.updateStylesInner(false));
+    private readonly _headingHeight = new ElementHeight(() => this.updateStylesInner(false));
     @state()
     private _open = false;
     private _config: HueLikeLightCardConfig;
@@ -313,7 +313,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     private releaseController() {
         this._ctrl?.unregisterOnPropertyChanged(this._elementId);
         this._sliderSession?.stop();
-        this._displayObserver.stop();
+        this._headingHeight.stop();
     }
 
     /**
@@ -747,7 +747,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             : new Background([offColor.getBaseColor()]);
 
         const bfg = ViewUtils.calculateBackAndForeground(this._ctrl, offBackground, true);
-        const shadow = ViewUtils.calculateDefaultShadow(heading, this._ctrl, this._config.hueScreenStyle.offShadow);
+        const shadow = ViewUtils.calculateDefaultShadow(this._headingHeight.get(heading), this._ctrl, this._config.hueScreenStyle.offShadow);
 
         if (this._config.hueScreenStyle.borders) {
             this.style.setProperty(
@@ -774,14 +774,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }
         else {
             this.style.removeProperty('--hue-default-text-color');
-        }
-
-        // sometimes the element is not yet displayed, so we need to calculate shadow later
-        if (!shadow) {
-            this._displayObserver.waitForDisplay(heading);
-        }
-        else {
-            this._displayObserver.stop();
         }
     }
 
