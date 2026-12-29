@@ -269,6 +269,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         this.resetShow();
 
         this._config = params.config;
+        // the presets can come after the dialog is shown (loaded again here, when the loading by the card failed)
+        this._config.ensurePresetsLoaded().then(() => this.requestUpdate());
         this._entitiesConfig = params.config.getEntities();
         this._ctrl = params.lightController;
         this._actionHandler = params.actionHandler;

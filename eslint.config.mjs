@@ -44,6 +44,7 @@ export default [{
                 "_isHistoryOverriden",
                 "_registeredCards",
                 "_loadedIcons",
+                "_sharedPresets",
             ],
 
             allowAfterThis: true,

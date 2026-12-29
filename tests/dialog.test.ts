@@ -103,7 +103,7 @@ describe('HueDialog.showDialog', () => {
     const createParams = () => {
         const registered = new Set<string>();
         const params = {
-            config: { getEntities: () => ({}), liveUpdate: true },
+            config: { getEntities: () => ({}), liveUpdate: true, ensurePresetsLoaded: () => Promise.resolve() },
             lightController: {
                 registerOnPropertyChanged: (id: string) => registered.add(id),
                 unregisterOnPropertyChanged: (id: string) => registered.delete(id)
@@ -150,6 +150,21 @@ describe('HueDialog.showDialog', () => {
         expect(dialog['_lightDetailElement']).toBeNull();
         expect(dialog.style).toHaveLength(0);
         expect(dialog['_showId']).not.toBe(firstShowId); // the content is rendered into new elements
+    });
+
+    it('should update when the presets are loaded after it was shown', async () => {
+        const dialog = new HueDialog();
+        const { params } = createParams();
+        let presetsLoaded: () => void = () => undefined;
+        const loading = new Promise<void>(resolve => presetsLoaded = resolve);
+        params.config.ensurePresetsLoaded = () => loading;
+        dialog.showDialog(params);
+        const requestUpdate = jest.spyOn(dialog, 'requestUpdate');
+
+        presetsLoaded();
+        await loading;
+
+        expect(requestUpdate).toHaveBeenCalledTimes(1);
     });
 
     it('should ignore the late close of the replaced ha-dialog', () => {

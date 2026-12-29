@@ -41,6 +41,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - The Hue Screen no longer stutters when the lights change, most visible on phones.
 - Cards with lights of more colors and the heading of the Hue Screen change their colors smoothly, before they jumped to the new ones.
 - The brightness slider moves smoothly when the brightness is changed elsewhere, e.g. by a scene.
+- Scene Presets are always shown in the Hue Screen, before they were sometimes missing or disappeared for a while.
 
 ## Closed issues ✅
 
@@ -59,4 +60,4 @@ Existing configurations keep working, but a few things behave differently. See t
 
 ## Thanks ❤️
 
-- @Pandetthe - closing of the Hue Screen ([#517](https://github.com/Gh61/lovelace-hue-like-light-card/pull/517)), theme styling ([#516](https://github.com/Gh61/lovelace-hue-like-light-card/pull/516)), color variables ([#519](https://github.com/Gh61/lovelace-hue-like-light-card/pull/519))
+- @Pandetthe - closing of the Hue Screen ([#517](https://github.com/Gh61/lovelace-hue-like-light-card/pull/517)), theme styling ([#516](https://github.com/Gh61/lovelace-hue-like-light-card/pull/516)), color variables ([#519](https://github.com/Gh61/lovelace-hue-like-light-card/pull/519)), smooth color changes, performance and Scene Presets ([#520](https://github.com/Gh61/lovelace-hue-like-light-card/pull/520))

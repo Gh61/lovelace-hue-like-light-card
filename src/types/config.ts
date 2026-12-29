@@ -143,6 +143,10 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         else {
             this._isInitialized = true;
         }
+
+        // the presets don't need hass - loaded here also for a config that needs no init (entities with scenes)
+        // fire&forget, no need to wait for these
+        this.ensurePresetsLoaded();
     }
 
     /**
@@ -456,17 +460,12 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
                 this.trySetLabelIcon(info);
             });
 
-        // load scenes and presets as needed (scenes depend on already loaded entities):
+        // load scenes as needed (scenes depend on already loaded entities):
         if (this.hasSceneProvider(SceneProvider.HaScenes)) {
             // fire&forget, no need to wait for these
             this.tryLoadScenes(hass);
         }
-
-        if (this.hasSceneProvider(SceneProvider.ScenePresets)) {
-            // fire&forget, no need to wait for these
-            this.tryLoadPresets();
-        }
-        // end loading of scenes and presets
+        // end loading of scenes (the presets are loaded by the constructor)
     }
 
     // #region Expand groups
@@ -674,31 +673,43 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     // #region Hue Presets
 
     /**
-     * Get all presets
+     * Get all presets (empty until they are loaded, see ensurePresetsLoaded)
      */
     public get presets(): PresetConfig[] {
         return this._presets;
     }
 
-    private _presetsLoaded = false;
     /**
-     * Will try to load Hue Presets from hass-scene_presets addon JSON.
+     * Presets of the hass-scene_presets addon, loaded once per page and shared by all configs. HA creates the cards
+     * (and so their configs) again e.g. when switching views - every config loading the JSON on its own showed the Hue screen
+     * without presets until the JSON came.
      */
-    private async tryLoadPresets() {
-        if (this._presetsLoaded)
+    private static _sharedPresets: Promise<PresetConfig[]> | null = null;
+
+    /**
+     * Loads the presets from hass-scene_presets addon JSON, if they are not loaded yet (also when the previous loading failed).
+     * @returns Promise resolved when the loading ends (at once without the Scene Presets provider), it never rejects.
+     */
+    public async ensurePresetsLoaded(): Promise<void> {
+        if (!this.hasSceneProvider(SceneProvider.ScenePresets))
             return;
 
-        this._presetsLoaded = true;
+        HueLikeLightCardConfig._sharedPresets ??= HueLikeLightCardConfig.loadPresets();
+        this._presets = await HueLikeLightCardConfig._sharedPresets;
+    }
 
+    private static async loadPresets(): Promise<PresetConfig[]> {
         try {
             const jsonUrl = '/assets/scene_presets/scene_presets.json';
 
             // Fetch the JSON data
             const response = await fetch(jsonUrl);
-            if (!response.ok) {
+            if (response.status === 404) {
                 log.warn('Hue Presets JSON not found. The hass-scene_presets addon may not be installed.');
-                return;
+                return [];
             }
+            if (!response.ok)
+                throw new Error(`Loading of '${jsonUrl}' failed with status ${response.status}.`);
 
             const data: LightingData = await response.json();
 
@@ -709,14 +720,16 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
             });
 
             // Convert presets to PresetConfig
-            this._presets = data.presets.map(preset => ({
+            return data.presets.map(preset => ({
                 preset: preset,
                 categoryName: categoryMap.get(preset.categoryId)
             }));
-
         }
         catch (error) {
             log.error('Could not load Hue Presets from hass-scene_presets addon.', error);
+            // can be temporary (e.g. HA is restarting) - the next config or the opened Hue screen tries it again
+            HueLikeLightCardConfig._sharedPresets = null;
+            return [];
         }
     }
 
