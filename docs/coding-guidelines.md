@@ -102,6 +102,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 |---|---|
 | Colors, conversions, luminance, foreground | `core/colors/color.ts` (`Color`), `color-extended.ts`, `color-resolvers.ts` |
 | Gradients / tile background | `core/colors/background.ts` |
+| Smooth change of a background with a gradient | `core/background-transition.ts` (`BackgroundTransition`) |
 | Switch / slider templates, background & shadow calculation, icon size | `core/view-utils.ts` (`ViewUtils`) |
 | Theme handling | `types/theme-helper.ts` (`ThemeHelper`) |
 | Auto icons | `core/icon-helper.ts` |

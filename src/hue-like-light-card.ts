@@ -23,6 +23,7 @@ import { IdLitElement } from './core/id-lit-element';
 import { HueApiProvider } from './core/api-provider';
 import { ICardApi } from './types/types-api';
 import { ElementHeight } from './core/element-height';
+import { BackgroundTransition } from './core/background-transition';
 import { LiveUpdateSession } from './core/live-update-session';
 
 // Show version info in console
@@ -38,6 +39,7 @@ VersionNotifier.toConsole();
 
 @customElement(Consts.CardElementName)
 export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
+    private readonly _backgroundTransition = new BackgroundTransition(this, '--hue-default-background');
     private readonly _cardHeight = new ElementHeight(() => this.updateStylesInner(false));
     private _themeShadow = '';
     private _themeShadowFrame: number | null = null;
@@ -235,6 +237,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
 
     public static override styles = [
         ViewUtils.ControlStyles,
+        BackgroundTransition.getStyles('ha-card', ViewUtils.getHueVar('box-shadow')),
         css`
     ha-card
     {
@@ -379,10 +382,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         const bfg = ViewUtils.calculateBackAndForeground(this._ctrl, this._offBackground);
         const shadow = ViewUtils.calculateDefaultShadow(cardHeight, this._ctrl, this._config.hueStyle.offShadow);
 
-        this.style.setProperty(
-            '--hue-default-background',
-            bfg.background?.toString() ?? Consts.ThemeCardBackgroundVar
-        );
+        this._backgroundTransition.update(card, bfg.background, bfg.background?.toString() ?? Consts.ThemeCardBackgroundVar);
         this.style.setProperty(
             '--hue-default-text-color',
             bfg.foreground?.toString() ?? Consts.ThemeSecondaryTextColorVar
@@ -494,6 +494,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     public override disconnectedCallback(): void {
         this.destroyListeners();
         this._cardHeight.stop();
+        this._backgroundTransition.reset();
         if (this._themeShadowFrame != null) {
             cancelAnimationFrame(this._themeShadowFrame);
             this._themeShadowFrame = null;

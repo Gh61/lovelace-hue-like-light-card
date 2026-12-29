@@ -25,6 +25,7 @@ import { LightController } from '../core/light-controller';
 import { localize } from '../localize/localize';
 import { ActionHandler } from '../core/action-handler';
 import { ElementHeight } from '../core/element-height';
+import { BackgroundTransition } from '../core/background-transition';
 import { HueDialogSceneHATile } from './dialog-scene-ha-tile';
 import { horizontalScroll } from '../directives/horizontal-scroll';
 import { keyed } from '../directives/keyed';
@@ -68,6 +69,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     https://material-components.github.io/material-components-web-catalog/#/component/dialog
     */
 
+    private readonly _backgroundTransition = new BackgroundTransition(this, '--hue-default-background');
     private readonly _headingHeight = new ElementHeight(() => this.updateStylesInner(false));
     @state()
     private _open = false;
@@ -314,6 +316,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         this._ctrl?.unregisterOnPropertyChanged(this._elementId);
         this._sliderSession?.stop();
         this._headingHeight.stop();
+        this._backgroundTransition.reset(); // the next card must not change from the colors of this one
     }
 
     /**
@@ -437,6 +440,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         return [
             HueDialog.haStyleDialog,
             ViewUtils.ControlStyles,
+            BackgroundTransition.getStyles('.hue-heading', ViewUtils.getHueVar('box-shadow')),
             css`
     ha-dialog {
         --dialog-content-padding: 0 ${HueDialog.haPadding}px ${HueDialog.bottomPadding}px;
@@ -736,7 +740,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }
 
         // ## Heading styles
-        const heading = this.renderRoot.querySelector('.hue-heading') as Element;
+        const heading = this.renderRoot.querySelector('.hue-heading') as HTMLElement;
         if (!heading)
             throw new Error('Hue heading not found!');
 
@@ -756,11 +760,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             );
         }
 
-        this.style.setProperty(
-            '--hue-default-background',
-            // theme: the heading lies on the dialog surface, like the header of HA dialogs
-            bfg.background?.toString() ?? 'transparent'
-        );
+        // theme: the heading lies on the dialog surface, like the header of HA dialogs
+        this._backgroundTransition.update(heading, bfg.background, bfg.background?.toString() ?? 'transparent');
         this.style.setProperty(
             '--hue-default-box-shadow',
             shadow

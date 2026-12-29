@@ -39,6 +39,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - The color temperature picker works also for lights that report an invalid temperature range (some third-party lights on the Hue bridge).
 - Switches are aligned again, they were slightly shifted to the right since Home Assistant 2026.5.2.
 - The Hue Screen no longer stutters when the lights change, most visible on phones.
+- Cards with lights of more colors and the heading of the Hue Screen change their colors smoothly, before they jumped to the new ones.
 
 ## Closed issues ✅
 
