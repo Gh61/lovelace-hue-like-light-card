@@ -80,6 +80,12 @@ export class ViewUtils {
     .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider::part(thumb) {
         box-shadow: ${unsafeCSS(Consts.ControlShadow)};
     }
+    /* brightness changed elsewhere (light transition, scene) moves the slider smoothly - not while it is dragged
+       (:active for the mouse, a touch doesn't set it - the slider has its own state for dragging) */
+    ha-slider.brightness-slider:not(:active, :state(dragging))::part(thumb),
+    ha-slider.brightness-slider:not(:active, :state(dragging))::part(indicator) {
+        transition: ${unsafeCSS(Consts.SliderTransition)};
+    }
     /* the slider can't be moved (lights are off without allowZero) - no value tooltip on click (tooltip part since HA 2025.10), with the Hue controls also no thumb */
     ha-slider.brightness-slider[disabled]::part(tooltip) {
         display: none;
