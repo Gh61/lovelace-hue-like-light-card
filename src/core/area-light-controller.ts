@@ -88,6 +88,17 @@ export class AreaLightController extends NotifyBase<LightController> implements 
     }
 
     /**
+     * @returns IDs of all used entities that don't exist or are disabled.
+     */
+    public getNotFoundEntityIds(): string[] {
+        const lights = this.getLightsWithTitleLights();
+        if (this._lightGroup) {
+            lights.add(this._lightGroup);
+        }
+        return [...lights].filter(l => l.isNotFound()).map(l => l.getEntityId());
+    }
+
+    /**
      * Will register for changed events of the lights and of this controller (assumed state).
      */
     public override registerOnPropertyChanged(id: string, callback: Action2<(keyof LightController)[], LightController>, includeHass = false): void {

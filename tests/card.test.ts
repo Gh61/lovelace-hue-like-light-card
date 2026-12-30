@@ -40,6 +40,23 @@ describe('Card', () => {
         expect(card['_ctrl']).toBeDefined();
     });
 
+    it.each(['entities', 'areas', 'floors'])('should initialize the config only after the registries are loaded (%s)', async registry => {
+        const card = new HueLikeLightCard();
+        card.setConfig({
+            type: 'custom:' + Consts.CardElementName,
+            entity: 'light.test',
+            scenes: [] // no async config init
+        });
+
+        card.hass = { ...hassMockup, [registry]: null } as unknown as HomeAssistant;
+        await new Promise(resolve => setTimeout(resolve));
+        expect(card['_ctrl']).toBeUndefined();
+
+        card.hass = { ...hassMockup, [registry]: {} } as unknown as HomeAssistant;
+        await new Promise(resolve => setTimeout(resolve));
+        expect(card['_ctrl']).toBeDefined();
+    });
+
     it('works with style', () => {
         const s = '*{color:white}';
         const card = new HueLikeLightCard();
@@ -62,6 +79,34 @@ describe('Card', () => {
         });
 
         expect(card['_config']?.card_mod).toBe(s);
+    });
+
+    it.each([true, false])('should show an error for a wrong entity until the entity appears (isVisible: %s)', async isVisible => {
+        const hass = { ...hassMockup, themes: { default_theme: 'default', themes: {} }, config: { state: 'RUNNING' }, entities: {} } as unknown as HomeAssistant;
+        const card = new HueLikeLightCard();
+        card.setConfig({
+            type: 'custom:' + Consts.CardElementName,
+            entities: ['light.test', 'light.card_wrong'],
+            isVisible,
+            scenes: [] // no async config init
+        });
+        document.body.appendChild(card);
+        card.hass = hass;
+        await new Promise(resolve => setTimeout(resolve));
+
+        expect(() => card.hass = { ...hass }).not.toThrow();
+        await card.updateComplete;
+        const alert = card.renderRoot.querySelector('ha-alert') as HTMLElement & { title: string };
+        expect(alert.title).toContain('light.card_wrong');
+        expect(alert.title).not.toContain('light.test');
+        expect(card.renderRoot.querySelector('ha-card')).toBeNull();
+
+        card.hass = { ...hass, states: { ...hass.states, 'light.card_wrong': hass.states['light.test'] } };
+        await card.updateComplete;
+        expect(card.renderRoot.querySelector('ha-alert')).toBeNull();
+        expect(card.renderRoot.querySelector('ha-card') != null).toBe(isVisible);
+
+        card.remove();
     });
 
     describe('theme', () => {

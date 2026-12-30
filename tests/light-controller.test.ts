@@ -33,6 +33,56 @@ async function isSettled(promise: Promise<void>) {
     return settled;
 }
 
+describe('Entity missing from the states', () => {
+    const createStartingHass = (state: string, registered: string[] = [], states: Parameters<typeof createHass>[0] = {}) => ({
+        ...createHass(states).hass,
+        config: { state },
+        entities: Object.fromEntries(registered.map(id => [id, { entity_id: id }]))
+    }) as unknown as HomeAssistant;
+
+    it('should be unavailable until its state comes', () => {
+        const light = new LightController('light.late');
+
+        expect(() => light.hass = createStartingHass('NOT_RUNNING')).not.toThrow();
+        expect(light.isUnavailable()).toBe(true);
+        expect(light.isOn()).toBe(false);
+        expect(light.getTitle().resolveToString()).toBe('light.late');
+
+        light.hass = createStartingHass('RUNNING', [], { 'light.late': { state: 'on', brightness: 255 } });
+        expect(light.isUnavailable()).toBe(false);
+        expect(light.isOn()).toBe(true);
+        expect(light.isNotFound()).toBe(false);
+    });
+
+    it.each([
+        { name: 'registered, HA is running', state: 'RUNNING', registered: ['light.late'], expected: false },
+        { name: 'not registered, HA is loading', state: 'NOT_RUNNING', registered: [], expected: false },
+        { name: 'not registered, HA is starting', state: 'STARTING', registered: [], expected: false },
+        { name: 'not registered, HA is running', state: 'RUNNING', registered: [], expected: true }
+    ])('should tell a not loaded entity from a wrong one ($name)', ({ state, registered, expected }) => {
+        const light = new LightController('light.late');
+        light.hass = createStartingHass(state, registered);
+
+        expect(light.isNotFound()).toBe(expected);
+    });
+
+    it('should wait for the entity registry', () => {
+        const light = new LightController('light.late');
+        light.hass = { ...createStartingHass('RUNNING'), entities: null } as unknown as HomeAssistant;
+
+        expect(light.isNotFound()).toBe(false);
+    });
+
+    it('should report all wrong entities of an area controller, each of them once', () => {
+        const hass = createStartingHass('RUNNING', ['light.nf_late'], { 'light.nf_ok': { state: 'on', brightness: 255 } });
+        const area = new AreaLightController(hass, ['light.nf_ok', 'light.nf_late', 'light.nf_wrong'], new Color(255, 255, 255), 'light.nf_group', ['light.nf_wrong', 'light.nf_title']);
+        area.hass = hass;
+
+        expect(area.getNotFoundEntityIds()).toStrictEqual(['light.nf_wrong', 'light.nf_title', 'light.nf_group']);
+        expect(area.isOn()).toBe(false); // state of the group
+    });
+});
+
 describe('LightController', () => {
     it('should resolve setBrightnessValue after the service call is confirmed', async () => {
         const { hass, calls } = createHass({ 'light.ctrl_brightness': { state: 'on', brightness: 255 } });

@@ -127,6 +127,24 @@ describe('LightController.getIcon', () => {
     });
 });
 
+describe('LightController.getIcon of a missing entity', () => {
+    it('should look for the icon again when the state of the entity comes', async () => {
+        const getIcon = jest.spyOn(IconHelper, 'getEntityIcon');
+        const light = new LightController('switch.a');
+        const { hass } = createHass('switch.a', { attributes: { ['device_class']: 'outlet' } });
+
+        light.hass = { ...hass, states: {} };
+        light.hass = { ...hass, states: {} };
+        expect(getIcon).toHaveBeenCalledTimes(1);
+
+        light.hass = hass;
+        await flush();
+        expect(getIcon).toHaveBeenCalledTimes(2);
+        expect(light.getIcon()).toBe('mdi:power-plug');
+        getIcon.mockRestore();
+    });
+});
+
 describe('AreaLightController.getIcon', () => {
     it('should use the loaded icon of a single entity and notify about it', async () => {
         const { hass } = createHass('switch.area_single', {});

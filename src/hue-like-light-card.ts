@@ -21,6 +21,7 @@ import { ActionHandlerEvent, ActionHandlerOptions } from './ha/data/lovelace/act
 import { actionHandler } from './ha/panels/lovelace/common/directives/action-handler-directive';
 import { IdLitElement } from './core/id-lit-element';
 import { HueApiProvider } from './core/api-provider';
+import { localize } from './localize/localize';
 import { ICardApi } from './types/types-api';
 import { ElementHeight } from './core/element-height';
 import { BackgroundTransition } from './core/background-transition';
@@ -126,6 +127,11 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
 
     private tryInitializeConfig(hass: HomeAssistant | undefined) {
         if (!hass || !this._configInitPending)
+            return;
+
+        // HA sets hass before the registries are loaded (null until then) - the init reads names of areas and floors
+        // and tells disabled lights from those not loaded yet by the entities
+        if (hass.entities === null || hass.areas === null || hass.floors === null)
             return;
 
         const oldConfig = this._oldConfig;
@@ -321,7 +327,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         margin: var(--hue-card-margin);
     }
     ha-alert{
-        display:flex;
+        display:block;
         overflow:auto;
     }
     `];
@@ -449,7 +455,16 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         }
 
         // no config, ctrl or hass
-        if (!this._config || !this._ctrl || !this._sliderSession || !this._hass || !this._config.isVisible)
+        if (!this._config || !this._ctrl || !this._sliderSession || !this._hass)
+            return nothing;
+
+        // evaluated with every hass - the card shows up again when the entities appear
+        const notFoundIds = this._ctrl.getNotFoundEntityIds();
+        if (notFoundIds.length) {
+            return html`<ha-alert alert-type="error" .title=${localize(this._hass, 'card.entitiesNotFound', '%s', notFoundIds.join(', '))}></ha-alert>`;
+        }
+
+        if (!this._config.isVisible)
             return nothing;
 
         const titleTemplate = this._config.getTitle(this._ctrl);

@@ -28,7 +28,9 @@ Existing configurations keep working, but a few things behave differently. See t
 
 ## Fixed 🐞
 
-- Entities without a state (e.g. disabled ones) in an area, floor or label are skipped, the card no longer fails because of them.
+- Disabled entities in an area, floor or label are skipped, the card no longer fails because of them.
+- Cards no longer stay broken after a restart of Home Assistant until the page is reloaded. Lights that are not loaded yet are shown as unavailable.
+- A card with a wrong or disabled entity says which one it is and works again as soon as the entity appears.
 - Better performance - the card doesn't do unnecessary work before it is ready and when its styles are updated.
 - With `switchOnScene`, the lights that the scene leaves off are no longer shown as on and the brightness slider doesn't turn them on. The card is on right away, the slider can be used when the state of the lights is known.
 - Changing the brightness or color of a light group (also a Hue room or zone) no longer turns on its lights that are off. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#light-groups-handling)
@@ -65,3 +67,4 @@ Existing configurations keep working, but a few things behave differently. See t
 ## Thanks ❤️
 
 - @Pandetthe - closing of the Hue Screen ([#517](https://github.com/Gh61/lovelace-hue-like-light-card/pull/517)), theme styling ([#516](https://github.com/Gh61/lovelace-hue-like-light-card/pull/516)), color variables ([#519](https://github.com/Gh61/lovelace-hue-like-light-card/pull/519)), smooth color changes, performance and Scene Presets ([#520](https://github.com/Gh61/lovelace-hue-like-light-card/pull/520))
+- @johnbr - cards broken after a restart of Home Assistant ([#510](https://github.com/Gh61/lovelace-hue-like-light-card/pull/510))

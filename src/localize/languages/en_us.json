@@ -4,6 +4,7 @@
   "card.description.oneLightOn": "1 light is on",
   "card.description.someLightsAreOn": "%s lights are on",
   "card.description.turningOn": "Turning on...",
+  "card.entitiesNotFound": "Entity not found or disabled: %s",
   "dialog.lights": "Lights",
   "dialog.scenes": "My scenes",
   "effects.candle": "Candle",
