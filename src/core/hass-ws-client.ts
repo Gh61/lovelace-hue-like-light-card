@@ -205,7 +205,6 @@ export class HassWsClient {
      * @returns Icons of the integration or null, when it doesn't define any.
      */
     public async getIcons<TIcons>(category: HassIconCategory, integration: string): Promise<TIcons | null> {
-        // since HA 2024.2
         const result = await this._hass.connection.sendMessagePromise<HassIconsResult<TIcons> | null>({
             type: 'frontend/get_icons',
             category: category,

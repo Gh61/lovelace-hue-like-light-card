@@ -392,7 +392,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     ha-dialog {
         --dialog-content-padding: 0 ${HueDialog.haPadding}px ${HueDialog.bottomPadding}px;
     }
-    /* no shadow of the scrolled content (.fade-top, .fade-bottom of ha-dialog, HA 2026.12) behind the light detail */
+    /* no shadow of the scrolled content (.fade-top, .fade-bottom of ha-dialog) behind the light detail */
     ha-dialog.detail-active {
         --ha-color-shadow-scrollable-fade: transparent;
     }

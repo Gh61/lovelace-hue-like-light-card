@@ -75,7 +75,7 @@ export class ViewUtils {
     .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider {
         --ha-slider-track-color: ${unsafeCSS(Consts.ControlTrackColor)};
     }
-    /* parts since HA 2025.10 (slider) and HA 2026.5 (switch), without them there is just no shadow */
+    /* parts of the HA elements, without them there is just no shadow */
     .${unsafeCSS(ViewUtils.HueControlsClass)} ha-switch::part(thumb),
     .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider::part(thumb) {
         box-shadow: ${unsafeCSS(Consts.ControlShadow)};
@@ -86,7 +86,7 @@ export class ViewUtils {
     ha-slider.brightness-slider:not(:active, :state(dragging))::part(indicator) {
         transition: ${unsafeCSS(Consts.SliderTransition)};
     }
-    /* the slider can't be moved (lights are off without allowZero) - no value tooltip on click (tooltip part since HA 2025.10), with the Hue controls also no thumb */
+    /* the slider can't be moved (lights are off without allowZero) - no value tooltip on click, with the Hue controls also no thumb */
     ha-slider.brightness-slider[disabled]::part(tooltip) {
         display: none;
     }
