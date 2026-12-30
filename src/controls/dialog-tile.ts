@@ -4,7 +4,7 @@ import { property } from 'lit/decorators.js';
 import { IdLitElement } from '../core/id-lit-element';
 import { Consts } from '../types/consts';
 import { nameof } from '../types/extensions';
-import { ActionHandlerEvent, ActionHandlerOptions } from '../ha/data/lovelace/action_handler';
+import { ActionHandlerEvent } from '../ha/data/lovelace/action_handler';
 import { ActionHandler } from '../core/action-handler';
 
 export interface ITileEventDetail {
@@ -89,30 +89,30 @@ export abstract class HueDialogTile extends IdLitElement {
     }
     `;
 
-    protected get actionHandlerConfig(): ActionHandlerOptions {
-        return {
-            hasTap: true,
-            hasHold: true,
-            hasDoubleClick: false
-        };
-    }
-
-    private handleAction(ev: ActionHandlerEvent){
-        switch (ev.detail.action){
+    /**
+     * Handles the gestures of the tile - bind it in the template of the tile together with `gestureActions()`.
+     */
+    protected handleAction(ev: ActionHandlerEvent): void {
+        switch (ev.detail.action) {
             case 'hold':
-                const entityId = this.getEntityId();
-                if (entityId) {
-                    if (!this.actionHandler)
-                        throw new Error('Cannot open more-info - ActionHandler not set in ' + this._elementId);
-
-                    this.actionHandler.showMoreInfo(entityId);
-                }
+                this.showMoreInfo();
                 break;
 
             case 'tap':
                 this.tileClicked(ev);
                 break;
         }
+    }
+
+    private showMoreInfo(): void {
+        const entityId = this.getEntityId();
+        if (!entityId)
+            return;
+
+        if (!this.actionHandler)
+            throw new Error('Cannot open more-info - ActionHandler not set in ' + this._elementId);
+
+        this.actionHandler.showMoreInfo(entityId);
     }
 
     protected abstract getEntityId(): string | undefined;
@@ -122,14 +122,4 @@ export abstract class HueDialogTile extends IdLitElement {
     protected abstract override updated(changedProps: PropertyValues): void;
 
     protected abstract override render(): TemplateResult | typeof nothing;
-
-    public override connectedCallback(): void {
-        super.connectedCallback();
-        this.addEventListener('action', this.handleAction as EventListener);
-    }
-
-    public override disconnectedCallback(): void {
-        this.removeEventListener('action', this.handleAction as EventListener);
-        super.disconnectedCallback();
-    }
 }

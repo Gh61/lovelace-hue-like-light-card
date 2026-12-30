@@ -17,8 +17,8 @@ import { HueLikeLightCardConfigInterface, KnownIconSize } from './types/types-co
 import { ErrorInfo } from './core/error-info';
 import { Action, AsyncAction } from './types/functions';
 import { VersionNotifier } from './version-notifier';
-import { ActionHandlerEvent, ActionHandlerOptions } from './ha/data/lovelace/action_handler';
-import { actionHandler } from './ha/panels/lovelace/common/directives/action-handler-directive';
+import { ActionHandlerEvent } from './ha/data/lovelace/action_handler';
+import { gestureActions } from './directives/gesture-actions';
 import { IdLitElement } from './core/id-lit-element';
 import { HueApiProvider } from './core/api-provider';
 import { localize } from './localize/localize';
@@ -222,14 +222,6 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     // distribute all cards over the available columns.
     public getCardSize(): number {
         return 3;
-    }
-
-    protected get actionHandlerConfig(): ActionHandlerOptions {
-        return {
-            hasTap: true,
-            hasHold: true,
-            hasDoubleClick: !!this._config?.actions.hasDoubleTap
-        };
     }
 
     private handleAction(ev: ActionHandlerEvent): void {
@@ -491,7 +483,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
 
         return html`<ha-card class="${classMap(cardClass)}">
             <div class="main-info">
-                <div class="tap-area" @action=${this.handleAction} .actionHandler=${actionHandler(this.actionHandlerConfig)}>
+                <div class="tap-area" @action=${this.handleAction} .actionHandler=${gestureActions(this._config.actions.hasDoubleTap)}>
                 <ha-icon icon="${this._config.icon || this._ctrl.getIcon()}"></ha-icon>
                 <div class="${classMap(textClass)}">
                         <h2>${title}</h2>
