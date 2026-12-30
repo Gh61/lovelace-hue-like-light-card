@@ -11,7 +11,8 @@
  *       identical / locally modified / missing files. Exit code 1 when anything differs.
  *   node scripts/ha-sync.mjs update <ref>
  *       Writes pristine copies of all manifest files at <ref> into the vendor branch `ha-upstream`
- *       (temporary worktree, one commit) together with the updated manifest.
+ *       (temporary worktree, one commit) together with the updated manifest. A missing local vendor
+ *       branch is created from `origin/ha-upstream`; without that one the command stops.
  *       Merge the vendor branch into the development branch afterwards: `git merge ha-upstream`.
  *       Git then does a 3-way merge, so local adaptations in `src/ha/` survive upstream changes.
  *
@@ -30,6 +31,7 @@ const LocalDir = join(RepoRoot, 'src', 'ha');
 const ManifestPath = join(LocalDir, 'ha-sync.json');
 const CacheDir = join(RepoRoot, 'node_modules', '.cache', 'ha-frontend');
 const VendorBranch = 'ha-upstream';
+const VendorRemote = 'origin';
 const UpstreamSrc = 'src';
 
 function git(args, cwd = RepoRoot, options = {}) {
@@ -112,11 +114,37 @@ function check(manifest, ref) {
     process.exitCode = differences ? 1 : 0;
 }
 
+/**
+ * Makes sure the local vendor branch exists - created from the remote one when missing.
+ * It is never created from the current HEAD: the vendor commit would be a descendant of the development branch
+ * and `git merge` would fast-forward to the pristine files instead of doing a 3-way merge (local adaptations lost).
+ */
+function ensureVendorBranch() {
+    if (git(['branch', '--list', VendorBranch]))
+        return;
+
+    const remoteBranch = `${VendorRemote}/${VendorBranch}`;
+    try {
+        // refreshes the remote-tracking branch, so the local one does not start from an outdated vendor commit
+        git(['fetch', '-q', VendorRemote, VendorBranch], RepoRoot, { stdio: 'ignore' });
+    }
+    catch {
+        // the remote has no vendor branch (or is unreachable) - the check below decides
+    }
+    if (!git(['branch', '--list', '--remotes', remoteBranch])) {
+        throw new Error(`the vendor branch ${VendorBranch} exists neither locally nor on ${VendorRemote} - ` +
+            'start a new baseline (docs/development.md, "Baseline between a branch and ha-upstream")');
+    }
+    git(['branch', '-q', '--track', VendorBranch, remoteBranch]);
+    console.log(`Created the local branch ${VendorBranch} from ${remoteBranch}.`);
+}
+
 function update(manifest, ref) {
     if (!ref)
         throw new Error('update needs an upstream <ref> (commit, tag or branch)');
     if (git(['status', '--porcelain', '--', 'src/ha']))
         throw new Error('src/ha has uncommitted changes - commit or stash them first');
+    ensureVendorBranch();
 
     const commit = fetchUpstream(manifest, ref);
     checkoutUpstreamFiles(manifest, commit);
@@ -127,11 +155,9 @@ function update(manifest, ref) {
         throw new Error('some manifest files do not exist upstream');
     }
 
-    const branchExists = !!git(['branch', '--list', VendorBranch]);
     const worktree = mkdtempSync(join(tmpdir(), 'ha-upstream-'));
     try {
-        // the vendor branch starts from the current HEAD, so the first sync records the baseline for 3-way merges
-        git(['worktree', 'add', '-q', ...(branchExists ? [] : ['-b', VendorBranch]), worktree, branchExists ? VendorBranch : 'HEAD']);
+        git(['worktree', 'add', '-q', worktree, VendorBranch]);
 
         const added = [];
         const changed = [];

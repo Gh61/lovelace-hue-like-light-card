@@ -180,7 +180,7 @@ The copies are managed by `npm run ha-sync` (`scripts/ha-sync.mjs`) and the mani
 | Command | What it does |
 |---|---|
 | `npm run ha-sync -- check [<ref>]` | Compares `src/ha/` with upstream at the manifest commit (or `<ref>`): identical / locally modified / missing files. Exit code 1 when anything differs. |
-| `npm run ha-sync -- update <ref>` | Writes pristine copies of all manifest files at `<ref>` (commit, tag or branch, e.g. `dev`) into the vendor branch `ha-upstream` as one commit, together with the updated manifest. |
+| `npm run ha-sync -- update <ref>` | Writes pristine copies of all manifest files at `<ref>` (commit, tag or branch, e.g. `dev`) into the vendor branch `ha-upstream` as one commit, together with the updated manifest. A missing local `ha-upstream` is created from `origin/ha-upstream`; without that one the command stops (see [Baseline between a branch and `ha-upstream`](#baseline-between-a-branch-and-ha-upstream)). |
 
 Workflow for updating to a newer HA version:
 
@@ -191,6 +191,7 @@ Workflow for updating to a newer HA version:
 Rules for `src/ha/`:
 
 - The vendor branch `ha-upstream` holds only pristine upstream files - never commit anything else to it and never merge the development branch into it. `npm run ha-sync -- check` on that branch must report no differences.
+- `update` does not create the vendor branch from the current `HEAD` on its own: the vendor commit would be a descendant of the development branch, so the merge would fast-forward to the pristine files and drop the local adaptations. Starting the vendor branch from `HEAD` is a deliberate step of [recreating the baseline](#baseline-between-a-branch-and-ha-upstream).
 - The rest of the repository on `ha-upstream` is whatever it inherited when the branch was created; the only non-HA change made there is the `branches-ignore` of `ha-upstream` in `.github/workflows/validation.yml` (CI cannot build the pristine copies alone). Keep that file identical on both branches.
 - Local adaptations in the copies (commented-out imports of HA-only modules, removed unused parts, type fixes) are kept minimal and never reformat the file - every changed line is a potential merge conflict. New HA files are added by appending them to the manifest and running `update`.
 - `src/ha/` is excluded from ESLint (`eslint.config.mjs`) and keeps HA's formatting (2 spaces, double quotes).
