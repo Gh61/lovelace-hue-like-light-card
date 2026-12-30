@@ -85,8 +85,8 @@ export class DialogHistory {
     }
 
     /**
-     * Called by the HA dialog manager - from the browser back / forward, or directly when HA closes all dialogs before it leaves
-     * the page. Unwinds the dialog levels the way HA dialogs do.
+     * Unwinds the dialog levels the way HA dialogs do: after the browser back / forward, or when HA closes all dialogs
+     * before it leaves the page.
      * @param historyState the entry the user navigated to (missing when that entry has `opensDialog` and no other dialog is on top of this one).
      * @returns `false` while the dialog stays open or the history is cleaned up, `true` when the dialog is closed for good.
      * When HA is leaving the page, the promise is resolved after that - HA 2027.1 waits for it, `false` would cancel the navigation.

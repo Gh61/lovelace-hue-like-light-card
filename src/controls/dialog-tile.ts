@@ -90,7 +90,7 @@ export abstract class HueDialogTile extends IdLitElement {
     `;
 
     /**
-     * Handles the gestures of the tile - bind it in the template of the tile together with `gestureActions()`.
+     * Runs the gesture of the tile: tap is the click on the tile, hold opens more-info of its entity.
      */
     protected handleAction(ev: ActionHandlerEvent): void {
         switch (ev.detail.action) {

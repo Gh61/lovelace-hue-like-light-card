@@ -188,7 +188,7 @@ export class HueColorTempPicker extends LitElement {
 
     /**
      * Will add new marker to rendering.
-     * @returns Reference to the marker (so you can set icon, color, temp, etc. and also get events when something changes)
+     * @returns The added marker.
      */
     public addMarker(name?: string, activate = true): HueColorTempPickerMarker {
         const m = new HueColorTempPickerMarker(this, name);
@@ -511,7 +511,7 @@ export class HueColorTempPicker extends LitElement {
 
     /**
      * @retuns the point on the canvas wich has been touched or clicked.
-     * @param offset Use this offset if you want to adjust the result.
+     * @param offset Subtracted from the result.
      */
     public getCanvasMousePoint(ev: MouseEvent | TouchEvent, offset?: Point) {
         let point;

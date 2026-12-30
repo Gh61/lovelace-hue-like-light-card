@@ -4,11 +4,9 @@ import { AsyncDirective } from 'lit/async-directive.js';
 import { Action } from '../types/functions';
 
 /**
- * Directive that converts vertical mouse wheel scrolling into horizontal scrolling.
- * Use on any element with horizontal overflow (overflow-x: auto/scroll).
+ * Directive that converts vertical mouse wheel scrolling into horizontal scrolling of its element
+ * (it has an effect only with a horizontal overflow - overflow-x: auto/scroll).
  * The wheel listener is removed when the element is disconnected and attached again when it is reconnected.
- *
- * Usage: html`<div ${horizontalScroll()}>...</div>`
  */
 class HorizontalScrollDirective extends AsyncDirective {
     private _element: HTMLElement | null = null;

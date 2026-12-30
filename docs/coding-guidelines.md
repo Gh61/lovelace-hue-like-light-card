@@ -73,6 +73,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 - Explicit `T | null` return types where null is possible; `?.` / `??` for null handling
 - No `any` unless unavoidable (and then commented)
 - JSDoc (`/** ... */`, with `@param` / `@returns` / `@throws` where useful) on public API, interfaces and non-obvious methods; short `//` comments explain **why**, not what
+- A comment describes its own code - what it does, what it needs and guarantees. It doesn't tell where or how the code is to be used elsewhere (no usage instructions, no `Usage:` examples) and it doesn't name its callers - the code doesn't know who uses it. Exceptions: private members with a single specific caller, and tests
 
 ## 5. Error handling & logging
 

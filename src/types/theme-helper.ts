@@ -31,8 +31,8 @@ export class ThemeHelper {
     private static _cachedThemes: Themes['themes'] | null = null;
 
     /**
-     * Applies the theme on given element. Call it when the themes change too - also the same theme can have
-     * other values then (light / dark mode, themes reloaded in HA).
+     * Applies the theme on given element - always, also a theme of the same name as the last time: it can have
+     * other values (light / dark mode, themes reloaded in HA).
      */
     public static applyTheme(element: HTMLElement, themes: Themes | null, theme: string): void {
         // HA sets hass before the themes are loaded - applied when they come
