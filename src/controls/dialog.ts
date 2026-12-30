@@ -783,7 +783,11 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     private onChangeHandler = () => this.onChangeCallback();
     private onChangeCallback() {
         this.requestUpdate();
-        this.updateStylesInner(false);
+
+        // a light can change before the first render - the styles are set after it
+        if (this.hasUpdated) {
+            this.updateStylesInner(false);
+        }
     }
 
     /**

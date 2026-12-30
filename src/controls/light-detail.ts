@@ -139,6 +139,11 @@ export class HueLightDetail extends IdLitElement {
     }
 
     private onLightContainerState(light: ILightContainer, activate = false) {
+        // A light can change before the first render is done (the listeners are registered when the element is connected).
+        // Nothing to update yet - the markers are created with the current state.
+        if (!this._lightMarkerManager)
+            return;
+
         const lights = light.getLights();
         let singleLight = null;
         if (lights.length === 1) {
