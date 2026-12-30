@@ -46,13 +46,6 @@ export interface HassLightAttributes extends HassEntityAttributeBase {
     /** Current color temperature in Kelvins */
     color_temp_kelvin?: number;
 
-    /** Minimal color temperature in Mireds */
-    min_mireds?: number;
-    /** Maximal color temperature in Mireds */
-    max_mireds?: number;
-    /** Current color temperature in Mireds */
-    color_temp?: number;
-
     /** Brightness 0-255 */
     brightness?: number;
 
@@ -164,22 +157,6 @@ export enum HassLightColorMode {
 
 export interface HassLightEntity extends HassEntity {
     attributes: HassLightAttributes;
-}
-
-export interface HassEntityInfo {
-    area_id?: string;
-    config_entry_id: string;
-    device_id: string;
-    disabled_by?: string;
-    entity_category?: string;
-    entity_id: string;
-    has_entity_name: boolean;
-    hidden_by?: string;
-    icon?: string;
-    id: string;
-    name?: string;
-    original_name?: string;
-    platform?: string;
 }
 
 export interface HassSearchDeviceResult {

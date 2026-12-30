@@ -314,7 +314,6 @@ export class LightController extends NotifyBase<LightController> implements ISin
         await this._hass.callService('light', 'turn_on', {
             entity_id: this.getChangeTarget(),
             ['color_temp_kelvin']: newTemp,
-            //['kelvin']: newTemp, // Deprecated since 2025.1, removed in 2026.1
             ...this.getLiveUpdateTransition(liveUpdateInterval)
         });
     }

@@ -22,8 +22,6 @@ export const hassMockup = {
                 friendly_name: 'Test Light',
                 min_color_temp_kelvin: 2020,
                 max_color_temp_kelvin: 6451,
-                min_mireds: 155,
-                max_mireds: 495,
                 supported_color_modes: [HassLightColorMode.color_temp, HassLightColorMode.xy],
                 color_mode: HassLightColorMode.xy,
                 brightness: 138,
