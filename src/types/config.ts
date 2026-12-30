@@ -31,7 +31,7 @@ export class HueLikeLightCardEntityConfig implements HueLikeLightCardEntityConfi
     protected _icon?: string;
 
     public constructor(plainConfigOrEntityId: HueLikeLightCardEntityConfigInterface | string) {
-        if (typeof plainConfigOrEntityId === 'string'){
+        if (typeof plainConfigOrEntityId === 'string') {
             this.entity = plainConfigOrEntityId;
         }
         else {
@@ -153,7 +153,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     /**
      * Ensures all given entities have valid domains.
      */
-    private validateEntities(){
+    private validateEntities() {
         const entityIds = this.getEntities().getIdList();
         if (this.groupEntity) {
             entityIds.push(this.groupEntity);
@@ -217,11 +217,11 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         }
 
         const result: SceneProvider[] = [];
-        if (typeof plain === 'string'){
+        if (typeof plain === 'string') {
             plain = [plain];
         }
 
-        if (plain.length > 0){
+        if (plain.length > 0) {
             plain.forEach(provider => {
                 const parsed = tryParseEnum<SceneProvider>(SceneProvider, provider, 'Scene provider');
                 if (!result.includes(parsed)) {

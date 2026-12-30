@@ -67,6 +67,8 @@ export default [{
 
         "@typescript-eslint/explicit-member-accessibility": "error",
         "@/brace-style": ["error", "stroustrup"],
+        "@/space-before-blocks": ["error", "always"],
+        "no-case-declarations": "error",
 
         "@typescript-eslint/no-empty-function": ["error", {
             allow: ["functions", "methods", "private-constructors", "protected-constructors"],
