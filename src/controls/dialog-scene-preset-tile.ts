@@ -1,7 +1,7 @@
 import { PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { nameof } from '../types/extensions';
-import { PresetConfig, PresetData } from '../types/types-hue-preset';
+import { PresetConfig, PresetData, PresetTargets } from '../types/types-hue-preset';
 import { HueDialogSceneTile } from './dialog-scene-tile';
 
 /**
@@ -14,7 +14,7 @@ export class HueDialogScenePresetTile extends HueDialogSceneTile {
     private _presetConfig: PresetConfig | null = null;
     @state()
     private _preset: PresetData | null = null;
-    private _targets: { entity_id?: string | string[], area_id?: string, floor_id?: string, label_id?: string } = {};
+    private _targets: PresetTargets = {};
 
     public set presetConfig(config: PresetConfig) {
         // only one-time setter (disabling re-render in exchange for performance)
@@ -31,7 +31,7 @@ export class HueDialogScenePresetTile extends HueDialogSceneTile {
         this.requestUpdate(nameof(this, 'presetConfig'), oldPresetConfig);
     }
 
-    public set targets(value: { entity_id?: string | string[], area_id?: string, floor_id?: string, label_id?: string }) {
+    public set targets(value: PresetTargets) {
         this._targets = value;
     }
 

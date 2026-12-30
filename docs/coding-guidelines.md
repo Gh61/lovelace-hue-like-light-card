@@ -109,7 +109,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 | Text templates `{{entity.attr}}` | `core/hass-text-template.ts` |
 | Light capabilities | `core/light-features.ts` |
 | Members of light groups, expanding groups | `core/light-groups.ts` (`LightGroups`) |
-| HA WebSocket queries | `core/hass-ws-client.ts` |
+| HA WebSocket queries, id of a floor / area / label from its name | `core/hass-ws-client.ts` (`HassWsClient`, `slugify`) |
 | Height of an element without forcing a layout (and a callback when it gets displayed / resized) | `core/element-height.ts` (`ElementHeight`) |
 | Live updates while dragging (one call in flight, newest value wins, value pinning) | `core/live-update-session.ts` (`LiveUpdateSession`) |
 | Sequenced animations | `core/effect-queue.ts` (`HueEffectQueue`) |

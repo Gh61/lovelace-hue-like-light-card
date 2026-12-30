@@ -1,3 +1,4 @@
+import { slugify } from '../ha/common/string/slugify';
 import { HomeAssistant } from '../ha/types';
 import { HassIconCategory, HassIconsResult, HassLabelInfo, HassSearchDeviceResult } from '../types/types-hass';
 import { removeDiacritics } from '../types/extensions';
@@ -36,7 +37,7 @@ export class HassWsClient {
      * @returns Ids of all light entities in given area or null, when nothing is returned - indicating, the floor does not exist.
      */
     public async getLightEntitiesFromFloor(floor: string) : Promise<HassSearchLightsResult | null> {
-        const floorId = this.slugify(floor);
+        const floorId = HassWsClient.slugify(floor);
 
         const floorResult = await this._hass.connection.sendMessagePromise<HassSearchDeviceResult>({
             type: 'search/related',
@@ -73,7 +74,7 @@ export class HassWsClient {
      * @returns Ids of all light entities in given area or null, when nothing is returned - indicating, the area does not exist.
      */
     public async getLightEntitiesFromArea(area: string) : Promise<HassSearchLightsResult | null> {
-        const areaId = this.slugify(area);
+        const areaId = HassWsClient.slugify(area);
 
         const areaResult = await this._hass.connection.sendMessagePromise<HassSearchDeviceResult>({
             type: 'search/related',
@@ -110,7 +111,7 @@ export class HassWsClient {
      * @returns Ids of all light entities with given label or null, when nothing is returned - indicating, the label does not exist.
      */
     public async getLightEntitiesFromLabel(label: string) : Promise<HassSearchLightsResult | null> {
-        const labelId = this.slugify(label);
+        const labelId = HassWsClient.slugify(label);
 
         // load label registry
         const labelList = await this._hass.connection.sendMessagePromise<HassLabelInfo[]>({
@@ -214,9 +215,13 @@ export class HassWsClient {
         return result?.resources?.[integration] ?? null;
     }
 
-    private slugify(name: string) : string {
-        // slugs are lowercase, underscore instead of spaces and removed diacritics
-        const slug = removeDiacritics(name).toLowerCase().replaceAll(/[ _-]+/g, '_');
-        return slug;
+    /**
+     * @param name - Name (or id) of a floor, area or label.
+     * @returns Id that Home Assistant creates from the name. The HA backend uses another library, so a few letters differ
+     * (e.g. æ, ß or Chinese) - such a floor, area or label has to be configured by its id.
+     */
+    public static slugify(name: string) : string {
+        // the frontend slugify knows only some letters with diacritics (e.g. not the Vietnamese ones), the others would be dropped
+        return slugify(removeDiacritics(name));
     }
 }
