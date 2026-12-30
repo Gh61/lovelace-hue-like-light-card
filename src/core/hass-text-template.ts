@@ -29,13 +29,9 @@ class VariableTemplatePart implements IHassTextTemplate {
         }
         else {
             const entity = hass.states[this._textOrEntity];
-            if (!entity) {
-                // error indication
-                return 'MISS[' + this._textOrEntity + ']';
-            }
 
             // try resolve attribute
-            if (this._attribute && entity.attributes) {
+            if (this._attribute && entity?.attributes) {
                 const atr = entity.attributes[this._attribute];
                 if (atr) {
                     if (hass.formatEntityAttributeValue) {
@@ -47,12 +43,7 @@ class VariableTemplatePart implements IHassTextTemplate {
                 // if not found, fallback to state
             }
 
-            if (hass.formatEntityState) {
-                return hass.formatEntityState(entity);
-            }
-
-            // fallback to old localize function
-            return ViewUtils.computeStateDisplay(entity, hass);
+            return ViewUtils.getEntityStateText(hass, this._textOrEntity);
         }
     }
 }

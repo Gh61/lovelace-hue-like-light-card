@@ -13,7 +13,6 @@ import { HomeAssistant } from '../ha/types';
 import { HassEntity } from 'home-assistant-js-websocket';
 import { computeStateDisplay } from '../ha/common/entity/compute_state_display';
 import { LiveUpdateSession } from './live-update-session';
-import { HomeAssistant } from 'custom-card-helpers';
 
 export class ViewUtils {
 
@@ -383,11 +382,20 @@ export class ViewUtils {
         }
     }
 
-    /** Shortcut for native computeStateDisplay function */
-    public static computeStateDisplay(entity: HassEntity, hass: HomeAssistant){
-        if (hass.localize != null) {
+    /**
+     * @returns State of the entity formatted by Home Assistant (language, unit, precision), or an error indication when it doesn't exist.
+     */
+    public static getEntityStateText(hass: HomeAssistant, entityId: string): string {
+        const entity = hass.states[entityId] as HassEntity | undefined;
+        if (!entity)
+            return `MISS[${entityId}]`;
+
+        if (hass.formatEntityState)
+            return hass.formatEntityState(entity);
+
+        // fallback to old localize function
+        if (hass.localize != null)
             return computeStateDisplay(hass.localize, entity, hass.locale, hass.config, hass.entities);
-        }
 
         return entity.state;
     }
