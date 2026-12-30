@@ -298,6 +298,7 @@ export interface HueLikeLightCardConfigInterface extends HueLikeLightCardEntityC
     readonly iconSize?: string | number;
     readonly showSwitch?: boolean;
     readonly switchOnScene?: string;
+    readonly infoEntity?: string;
     readonly slider?: string | SliderType;
     readonly scenes?: (string | SceneConfig)[];
     readonly sceneOrder?: SceneOrder;

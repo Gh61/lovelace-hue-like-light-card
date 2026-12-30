@@ -114,6 +114,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         this.iconSize = HueLikeLightCardConfig.getIconSize(plainConfig.iconSize);
         this.showSwitch = HueLikeLightCardConfig.getBoolean(plainConfig.showSwitch, true);
         this.switchOnScene = plainConfig.switchOnScene;
+        this.infoEntity = plainConfig.infoEntity;
         this.slider = HueLikeLightCardConfig.getSliderType(plainConfig.slider);
         this._scenes = HueLikeLightCardConfig.getScenesArray(plainConfig.scenes);
         this.sceneOrder = HueLikeLightCardConfig.getSceneOrder(plainConfig.sceneOrder);
@@ -304,6 +305,8 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     public readonly iconSize: number;
     public readonly showSwitch: boolean;
     public readonly switchOnScene?: string;
+    /** Entity whose state is shown next to the switch. */
+    public readonly infoEntity?: string;
     public readonly slider: SliderType;
     public get scenes() {
         return this._scenes || [];

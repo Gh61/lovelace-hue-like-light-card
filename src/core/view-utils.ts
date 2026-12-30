@@ -2,7 +2,7 @@ import { css, nothing, unsafeCSS } from 'lit';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { HueLikeLightCardConfig } from '../types/config';
 import { Consts } from '../types/consts';
-import { Action } from '../types/functions';
+import { Action, Action1 } from '../types/functions';
 import { ILightContainer } from '../types/types-interface';
 import { Background } from './colors/background';
 import { Color } from './colors/color';
@@ -12,6 +12,7 @@ import { HueMushroomSliderContainer } from '../controls/mushroom-slider-containe
 import { HomeAssistant } from '../ha/types';
 import { HassEntity } from 'home-assistant-js-websocket';
 import { computeStateDisplay } from '../ha/common/entity/compute_state_display';
+import { UNAVAILABLE, UNKNOWN } from '../ha/data/entity/entity';
 import { LiveUpdateSession } from './live-update-session';
 
 export class ViewUtils {
@@ -96,6 +97,31 @@ export class ViewUtils {
     `;
 
     /**
+     * Styles for the button created by createInfoEntity - compose them into the styles of every element that renders it.
+     */
+    public static readonly InfoEntityStyles = css`
+    .info-entity {
+        flex-shrink: 0;
+        align-self: center;
+        max-width: 130px;
+        margin: 0;
+        padding: 6px 10px;
+        border: none;
+        background: none;
+        color: ${unsafeCSS(ViewUtils.getHueVar('text-color', Consts.ThemePrimaryTextColorVar))};
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: normal;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        transition: ${unsafeCSS(Consts.TransitionDefault)};
+    }
+    `;
+
+    /**
      * Creates switch for given ILightContainer.
      * @param onChange Be careful - this function is called on different scope, better pack your function to arrow call.
      */
@@ -152,6 +178,27 @@ export class ViewUtils {
             @input=${(ev: Event) => ViewUtils.sliderSliding(ev, ctrl, session)}
             @change=${(ev: Event) => ViewUtils.sliderChanged(ev, ctrl, onChange, session)}
         ></ha-slider>`;
+    }
+
+    /**
+     * Creates the state of the entity shown next to the switch (config `infoEntity`).
+     * @param onClick Gets the ID of the entity. Be careful - this function is called on different scope, better pack your function to arrow call.
+     */
+    public static createInfoEntity(hass: HomeAssistant, entityId: string | undefined, onClick: Action1<string>) {
+        if (!entityId)
+            return nothing;
+
+        const entity = hass.states[entityId] as HassEntity | undefined;
+        if (entity?.state === UNAVAILABLE || entity?.state === UNKNOWN)
+            return nothing;
+
+        return html`
+        <button
+            type="button"
+            class="info-entity"
+            .title=${entity?.attributes?.friendly_name ?? entityId}
+            @click=${() => onClick(entityId)}
+        >${ViewUtils.getEntityStateText(hass, entityId)}</button>`;
     }
 
     /**
@@ -363,11 +410,20 @@ export class ViewUtils {
         }
     }
 
-    /** Shortcut for native computeStateDisplay function */
-    public static computeStateDisplay(entity: HassEntity, hass: HomeAssistant){
-        if (hass.localize != null) {
+    /**
+     * @returns State of the entity formatted by Home Assistant (language, unit, precision), or an error indication when it doesn't exist.
+     */
+    public static getEntityStateText(hass: HomeAssistant, entityId: string): string {
+        const entity = hass.states[entityId] as HassEntity | undefined;
+        if (!entity)
+            return `MISS[${entityId}]`;
+
+        if (hass.formatEntityState)
+            return hass.formatEntityState(entity);
+
+        // fallback to old localize function
+        if (hass.localize != null)
             return computeStateDisplay(hass.localize, entity, hass.locale, hass.config, hass.entities);
-        }
 
         return entity.state;
     }

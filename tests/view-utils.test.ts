@@ -1,10 +1,11 @@
+import { render } from 'lit';
 import { HomeAssistant } from '../src/ha/types';
 import { AreaLightController } from '../src/core/area-light-controller';
 import { Color } from '../src/core/colors/color';
 import { LiveUpdateSession } from '../src/core/live-update-session';
 import { ViewUtils } from '../src/core/view-utils';
 import { Consts } from '../src/types/consts';
-import { noop } from '../src/types/functions';
+import { Action1, noop } from '../src/types/functions';
 
 describe('ViewUtils.getHueVar', () => {
     it('should prefer the public variable over the default one', () => {
@@ -55,6 +56,40 @@ describe('ViewUtils.addThemeShadow', () => {
 
     it('should return an empty shadow until the card shadow is known', () => {
         expect(ViewUtils.addThemeShadow('', '0 2px 4px red')).toBe('');
+    });
+});
+
+describe('ViewUtils.createInfoEntity', () => {
+    const renderInfo = (entityId: string | undefined, state = '35', onClick: Action1<string> = noop) => {
+        const hass = {
+            states: { 'sensor.power': { state, attributes: { friendly_name: 'Power' } } },
+            formatEntityState: (entity: { state: string }) => `${entity.state} W`
+        } as unknown as HomeAssistant;
+        const container = document.createElement('div');
+        render(ViewUtils.createInfoEntity(hass, entityId, onClick), container);
+        return container.querySelector<HTMLElement>('.info-entity');
+    };
+
+    it('should show the state formatted by Home Assistant', () => {
+        const info = renderInfo('sensor.power');
+        expect(info?.textContent).toBe('35 W');
+        expect(info?.title).toBe('Power');
+    });
+
+    it('should call the action on click', () => {
+        const onClick = jest.fn();
+        renderInfo('sensor.power', '35', onClick)?.click();
+        expect(onClick).toHaveBeenCalledWith('sensor.power');
+    });
+
+    it('should show nothing without an entity or its value', () => {
+        expect(renderInfo(undefined)).toBeNull();
+        expect(renderInfo('sensor.power', 'unavailable')).toBeNull();
+        expect(renderInfo('sensor.power', 'unknown')).toBeNull();
+    });
+
+    it('should show a wrong entity', () => {
+        expect(renderInfo('sensor.wrong')?.textContent).toBe('MISS[sensor.wrong]');
     });
 });
 

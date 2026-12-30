@@ -192,6 +192,12 @@ describe('Config parse', () => {
         expect(set.isInitialized).toBe(false);
     });
 
+    // InfoEntity
+    it('parse infoEntity', () => {
+        expect(new HueLikeLightCardConfig({ entity: 'light.test' }).infoEntity).toBeUndefined();
+        expect(new HueLikeLightCardConfig({ entity: 'light.test', infoEntity: 'sensor.power' }).infoEntity).toBe('sensor.power');
+    });
+
     // LiveUpdate
     it('parse default liveUpdate', () => {
         const config = new HueLikeLightCardConfig({

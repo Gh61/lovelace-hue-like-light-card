@@ -180,6 +180,14 @@ Some of these options may not be in the latest version. Please always check the 
     <td><b>Scene</b> entity ID (eg. <code>scene.office_bright</code>).<br/>If set, this scene will be activated when switch changes from OFF to ON (instead of just turning all lights on).</td>
   </tr>
   <tr>
+    <td><code>infoEntity</code></td>
+    <td>string</td>
+    <td>no</td>
+    <td>2.0.0</td>
+    <td>-</td>
+    <td>ID of <b>any</b> entity (eg. <code>sensor.living_room_power</code>). Its state is shown next to the switch on the card and in the <a href="#hue-screen">Hue Screen</a>.</td>
+  </tr>
+  <tr>
     <td><code>slider</code></td>
     <td><a href="#slider-type">Slider type</a></td>
     <td>no</td>

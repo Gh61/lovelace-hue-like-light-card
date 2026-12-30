@@ -12,6 +12,7 @@ Rules marked **[lint]** are enforced by ESLint/TypeScript; the rest are checked 
 - **Small, focused changes** - one concern per change. Don't reformat or refactor unrelated code.
 - **Backward compatibility** - existing YAML configurations must keep working. A removed option stays documented (strikethrough) in README.
 - **README is for users** - it describes what the user sees and configures (options, behavior, examples), never internal technical solutions (how values are queued, cached, synchronized, ...). Internals belong to code comments and `docs/`. A behavior change that the user doesn't notice needs no README update.
+- **README is a binding definition of behavior** - everything it states has to stay backward compatible, so it promises as little as possible: what the option is for, not every detail and path of the behavior (edge cases, error states, truncation, ...). What is left out can be changed freely. A feature that is complex to explain can have a longer description in its own subsection (see [§8](#8-configuration-options)).
 - **Changes in 2.0 are recorded with the change itself**:
   - [release-notes-2.0.md](release-notes-2.0.md) - every change the user notices (new feature, fixed bug, closed issue), one short line for users,
   - [migration-2.0.md](migration-2.0.md) - only when an existing setup (YAML, theme, card-mod style, Home Assistant version) has to be changed or behaves differently: who is affected and what to do, with YAML before / after,
@@ -104,6 +105,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 | Gradients / tile background | `core/colors/background.ts` |
 | Smooth change of a background with a gradient | `core/background-transition.ts` (`BackgroundTransition`) |
 | Switch / slider templates, background & shadow calculation, icon size | `core/view-utils.ts` (`ViewUtils`) |
+| State of any entity as a text, its button next to the switch | `ViewUtils.getEntityStateText`, `ViewUtils.createInfoEntity` |
 | Theme handling | `types/theme-helper.ts` (`ThemeHelper`) |
 | Auto icons | `core/icon-helper.ts` |
 | Text templates `{{entity.attr}}` | `core/hass-text-template.ts` |
@@ -132,7 +134,7 @@ A new or changed YAML option touches, together:
 2. `src/types/config.ts` - `public readonly` field on the parsed class, default (from `Consts`) and validation in the constructor
 3. The consumer in `core/` / `controls/`
 4. `tests/config-parse.test.ts` - default, valid, invalid values
-5. `README.md` - row in the HTML `<table>` (`Key | Type | Required | Since | Default | Description`), `Since` = next version without `v` (e.g. `1.12.0`); optional subsection with `*Since version x.y.z*` and YAML example; removed options stay with `<s>` strikethrough and "removed in x"
+5. `README.md` - row in the HTML `<table>` (`Key | Type | Required | Since | Default | Description`), `Since` = next version without `v` (e.g. `1.12.0`); the description is one or two short sentences; a feature that needs more explanation gets its own subsection with `*Since version x.y.z*`, text and YAML example, linked from the row; removed options stay with `<s>` strikethrough and "removed in x"
 
 ## 9. Localization
 

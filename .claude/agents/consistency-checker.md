@@ -43,6 +43,7 @@ For every added/changed/removed option in `src/types/types-config.ts` or `src/ty
 ### 5. Documentation
 - User-visible behavior change or new option without README update → finding.
 - README describing internal technical solutions instead of what the user sees and configures → finding (guidelines §1 "README is for users").
+- README promising more than needed (edge cases, error states, long descriptions in the options table) → finding; behavior missing in README on purpose is not a finding (guidelines §1 "README is a binding definition of behavior").
 - User-visible change without a line in `docs/release-notes-2.0.md` → finding.
 - Changed default, renamed / deprecated / removed option or CSS variable, or other behavior change of an existing setup without a section in `docs/migration-2.0.md` → finding (major).
 - Developer workflow change (scripts, build, structure) without `docs/development.md` / `CLAUDE.md` update → finding.

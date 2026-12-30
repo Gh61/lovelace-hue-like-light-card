@@ -443,6 +443,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         return [
             HueDialog.haStyleDialog,
             ViewUtils.ControlStyles,
+            ViewUtils.InfoEntityStyles,
             BackgroundTransition.getStyles('.hue-heading', ViewUtils.getHueVar('box-shadow')),
             css`
     ha-dialog {
@@ -493,6 +494,10 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         --mdc-theme-primary: transparent;
         flex-shrink: 0;
         display: block;
+    }
+    .hue-heading .action-items {
+        display: flex;
+        align-items: center;
     }
     .hue-heading ha-switch {
         padding: 12px;
@@ -929,7 +934,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             >
               ${cardTitle}
             </div>
-            <div slot="actionItems">
+            <div slot="actionItems" class="action-items">
+              ${ViewUtils.createInfoEntity(this._ctrl.hass, this._config.infoEntity, id => this._actionHandler.showMoreInfo(id))}
               ${ViewUtils.createSwitch(this._ctrl, this.onChangeHandler, this._config.switchOnScene)}
             </div>
             ${ViewUtils.createSlider(this._ctrl, this._config, this.onChangeHandler, this._sliderSession!)}
