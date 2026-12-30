@@ -35,7 +35,7 @@ Existing configurations keep working, but a few things behave differently. See t
 
 - Disabled entities in an area, floor or label are skipped, the card no longer fails because of them.
 - Cards no longer stay broken after a restart of Home Assistant until the page is reloaded. Lights that are not loaded yet are shown as unavailable.
-- A card with a wrong or disabled entity says which one it is and works again as soon as the entity appears.
+- A card with a wrong or disabled entity says which one it is and works again as soon as the entity appears. This includes the scenes from `scenes`, `switchOnScene` and the `scene` actions - before, a removed scene was only missing in the Hue Screen and the switch turned nothing on.
 - Better performance - the card doesn't do unnecessary work before it is ready and when its styles are updated.
 - With `switchOnScene`, the lights that the scene leaves off are no longer shown as on and the brightness slider doesn't turn them on. The card is on right away, the slider can be used when the state of the lights is known.
 - Changing the brightness or color of a light group (also a Hue room or zone) no longer turns on its lights that are off. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#light-groups-handling)

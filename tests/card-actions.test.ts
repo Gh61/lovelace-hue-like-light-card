@@ -16,6 +16,19 @@ describe('CardActions', () => {
         expect(actions.hasDoubleTap).toBe(false);
     });
 
+    it('should return the scenes of the scene actions', () => {
+        const actions = parse({
+            tap_action: { action: 'scene', scene: 'scene.tap' },
+            off_hold_action: { action: 'scene', scene: 'scene.hold' },
+            double_tap_action: { action: 'more-info' },
+            onClickAction: ClickAction.Scene,
+            onClickData: 'scene.deprecated'
+        });
+
+        expect(actions.getSceneIds().sort()).toStrictEqual(['scene.deprecated', 'scene.hold', 'scene.tap']);
+        expect(parse({ tap_action: { action: 'toggle' } }).getSceneIds()).toStrictEqual([]);
+    });
+
     it('should prefer the on/off variant over the general action', () => {
         const actions = parse({
             tap_action: { action: 'toggle' },

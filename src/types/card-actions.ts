@@ -66,6 +66,13 @@ export class CardActions {
         return keys.some(key => this._actions[key] != null && this._actions[key]!.action !== 'none');
     }
 
+    /**
+     * @returns entity ids of the scenes activated by the `scene` actions.
+     */
+    public getSceneIds(): string[] {
+        return Object.values(this._actions).flatMap(action => action.action === 'scene' ? [action.scene] : []);
+    }
+
     private setDeprecated(key: CardActionKey, plainAction: ClickAction | string | undefined, plainData: string | Record<string, string> | ClickActionData | undefined, optionName: string) {
         // an empty value of the deprecated option means "not set", as before
         if (!plainAction) {

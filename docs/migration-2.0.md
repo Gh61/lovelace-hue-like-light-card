@@ -78,6 +78,14 @@ Tap and hold are now detected by Home Assistant, the same way as on its own card
 
 The switch of the card now only activates the scene. In 1.x it also turned on all `switch.*` entities of the card, even when they were not part of the scene. If you want them to turn on, add them to the scene.
 
+## Scenes that don't exist
+
+**Who is affected:** cards with a removed, renamed or disabled scene in `scenes`, `switchOnScene` or in a `scene` action.
+
+The card shows an error with the entity ID of the scene instead of its content. Before, the scene was only missing in the Hue Screen and the switch or the action did nothing.
+
+**What to do:** remove the scene from the configuration of the card, or fix its entity ID.
+
 ## Brightness and color of light groups
 
 **Who is affected:** cards with a light group (Home Assistant light group, Hue room or zone, ...), also when it comes from `area`, `floor` or `label`.

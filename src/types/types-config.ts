@@ -153,7 +153,8 @@ export class SceneConfig {
 export class SceneData {
     private _config: SceneConfig;
     private _hass: HomeAssistant;
-    private _entity: HassEntity;
+    /** Missing while the scene has no state (not loaded yet, disabled or it doesn't exist). */
+    private _entity?: HassEntity;
     private _pictureColor?: Color;
 
     public constructor(configOrEntityId: SceneConfig | string) {
@@ -194,6 +195,9 @@ export class SceneData {
         this._hass.callService(serviceParts[0], serviceParts[1], data);
     }
 
+    /**
+     * @returns title from config, or the name of the scene without the title of the card; undefined while the scene has no state.
+     */
     public getTitle(cardTitle: string): string | undefined {
         this.ensureHass();
 
@@ -201,7 +205,7 @@ export class SceneData {
             return this._config.title;
 
         // try to remove prefix of cardTitle from friendly name
-        let friendlyName = this._entity.attributes.friendly_name;
+        let friendlyName = this._entity?.attributes.friendly_name;
         if (cardTitle && friendlyName?.toLowerCase().indexOf(cardTitle.toLowerCase()) === 0) {
             // remove the cardTitle prefix from this scene name
             friendlyName = friendlyName.substring(cardTitle.length).trimStart();
@@ -216,7 +220,7 @@ export class SceneData {
     public getPicture(): string | undefined {
         this.ensureHass();
 
-        return this._entity.attributes.entity_picture;
+        return this._entity?.attributes.entity_picture;
     }
 
     /**
@@ -229,7 +233,7 @@ export class SceneData {
         if (this._config.icon != null)
             return this._config.icon;
 
-        return this._entity.attributes.icon || defaultIcon;
+        return this._entity?.attributes.icon || defaultIcon;
     }
 
     /**
