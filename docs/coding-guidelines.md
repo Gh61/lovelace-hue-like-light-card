@@ -18,7 +18,7 @@ Rules marked **[lint]** are enforced by ESLint/TypeScript; the rest are checked 
   - [migration-2.0.md](migration-2.0.md) - only when an existing setup (YAML, theme, card-mod style, Home Assistant version) has to be changed or behaves differently: who is affected and what to do, with YAML before / after,
   - [progress.md](progress.md) - technical state, risks and remaining work, for developers,
   - [progress-extras.md](progress-extras.md) - designs of features for the very end of 2.0 or after its release.
-- **Home Assistant compatibility** - HA frontend changes often; workarounds for a specific HA version must have a comment with the HA version (e.g. `// since HA 2026.5`).
+- **Home Assistant compatibility** - HA frontend changes often; workarounds for a specific HA version must have a comment with the HA version (e.g. `// since HA 2026.5`). The minimum version and the features the card depends on are listed in the [development guide](development.md#home-assistant-version-requirements) - update the table with every new dependency. No code for versions older than the minimum.
 - **Workarounds for dependencies** (Home Assistant, Lit, ...) - the comment says what is wrong, in which version, links the upstream issue / PR (or says that none was found) and when the workaround can be removed (example: `directives/keyed.ts`).
 
 ## 2. Formatting

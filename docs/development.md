@@ -141,6 +141,36 @@ src/
 4. User interaction → controller setter → optimistic local state update → `hass.callService(...)`.
 5. Click/hold → `ActionHandler` → fires `show-dialog` for `HueDialog` (the "Hue screen", an HA-managed dialog: one element per tag shared by all cards, its content is created anew for every `showDialog(params)`; `closeDialog(historyState)`, HA owns the browser history) or `hass-more-info`.
 
+## Home Assistant version requirements
+
+The minimum version is declared by `homeassistant` in `hacs.json` (HACS refuses to install the card on an older one) and in the installation section of the README. It's not tied to the version of the copies in `src/ha/`: syncing them doesn't raise the minimum, but the minimum is never newer than the synced version.
+
+What the card needs from Home Assistant, the newest first:
+
+| Since HA | What | Used in | On an older version |
+|---|---|---|---|
+| 2026.5.2 | `ha-switch` without the space of an empty label ([frontend#51932](https://github.com/home-assistant/frontend/pull/51932)) | styles of the card, the Hue screen and the light tiles | the switch is about 7px off |
+| 2026.5 | `--ha-switch-*`, `::part(thumb)` of `ha-switch`, `--ha-slider-track-color` | `ViewUtils.ControlStyles` | controls in theme colors, no shadow of the switch |
+| 2026.4 | attribute `group_entities` | `core/light-groups.ts` | groups of MQTT and ZHA are not recognized |
+| 2026.3 | `ha-dialog` based on `wa-dialog`, its `.body` and `header` slot | `controls/dialog.ts` | the light detail doesn't work |
+| 2026.1 | `--ha-color-shadow-scrollable-fade` | `controls/dialog.ts` | a shadow of the scrolled content behind the light detail |
+| 2025.12 | dialog manager calls `closeDialog(historyState)` | `controls/dialog.ts` | the browser back doesn't close only the light detail |
+| 2025.10 | `--ha-space-*` | `controls/dialog.ts` | missing padding |
+| 2025.10 | parts and the `dragging` state of `ha-slider` | `ViewUtils.ControlStyles` | no shadow and no smooth move of the slider |
+| 2025.9 | `--ha-border-radius-*` | `Consts.DialogBorderRadiusVar` | the heading of the Hue screen has no rounded corners |
+| 2024.10 | `hass.floors` | `core/hass-ws-client.ts` | the `floor` option fails |
+| 2024.5 | `--ha-dialog-surface-background` | `types/theme-helper.ts` | wrong background of the Hue screen |
+| 2024.2 | WebSocket command `frontend/get_icons` | `core/hass-ws-client.ts` | a bulb instead of the icon of the integration |
+| 2023.9 | `hass.formatEntityState`, `hass.formatEntityAttributeValue` | `ViewUtils.getEntityStateText`, `core/hass-text-template.ts` | rendering of the card fails |
+| 2023.7 | event `hass-action` | `core/action-handler.ts` | the HA actions do nothing |
+
+Internal parts of Home Assistant without any guarantee - check them first when a new version breaks the card: the global `<action-handler>` element, the history states of the dialog manager (`make-dialog-manager.ts`, `url-sync-mixin.ts`), the shadow root of `ha-dialog` and `_loadIcon()` / `_path` of `ha-icon`.
+
+Rules:
+
+- A new dependency on a Home Assistant feature gets a row in the table. When it is newer than the minimum, the card either works without it, or the minimum is raised.
+- When the minimum is raised, the code for the older versions is removed and `hacs.json`, the README and the release notes are updated together.
+
 ## HA source sync
 
 `src/ha/` contains source files copied from the [Home Assistant frontend](https://github.com/home-assistant/frontend) (types, `HomeAssistant` interface, `fireEvent`, `forwardHaptic`, `applyThemesOnElement`, the `actionHandler()` directive, ...). Using HA's own code instead of third-party helper packages keeps the card close to HA's behavior and typing.
