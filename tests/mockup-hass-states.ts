@@ -42,5 +42,7 @@ export const hassMockup = {
             return Promise.resolve(null);
         }
     },
-    language: 'cs'
+    language: 'cs',
+    formatEntityState: (entity: HassEntity) => entity.state,
+    formatEntityAttributeValue: (entity: HassEntity, attribute: string) => String(entity.attributes[attribute])
 } as HomeAssistant;

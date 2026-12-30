@@ -1,4 +1,5 @@
 import { HassTextTemplate, StaticTextTemplate } from '../src/core/hass-text-template';
+import { HomeAssistant } from '../src/ha/types';
 import { nullString } from './mockup-general';
 import { hassMockup } from './mockup-hass-states';
 
@@ -95,6 +96,20 @@ describe('HassTextTemplate', () => {
 
         const template = new HassTextTemplate(templateText);
         expect(template.resolveToString(hassMockup)).toBe(resultText);
+    });
+
+    it('should format the attribute by Home Assistant', () => {
+        const hass = { ...hassMockup, formatEntityAttributeValue: () => '1,02 formatted' } as unknown as HomeAssistant;
+
+        const template = new HassTextTemplate('v{{sensor.other_sens.version}}');
+        expect(template.resolveToString(hass)).toBe('v1,02 formatted');
+    });
+
+    it('should format the state by Home Assistant when the attribute is missing', () => {
+        const hass = { ...hassMockup, formatEntityState: () => 'Zapnuto' } as unknown as HomeAssistant;
+
+        const template = new HassTextTemplate('{{sensor.other_sens.somethings_missing}}');
+        expect(template.resolveToString(hass)).toBe('Zapnuto');
     });
 
     it('variable empty attribute fallback', () => {

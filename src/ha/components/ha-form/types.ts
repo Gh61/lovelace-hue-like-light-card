@@ -1,7 +1,14 @@
 import type { LitElement } from "lit";
 import type { Selector } from "../../data/selector";
 // import type { HaDurationData } from "../ha-duration-input";
-import type { HaDurationData } from "../../common/datetime/format_duration";
+
+export interface HaDurationData {
+  days?: number;
+  hours?: number;
+  minutes?: number;
+  seconds?: number;
+  milliseconds?: number;
+}
 
 export type HaFormSchema =
   | HaFormConstantSchema

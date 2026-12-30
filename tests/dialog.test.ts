@@ -248,7 +248,7 @@ describe('HueDialog.showDialog', () => {
         const params = createRenderParams();
         const showMoreInfo = jest.fn();
         Object.assign(params.config, { infoEntity: 'sensor.power' });
-        Object.assign(params.lightController, { hass: { states: { 'sensor.power': { state: '35' } } } });
+        Object.assign(params.lightController, { hass: { states: { 'sensor.power': { state: '35' } }, formatEntityState: () => '35 W' } });
         Object.assign(params.actionHandler, { showMoreInfo });
         const dialog = new HueDialog();
         const container = document.createElement('div');
@@ -256,7 +256,7 @@ describe('HueDialog.showDialog', () => {
         dialog.showDialog(params);
         render(dialog['render'](), container);
         const info = container.querySelector<HTMLElement>('.hue-heading .info-entity')!;
-        expect(info.textContent).toBe('35');
+        expect(info.textContent).toBe('35 W');
         info.click();
         expect(showMoreInfo).toHaveBeenCalledWith('sensor.power');
 

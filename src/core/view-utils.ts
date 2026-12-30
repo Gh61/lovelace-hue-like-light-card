@@ -11,7 +11,6 @@ import { SliderType } from '../types/types-config';
 import { HueMushroomSliderContainer } from '../controls/mushroom-slider-container';
 import { HomeAssistant } from '../ha/types';
 import { HassEntity } from 'home-assistant-js-websocket';
-import { computeStateDisplay } from '../ha/common/entity/compute_state_display';
 import { UNAVAILABLE, UNKNOWN } from '../ha/data/entity/entity';
 import { LiveUpdateSession } from './live-update-session';
 
@@ -418,13 +417,6 @@ export class ViewUtils {
         if (!entity)
             return `MISS[${entityId}]`;
 
-        if (hass.formatEntityState)
-            return hass.formatEntityState(entity);
-
-        // fallback to old localize function
-        if (hass.localize != null)
-            return computeStateDisplay(hass.localize, entity, hass.locale, hass.config, hass.entities);
-
-        return entity.state;
+        return hass.formatEntityState(entity);
     }
 }
