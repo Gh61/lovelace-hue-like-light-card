@@ -3,7 +3,7 @@ import { AreaLightController } from '../src/core/area-light-controller';
 import { Color } from '../src/core/colors/color';
 import { LightController } from '../src/core/light-controller';
 import { Consts } from '../src/types/consts';
-import { SceneData } from '../src/types/types-config';
+import { SceneConfig, SceneData } from '../src/types/types-config';
 import { HassLightEntityFeature } from '../src/types/types-hass';
 
 /** Creates hass with given light states, callService returns a promise resolved by the test (one per call). */
@@ -408,6 +408,30 @@ describe('Assumed state after activating a scene', () => {
 
         expect(area.isOn()).toBe(false);
         expect(onChange).toHaveBeenCalledTimes(1); // only the start of the assumed state
+    });
+});
+
+describe('SceneData of a scene without a state', () => {
+    const createScene = (title?: string) => {
+        const config = new SceneConfig('scene.missing');
+        config.title = title;
+        const scene = new SceneData(config);
+        scene.hass = { states: {} } as unknown as HomeAssistant;
+        return scene;
+    };
+
+    it('should have no title, picture and brightness', async () => {
+        const scene = createScene();
+
+        expect(scene.getTitle('Card')).toBeUndefined();
+        expect(scene.getPicture()).toBeUndefined();
+        expect(scene.getIcon('mdi:palette')).toBe('mdi:palette');
+        expect(scene.getBrightnessValue()).toBeNull();
+        await expect(scene.getAccentColor()).resolves.toBeUndefined();
+    });
+
+    it('should keep the title from config', () => {
+        expect(createScene('Mine').getTitle('Card')).toBe('Mine');
     });
 });
 

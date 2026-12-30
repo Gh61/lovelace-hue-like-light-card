@@ -40,6 +40,11 @@ const relatedResults: Record<string, Record<string, HassSearchDeviceResult>> = {
             config_entry: [],
             entity: ['light.living_1', 'light.disabled_1', 'light.disabled_2']
         },
+        disabled_scene: {
+            config_entry: [],
+            entity: ['light.living_1'],
+            scene: ['scene.living_relax', 'scene.disabled']
+        },
         all_disabled: {
             config_entry: [],
             entity: ['light.disabled_1']
@@ -85,16 +90,18 @@ const createHass = () => {
         throw new Error(`Unexpected message ${msg.type}`);
     });
 
-    // every light of the fixtures has a state, except the disabled ones
+    // every light and scene of the fixtures has a state, except the disabled ones
     const states = Object.fromEntries(
-        ['light.floor_1', 'light.floor_2', 'light.living_1', 'light.living_2', 'light.party_1', 'light.no_icon']
-            .map(id => [id, { entity_id: id, state: 'on' }])
+        [
+            'light.floor_1', 'light.floor_2', 'light.living_1', 'light.living_2', 'light.party_1', 'light.no_icon',
+            'scene.floor_a', 'scene.floor_b', 'scene.living_relax', 'scene.living_bright', 'scene.party', 'scene.area of light.living'
+        ].map(id => [id, { entity_id: id, state: 'on' }])
     );
     const hass = {
         connection: { sendMessagePromise },
         states,
         floors: { ground_floor: { name: 'Ground Floor' } },
-        areas: { living_room: { name: 'Living Room' }, partly_disabled: { name: 'Partly Disabled' } }
+        areas: { living_room: { name: 'Living Room' }, partly_disabled: { name: 'Partly Disabled' }, disabled_scene: { name: 'Disabled Scene' } }
     } as unknown as HomeAssistant;
 
     return { hass, sendMessagePromise };
@@ -125,6 +132,20 @@ describe('Config init', () => {
             expect(config.getEntities().getIdList()).toStrictEqual(['light.living_1']);
             expect(warnSpy).toHaveBeenCalledTimes(1);
             expect(warnSpy.mock.calls[0][0]).toContain('light.disabled_1, light.disabled_2');
+        }
+        finally {
+            warnSpy.mockRestore();
+        }
+    });
+
+    it('should skip area scenes without a state', async () => {
+        const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        try {
+            const { config } = await initConfig({ area: 'Disabled Scene' });
+
+            expect(config.scenes.map(s => s.entity)).toStrictEqual(['scene.living_relax']);
+            expect(warnSpy).toHaveBeenCalledTimes(1);
+            expect(warnSpy.mock.calls[0][0]).toContain('scene.disabled');
         }
         finally {
             warnSpy.mockRestore();
@@ -226,6 +247,36 @@ describe('Config init', () => {
 
         expect(config.getEntities().getIdList()).toStrictEqual(['light.living_2', 'light.living_1']);
         expect(config.scenes.map(s => s.entity)).toStrictEqual(['scene.living_relax', 'scene.living_bright']);
+    });
+
+    it.each([
+        { name: 'HA is running', state: 'RUNNING', expected: ['scene.mine', 'scene.tap', 'scene.hold', 'scene.switch'] },
+        { name: 'HA is starting', state: 'STARTING', expected: [] }
+    ])('should report scenes from config that do not exist ($name)', async ({ state, expected }) => {
+        const { hass } = createHass();
+        Object.assign(hass, { config: { state }, entities: { 'scene.late': { entity_id: 'scene.late' } } });
+        const config = new HueLikeLightCardConfig({
+            sceneProvider: [],
+            area: 'Living Room',
+            scenes: ['scene.mine', 'scene.living_relax', 'scene.late'],
+            switchOnScene: 'scene.switch',
+            tap_action: { action: 'scene', scene: 'scene.tap' },
+            on_hold_action: { action: 'scene', scene: 'scene.hold' },
+            double_tap_action: { action: 'scene', scene: 'scene.mine' },
+            off_hold_action: { action: 'more-info' }
+        });
+        await config.init(hass);
+
+        expect(config.getNotFoundSceneIds(hass)).toStrictEqual(expected);
+    });
+
+    it('should report no scenes when all of them exist', async () => {
+        const { hass } = createHass();
+        Object.assign(hass, { config: { state: 'RUNNING' }, entities: {} });
+        const config = new HueLikeLightCardConfig({ sceneProvider: [], area: 'Living Room', switchOnScene: 'scene.living_bright' });
+        await config.init(hass);
+
+        expect(config.getNotFoundSceneIds(hass)).toStrictEqual([]);
     });
 
     it('should keep scenes from config', async () => {

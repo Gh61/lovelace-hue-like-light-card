@@ -3,7 +3,7 @@ import { Consts } from './consts';
 import { Color } from '../core/colors/color';
 import { ColorResolver } from '../core/colors/color-resolvers';
 import { HomeAssistant } from '../ha/types';
-import { ensureEntityDomain, removeDuplicates, tryParseEnum } from './extensions';
+import { ensureEntityDomain, isEntityNotFound, removeDuplicates, tryParseEnum } from './extensions';
 import { ColorExtended } from '../core/colors/color-extended';
 import { HassTextTemplate } from '../core/hass-text-template';
 import { HueLikeLightCardEntityConfigInterface, HueLikeLightCardConfigInterface, KnownIconSize, SceneConfig, SceneOrder, SceneProvider, SliderType } from './types-config';
@@ -444,7 +444,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
             (client, floor) => client.getLightEntitiesFromFloor(floor),
             (info, client) => {
                 this._floorEntities = info.lights;
-                this.trySetGroupScenes(client, info);
+                this.trySetGroupScenes(hass, client, info);
             });
 
         // load entities from area if needed
@@ -452,7 +452,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
             (client, area) => client.getLightEntitiesFromArea(area),
             (info, client) => {
                 this._areaEntities = info.lights;
-                this.trySetGroupScenes(client, info);
+                this.trySetGroupScenes(hass, client, info);
             });
 
         // load entities from label if needed
@@ -580,7 +580,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     }
 
     /**
-     * Disabled entities belong to the area, but have no state and are not in `hass.entities` (#398).
+     * Disabled entities belong to their floor / area / label, but have no state and are not in `hass.entities` (#398).
      * Registered entities without a state are kept - they are only not loaded yet (Home Assistant is starting).
      * @param source - Where the entities come from (used in the warning).
      * @returns Entity identifiers without those that are disabled or don't exist.
@@ -597,10 +597,10 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
      * Will set scenes from the loaded group, if no scenes are configured and all entities of this config belong to the group.
      * The group entities must already be stored (they are part of `getEntities`).
      */
-    private trySetGroupScenes(client: HassWsClient, lightsInfo: HassSearchLightsResult) {
+    private trySetGroupScenes(hass: HomeAssistant, client: HassWsClient, lightsInfo: HassSearchLightsResult) {
         if (this._scenes == null && this.getEntities().length === lightsInfo.lights.length) {
             const loadedScenes = client.getScenesFromResult(lightsInfo.dataResult);
-            this.setLoadedScenes(loadedScenes);
+            this.setLoadedScenes(hass, loadedScenes);
         }
     }
 
@@ -657,7 +657,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
             let loadedScenes = lightRelations.filter(r => !!r.areaScenes).flatMap(r => r.areaScenes);
             loadedScenes = removeDuplicates(loadedScenes);
 
-            this.setLoadedScenes(loadedScenes);
+            this.setLoadedScenes(hass, loadedScenes);
         }
         catch (error) {
             log.error('Cannot load scenes from HA.', error);
@@ -665,9 +665,11 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     }
 
     /**
-     * Will set loaded scenes to this config (using configured ordering)
+     * Will set loaded scenes to this config (using configured ordering), without the disabled ones.
      */
-    private setLoadedScenes(loadedScenes: string[]) {
+    private setLoadedScenes(hass: HomeAssistant, loadedScenes: string[]) {
+        loadedScenes = this.skipMissingEntities(hass, loadedScenes, 'Scenes');
+
         switch (this.sceneOrder) {
             case SceneOrder.NameAsc:
                 loadedScenes.sort((s1, s2) => s1.localeCompare(s2));
@@ -680,6 +682,17 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
 
         // set to config
         this._scenes = HueLikeLightCardConfig.getScenesArray(loadedScenes);
+    }
+
+    /**
+     * @returns IDs of the scenes from `scenes`, `switchOnScene` and the `scene` actions that don't exist or are disabled.
+     */
+    public getNotFoundSceneIds(hass: HomeAssistant): string[] {
+        const sceneIds = [...this.scenes.map(s => s.entity), ...this.actions.getSceneIds()];
+        if (this.switchOnScene) {
+            sceneIds.push(this.switchOnScene);
+        }
+        return removeDuplicates(sceneIds).filter(id => isEntityNotFound(hass, id));
     }
 
     // #region Hue Presets

@@ -457,7 +457,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             return nothing;
 
         // evaluated with every hass - the card shows up again when the entities appear
-        const notFoundIds = this._ctrl.getNotFoundEntityIds();
+        const notFoundIds = [...this._ctrl.getNotFoundEntityIds(), ...this._config.getNotFoundSceneIds(this._hass)];
         if (notFoundIds.length) {
             return html`<ha-alert alert-type="error" .title=${localize(this._hass, 'card.entitiesNotFound', '%s', notFoundIds.join(', '))}></ha-alert>`;
         }

@@ -1,4 +1,3 @@
-import { STATE_RUNNING } from 'home-assistant-js-websocket';
 import { HomeAssistant } from '../ha/types';
 import { HassLightColorMode, HassLightEntity, HassLightEntityFeature } from '../types/types-hass';
 import { ISingleLightContainer, ILightFeatures } from '../types/types-interface';
@@ -11,6 +10,7 @@ import { NotifyBase } from './notify-base';
 import { SceneData } from '../types/types-config';
 import { LightState } from './light-state';
 import { Consts } from '../types/consts';
+import { isEntityNotFound } from '../types/extensions';
 
 /**
  * Serves as controller for single light.
@@ -84,13 +84,10 @@ export class LightController extends NotifyBase<LightController> implements ISin
     }
 
     /**
-     * Home Assistant gives a state to every enabled entity from its registry when it starts, so a registered entity is only not loaded yet.
-     * An entity that isn't registered (no unique ID, e.g. a group from YAML) can still come until Home Assistant is running.
-     * @returns whether the entity doesn't exist or is disabled (disabled entities are not in `hass.entities`).
+     * @returns whether the entity doesn't exist or is disabled (this does not mean an entity that is only not loaded yet).
      */
     public isNotFound(): boolean {
-        const { states, entities, config } = this._hass;
-        return !states[this._entity_id] && config?.state === STATE_RUNNING && !!entities && !entities[this._entity_id];
+        return isEntityNotFound(this._hass, this._entity_id);
     }
 
     public get features(): ILightFeatures {
