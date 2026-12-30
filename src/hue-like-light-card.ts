@@ -388,7 +388,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         }
 
         // Theme colors:
-        // BG: --card-background-color OR OLD: --paper-card-background-color
+        // BG: --card-background-color
         // FG: --primary-text-color (for off: --secondary-text-color)
 
         const cardHeight = card && this.isConnected ? this._cardHeight.get(card) : 0;
