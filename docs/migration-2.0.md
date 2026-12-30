@@ -2,10 +2,17 @@
 
 What to check in your dashboards and themes when you update the Hue-Like Light Card from version 1.x to 2.0.
 
-<!--
-Not decided / not merged yet - add a section when it lands on milestone/2.0:
-- minimum Home Assistant version (docs/progress.md, remaining work)
--->
+## Home Assistant version
+
+**Who is affected:** Home Assistant older than 2026.5.2.
+
+Update Home Assistant first, HACS doesn't install version 2.0 on an older one. Home Assistant 2026.9 or newer is recommended, the card is tested on it.
+
+## Theme with only `--paper-card-background-color`
+
+**Who is affected:** themes that set the card background only by the old `paper-card-background-color`.
+
+Home Assistant doesn't use this variable for the card background anymore and version 2.0 ignores it too. Use `card-background-color` (or `ha-card-background`) in the theme.
 
 ## Click and hold actions
 

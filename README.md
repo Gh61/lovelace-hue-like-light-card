@@ -30,6 +30,8 @@ Also this card will detect these icons installed and will use them prior to HA i
 
 ## Installation
 
+Requires Home Assistant **2026.5.2** or newer.
+
 ### HACS
 
 - Open HACS
