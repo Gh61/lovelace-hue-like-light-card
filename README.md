@@ -180,6 +180,14 @@ Some of these options may not be in the latest version. Please always check the 
     <td><b>Scene</b> entity ID (eg. <code>scene.office_bright</code>).<br/>If set, this scene will be activated when switch changes from OFF to ON (instead of just turning all lights on).</td>
   </tr>
   <tr>
+    <td><code>infoEntity</code></td>
+    <td>string</td>
+    <td>no</td>
+    <td>2.0.0</td>
+    <td>-</td>
+    <td>ID of <b>any</b> entity (eg. <code>sensor.living_room_power</code>). Its state is shown next to the switch on the card and in the <a href="#hue-screen">Hue Screen</a>.</td>
+  </tr>
+  <tr>
     <td><code>slider</code></td>
     <td><a href="#slider-type">Slider type</a></td>
     <td>no</td>
@@ -361,14 +369,6 @@ Some of these options may not be in the latest version. Please always check the 
     <td>-</td>
     <td>Support for the <a href="https://github.com/thomasloven/lovelace-card-mod">card-mod</a>.</td>
   </tr>
-  <tr>
-    <td><code>powerEntity</code></td>
-    <td>string</td>
-    <td>no</td>
-    <td>1.12.0</td>
-    <td>-</td>
-    <td>Optional power sensor entity (e.g. <code>sensor.livingroom_power</code>) to show the current power consumption</td>
-  </tr>  
   <tr>
     <td colspan="6">
       <i>* At least one of these options must be filled in. <b>Only entities of <code>light</code> domain and/or floors, areas and labels with <code>light</code> domain entities are supported.</b></i>

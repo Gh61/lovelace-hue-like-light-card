@@ -25,6 +25,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - **Icons from Home Assistant** - switches, outlets and lights whose integration has a special icon for them (e.g. LED strips) show this icon instead of a light bulb. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#automatic-icon)
 - **More rows in the Hue Screen** - choose the number of rows for scenes (`sceneRows`) and lights (`lightRows`), from 1 to 3.
 - **Lights of a group** - with `expandGroups: true`, light groups (also Hue rooms and zones) are replaced by their lights. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#expanding-groups)
+- **Any value next to the switch** - with `infoEntity`, the card and the Hue Screen show the state of another entity, e.g. the power consumption or the temperature of the room.
 
 ## Fixed 🐞
 
@@ -67,4 +68,5 @@ Existing configurations keep working, but a few things behave differently. See t
 ## Thanks ❤️
 
 - @Pandetthe - closing of the Hue Screen ([#517](https://github.com/Gh61/lovelace-hue-like-light-card/pull/517)), theme styling ([#516](https://github.com/Gh61/lovelace-hue-like-light-card/pull/516)), color variables ([#519](https://github.com/Gh61/lovelace-hue-like-light-card/pull/519)), smooth color changes, performance and Scene Presets ([#520](https://github.com/Gh61/lovelace-hue-like-light-card/pull/520))
+- @mutzl - value of an entity next to the switch ([#473](https://github.com/Gh61/lovelace-hue-like-light-card/pull/473))
 - @johnbr - cards broken after a restart of Home Assistant ([#510](https://github.com/Gh61/lovelace-hue-like-light-card/pull/510))
