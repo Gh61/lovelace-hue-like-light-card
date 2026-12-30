@@ -114,6 +114,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 | HA WebSocket queries, id of a floor / area / label from its name | `core/hass-ws-client.ts` (`HassWsClient`, `slugify`) |
 | Height of an element without forcing a layout (and a callback when it gets displayed / resized) | `core/element-height.ts` (`ElementHeight`) |
 | Live updates while dragging (one call in flight, newest value wins, value pinning) | `core/live-update-session.ts` (`LiveUpdateSession`) |
+| Levels of the Hue screen in the browser history, closing them one by one | `core/dialog-history.ts` (`DialogHistory`) |
 | Sequenced animations | `core/effect-queue.ts` (`HueEffectQueue`) |
 | New elements whenever a key changes | `keyed()` in `directives/keyed.ts` (not the one from Lit - it leaks the replaced content) |
 | Unique element id | `core/id-lit-element.ts` |
