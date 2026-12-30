@@ -32,13 +32,8 @@ class VariableTemplatePart implements IHassTextTemplate {
 
             // try resolve attribute
             if (this._attribute && entity?.attributes) {
-                const atr = entity.attributes[this._attribute];
-                if (atr) {
-                    if (hass.formatEntityAttributeValue) {
-                        return hass.formatEntityAttributeValue(entity, this._attribute);
-                    }
-
-                    return atr.toString();
+                if (entity.attributes[this._attribute]) {
+                    return hass.formatEntityAttributeValue(entity, this._attribute);
                 }
                 // if not found, fallback to state
             }

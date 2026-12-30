@@ -12,7 +12,11 @@ Links must be absolute - relative links don't work in a GitHub release.
 
 Existing configurations keep working, but a few things behave differently. See the [migration guide](https://github.com/Gh61/lovelace-hue-like-light-card/blob/main/docs/migration-2.0.md).
 
-<!-- TODO: "## Minimal HA Version 🏠" - not decided yet, see docs/progress.md -->
+## Minimal HA Version 🏠
+
+2026.5.2
+
+**2026.9 or newer is recommended** - this version is tested on it.
 
 ## What's new 🌟
 

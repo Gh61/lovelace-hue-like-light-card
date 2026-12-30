@@ -141,16 +141,48 @@ src/
 4. User interaction → controller setter → optimistic local state update → `hass.callService(...)`.
 5. Click/hold → `ActionHandler` → fires `show-dialog` for `HueDialog` (the "Hue screen", an HA-managed dialog: one element per tag shared by all cards, its content is created anew for every `showDialog(params)`; `closeDialog(historyState)`, HA owns the browser history) or `hass-more-info`.
 
+## Home Assistant version requirements
+
+The minimum version is declared by `homeassistant` in `hacs.json` (HACS refuses to install the card on an older one) and in the installation section of the README. It's not tied to the version of the copies in `src/ha/`: syncing them doesn't raise the minimum, but the minimum is never newer than the synced version.
+
+What the card needs from Home Assistant, the newest first:
+
+| Since HA | What | Added by | Used in | On an older version |
+|---|---|---|---|---|
+| 2026.5.2 | `ha-switch` without the space of an empty label | [frontend#51932](https://github.com/home-assistant/frontend/pull/51932) | styles of the card, the Hue screen and the light tiles | the switch is about 7px off |
+| 2026.5 | `--ha-switch-*`, `::part(thumb)` of `ha-switch`, `--ha-slider-track-color` | [frontend#51507](https://github.com/home-assistant/frontend/pull/51507), [frontend#51453](https://github.com/home-assistant/frontend/pull/51453) | `ViewUtils.ControlStyles` | controls in theme colors, no shadow of the switch |
+| 2026.4 | attribute `group_entities` | [core#160860](https://github.com/home-assistant/core/pull/160860), [core#152270](https://github.com/home-assistant/core/pull/152270) | `core/light-groups.ts` | groups of MQTT and ZHA are not recognized |
+| 2026.3 | `ha-dialog` based on `wa-dialog`, its `.body` and `header` slot | [frontend#29627](https://github.com/home-assistant/frontend/pull/29627) | `controls/dialog.ts` | the light detail doesn't work |
+| 2026.3 | `--ha-color-shadow-scrollable-fade` used by `ha-dialog` | [frontend#28832](https://github.com/home-assistant/frontend/pull/28832), [frontend#29627](https://github.com/home-assistant/frontend/pull/29627) | `controls/dialog.ts` | a shadow of the scrolled content behind the light detail |
+| 2025.12 | dialog manager calls `closeDialog(historyState)` | [frontend#28289](https://github.com/home-assistant/frontend/pull/28289) | `controls/dialog.ts` | the browser back doesn't close only the light detail |
+| 2025.10.2 | `--ha-slider-thumb-color`, `--ha-slider-indicator-color` | [frontend#27295](https://github.com/home-assistant/frontend/pull/27295) | `ViewUtils.ControlStyles` | the slider in theme colors |
+| 2025.10 | `--ha-space-*` | [frontend#27226](https://github.com/home-assistant/frontend/pull/27226) | `controls/dialog.ts` | missing padding |
+| 2025.10 | parts and the `dragging` state of `ha-slider` | [frontend#27075](https://github.com/home-assistant/frontend/pull/27075) | `ViewUtils.ControlStyles` | no shadow and no smooth move of the slider |
+| 2025.8.1 | `--ha-border-radius-*` | [frontend#26411](https://github.com/home-assistant/frontend/pull/26411) | `Consts.DialogBorderRadiusVar` | the heading of the Hue screen has no rounded corners |
+| 2024.10 | `hass.floors` | [frontend#21960](https://github.com/home-assistant/frontend/pull/21960) | `core/hass-ws-client.ts` | the `floor` option fails |
+| 2024.5 | `--ha-dialog-surface-background` | [frontend#20653](https://github.com/home-assistant/frontend/pull/20653) | `types/theme-helper.ts` | wrong background of the Hue screen |
+| 2024.2 | WebSocket command `frontend/get_icons` | [core#103294](https://github.com/home-assistant/core/pull/103294) | `core/hass-ws-client.ts` | a bulb instead of the icon of the integration |
+| 2023.9 | `hass.formatEntityState`, `hass.formatEntityAttributeValue` | [frontend#17249](https://github.com/home-assistant/frontend/pull/17249) | `ViewUtils.getEntityStateText`, `core/hass-text-template.ts` | rendering of the card fails |
+| 2023.7 | event `hass-action` | [frontend#16839](https://github.com/home-assistant/frontend/pull/16839) | `core/action-handler.ts` | the HA actions do nothing |
+
+Internal parts of Home Assistant without any guarantee - check them first when a new version breaks the card: the global `<action-handler>` element, the history states of the dialog manager (`make-dialog-manager.ts`, `url-sync-mixin.ts`), the shadow root of `ha-dialog` and `_loadIcon()` / `_path` of `ha-icon`.
+
+Rules:
+
+- A new dependency on a Home Assistant feature gets a row in the table. When it is newer than the minimum, the card either works without it, or the minimum is raised.
+- When the minimum is raised, the code for the older versions is removed and `hacs.json`, the README and the release notes are updated together.
+
 ## HA source sync
 
-`src/ha/` contains source files copied from the [Home Assistant frontend](https://github.com/home-assistant/frontend) (types, `HomeAssistant` interface, `fireEvent`, `forwardHaptic`, `applyThemesOnElement`, the `actionHandler()` directive, `computeStateDisplay`, ...). Using HA's own code instead of third-party helper packages keeps the card close to HA's behavior and typing.
+`src/ha/` contains source files copied from the [Home Assistant frontend](https://github.com/home-assistant/frontend) (types, `HomeAssistant` interface, `fireEvent`, `forwardHaptic`, `applyThemesOnElement`, the `actionHandler()` directive, ...). Using HA's own code instead of third-party helper packages keeps the card close to HA's behavior and typing.
 
 The copies are managed by `npm run ha-sync` (`scripts/ha-sync.mjs`) and the manifest `src/ha/ha-sync.json` (upstream repository, synced commit, list of copied files - paths relative to the upstream `src/`, the local copy is `src/ha/<path>`).
 
 | Command | What it does |
 |---|---|
 | `npm run ha-sync -- check [<ref>]` | Compares `src/ha/` with upstream at the manifest commit (or `<ref>`): identical / locally modified / missing files. Exit code 1 when anything differs. |
-| `npm run ha-sync -- update <ref>` | Writes pristine copies of all manifest files at `<ref>` (commit, tag or branch, e.g. `dev`) into the vendor branch `ha-upstream` as one commit, together with the updated manifest. |
+| `npm run ha-sync -- update <ref>` | Writes pristine copies of all manifest files at `<ref>` (commit, tag or branch, e.g. `dev`) into the vendor branch `ha-upstream` as one commit, together with the updated manifest. The local `ha-upstream` is first brought in line with `origin/ha-upstream`: created from it when missing, fast-forwarded when behind, kept when it is ahead or when the remote has no such branch. The command stops when the two have diverged, when the remote cannot be reached, or when the vendor branch exists nowhere. |
+| `npm run ha-sync -- update <ref> --new-baseline` | The same, but restarts `ha-upstream` from the current `HEAD` without looking at the remote - only for [recreating the baseline](#baseline-between-a-branch-and-ha-upstream). |
 
 Workflow for updating to a newer HA version:
 
@@ -161,6 +193,7 @@ Workflow for updating to a newer HA version:
 Rules for `src/ha/`:
 
 - The vendor branch `ha-upstream` holds only pristine upstream files - never commit anything else to it and never merge the development branch into it. `npm run ha-sync -- check` on that branch must report no differences.
+- `update` starts the vendor branch from the current `HEAD` only with `--new-baseline`: the vendor commit is then a descendant of the development branch, so a plain `git merge ha-upstream` would fast-forward to the pristine files and drop the local adaptations. Use the option only as a step of [recreating the baseline](#baseline-between-a-branch-and-ha-upstream), which merges with `-s ours`.
 - The rest of the repository on `ha-upstream` is whatever it inherited when the branch was created; the only non-HA change made there is the `branches-ignore` of `ha-upstream` in `.github/workflows/validation.yml` (CI cannot build the pristine copies alone). Keep that file identical on both branches.
 - Local adaptations in the copies (commented-out imports of HA-only modules, removed unused parts, type fixes) are kept minimal and never reformat the file - every changed line is a potential merge conflict. New HA files are added by appending them to the manifest and running `update`.
 - `src/ha/` is excluded from ESLint (`eslint.config.mjs`) and keeps HA's formatting (2 spaces, double quotes).
@@ -169,7 +202,7 @@ Rules for `src/ha/`:
 
 ### Baseline between a branch and `ha-upstream`
 
-The 3-way merge works only when the branch has a merge with `ha-upstream` in its history (the *baseline*: the last pristine upstream state Git can compare against). The vendor branch is never rewritten (no rebase, no force-push with content changes), so the baseline can only get lost on the development side:
+The 3-way merge works only when the branch has a merge with `ha-upstream` in its history (the *baseline*: the last pristine upstream state Git can compare against). Outside the procedure below, the vendor branch is never rewritten (no rebase, no force-push with content changes), so the baseline can only get lost on the development side:
 
 - a `git rebase` of the development branch drops the baseline merge commit (a plain rebase skips merges; `--rebase-merges` replays the vendor commit under a new sha) - prefer merging `main` into a long-lived branch over rebasing it,
 - a squash merge into `main` drops the whole history including the baseline.
@@ -177,8 +210,7 @@ The 3-way merge works only when the branch has a merge with `ha-upstream` in its
 Recreate the baseline on the affected branch - content does not change, only the merge is recorded again:
 
 ```shell
-git branch -f ha-upstream HEAD          # vendor branch restarts from the current branch state
-npm run ha-sync -- update <commit from src/ha/ha-sync.json>
+npm run ha-sync -- update <commit from src/ha/ha-sync.json> --new-baseline   # vendor branch restarts from the current branch state
 git merge -s ours --no-ff ha-upstream -m "build(ha): record HA frontend <short sha> as the ha-sync baseline"
 git push -f origin ha-upstream          # the vendor branch is generated content, nobody builds on it
 ```

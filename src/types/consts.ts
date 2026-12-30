@@ -58,13 +58,12 @@ export class Consts {
     public static readonly ThemeCardPossibleBackgrounds = [
         '--ha-card-background',
         '--card-background-color',
-        '--paper-card-background-color',
         '--primary-background-color'
     ];
     public static readonly ThemePrimaryTextColorVar = 'var(--primary-text-color)';
     public static readonly ThemeSecondaryTextColorVar = 'var(--secondary-text-color)';
-    /** Border radius of the HA dialog - same fallback as ha-dialog, 28px for HA versions without --ha-border-radius-3xl. */
-    public static readonly DialogBorderRadiusVar = 'var(--ha-dialog-border-radius, var(--ha-border-radius-3xl, 28px))';
+    /** Border radius of the HA dialog - same fallback as ha-dialog. */
+    public static readonly DialogBorderRadiusVar = 'var(--ha-dialog-border-radius, var(--ha-border-radius-3xl))';
 
     // Icon size
     public static readonly IconSize:Record<KnownIconSize, number> = {

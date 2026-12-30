@@ -22,8 +22,6 @@ export const hassMockup = {
                 friendly_name: 'Test Light',
                 min_color_temp_kelvin: 2020,
                 max_color_temp_kelvin: 6451,
-                min_mireds: 155,
-                max_mireds: 495,
                 supported_color_modes: [HassLightColorMode.color_temp, HassLightColorMode.xy],
                 color_mode: HassLightColorMode.xy,
                 brightness: 138,
@@ -42,5 +40,7 @@ export const hassMockup = {
             return Promise.resolve(null);
         }
     },
-    language: 'cs'
+    language: 'cs',
+    formatEntityState: (entity: HassEntity) => entity.state,
+    formatEntityAttributeValue: (entity: HassEntity, attribute: string) => String(entity.attributes[attribute])
 } as HomeAssistant;

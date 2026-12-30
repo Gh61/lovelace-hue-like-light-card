@@ -71,8 +71,6 @@ describe('Light features', () => {
         const entityAttributes = {
             min_color_temp_kelvin: 2202,
             max_color_temp_kelvin: 6535,
-            min_mireds: 153,
-            max_mireds: 454,
             supported_color_modes: [
                 'color_temp'
             ],
@@ -101,8 +99,6 @@ describe('Light features', () => {
         const entityAttributes = {
             min_color_temp_kelvin: 2202,
             max_color_temp_kelvin: 6535,
-            min_mireds: 153,
-            max_mireds: 454,
             supported_color_modes: [
                 // incorrectly implemented mode:
                 'onoff',
@@ -123,7 +119,6 @@ describe('Light features', () => {
             color_mode: 'color_temp',
             brightness: 255,
             color_temp_kelvin: 4000,
-            color_temp: 250,
             hs_color: [26.812, 34.87],
             rgb_color: [255, 205, 166],
             xy_color: [0.421, 0.364]
@@ -142,8 +137,6 @@ describe('Light features', () => {
         const entityAttributes = {
             min_color_temp_kelvin: 2000,
             max_color_temp_kelvin: 6535,
-            min_mireds: 153,
-            max_mireds: 500,
             effect_list: [
                 'None',
                 'candle',
@@ -174,8 +167,6 @@ describe('Light features', () => {
         const entityAttributes = {
             min_color_temp_kelvin: 2000,
             max_color_temp_kelvin: 6535,
-            min_mireds: 153,
-            max_mireds: 500,
             supported_color_modes: [
                 // non-standard implementation (https://developers.home-assistant.io/docs/core/entity/light/)
                 // if 'brightness' is present, it should be the only mode, we'll support it nevertheless 

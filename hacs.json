@@ -1,5 +1,6 @@
 {
     "name": "Hue-Like Light Card",
     "render_readme": true,
-    "filename": "hue-like-light-card.js"
+    "filename": "hue-like-light-card.js",
+    "homeassistant": "2026.5.2"
 }

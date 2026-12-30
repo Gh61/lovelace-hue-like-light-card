@@ -11,7 +11,6 @@ import { SliderType } from '../types/types-config';
 import { HueMushroomSliderContainer } from '../controls/mushroom-slider-container';
 import { HomeAssistant } from '../ha/types';
 import { HassEntity } from 'home-assistant-js-websocket';
-import { computeStateDisplay } from '../ha/common/entity/compute_state_display';
 import { UNAVAILABLE, UNKNOWN } from '../ha/data/entity/entity';
 import { LiveUpdateSession } from './live-update-session';
 
@@ -76,7 +75,7 @@ export class ViewUtils {
     .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider {
         --ha-slider-track-color: ${unsafeCSS(Consts.ControlTrackColor)};
     }
-    /* parts since HA 2025.10 (slider) and HA 2026.5 (switch), without them there is just no shadow */
+    /* parts of the HA elements, without them there is just no shadow */
     .${unsafeCSS(ViewUtils.HueControlsClass)} ha-switch::part(thumb),
     .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider::part(thumb) {
         box-shadow: ${unsafeCSS(Consts.ControlShadow)};
@@ -87,7 +86,7 @@ export class ViewUtils {
     ha-slider.brightness-slider:not(:active, :state(dragging))::part(indicator) {
         transition: ${unsafeCSS(Consts.SliderTransition)};
     }
-    /* the slider can't be moved (lights are off without allowZero) - no value tooltip on click (tooltip part since HA 2025.10), with the Hue controls also no thumb */
+    /* the slider can't be moved (lights are off without allowZero) - no value tooltip on click, with the Hue controls also no thumb */
     ha-slider.brightness-slider[disabled]::part(tooltip) {
         display: none;
     }
@@ -168,7 +167,7 @@ export class ViewUtils {
         }
 
         return html`
-        <ha-slider pin ignore-bar-touch
+        <ha-slider
             class="brightness-slider"
             .min=${min}
             .max=${max}
@@ -418,13 +417,6 @@ export class ViewUtils {
         if (!entity)
             return `MISS[${entityId}]`;
 
-        if (hass.formatEntityState)
-            return hass.formatEntityState(entity);
-
-        // fallback to old localize function
-        if (hass.localize != null)
-            return computeStateDisplay(hass.localize, entity, hass.locale, hass.config, hass.entities);
-
-        return entity.state;
+        return hass.formatEntityState(entity);
     }
 }

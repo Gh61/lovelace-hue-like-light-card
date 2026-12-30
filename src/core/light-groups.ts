@@ -14,7 +14,7 @@ export class LightGroups {
     public static getMemberIds(entityId: string, hass: HomeAssistant): string[] | null {
         const attributes = (hass.states[entityId] as HassLightEntity | undefined)?.attributes;
 
-        // since HA 2026.4 - filled by Home Assistant itself, for now only for some integrations (MQTT, ZHA, ...)
+        // filled by Home Assistant itself, for now only for some integrations (MQTT, ZHA, ...)
         const groupEntities = attributes?.group_entities;
         if (Array.isArray(groupEntities) && groupEntities.length)
             return LightGroups.areSegments(entityId, groupEntities, hass) ? null : groupEntities;

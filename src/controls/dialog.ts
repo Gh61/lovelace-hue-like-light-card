@@ -65,11 +65,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
      */
     public static readonly ElementName = 'hue-dialog' + Consts.ElementPostfix;
 
-    /*
-    Doc:
-    https://material-components.github.io/material-components-web-catalog/#/component/dialog
-    */
-
     private readonly _backgroundTransition = new BackgroundTransition(this, '--hue-default-background');
     private readonly _headingHeight = new ElementHeight(() => this.updateStylesInner(false));
     @state()
@@ -381,57 +376,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
     //#endregion
 
-    /**
-     * Default ha-dialog styles from HA.
-     * See https://github.com/home-assistant/frontend/blob/dev/src/resources/styles.ts
-     */
-    private static readonly haStyleDialog = css`
-  ha-dialog,
-  ha-adaptive-dialog {
-    --mdc-dialog-min-width: 400px;
-    --mdc-dialog-max-width: 600px;
-    --mdc-dialog-max-width: min(600px, 95vw);
-    --justify-action-buttons: space-between;
-    --dialog-container-padding: var(--safe-area-inset-top, 0)
-      var(--safe-area-inset-right, 0) var(--safe-area-inset-bottom, 0)
-      var(--safe-area-inset-left, 0);
-    --dialog-surface-padding: 0px;
-  }
-
-  ha-dialog .form,
-  ha-adaptive-dialog .form {
-    color: var(--primary-text-color);
-  }
-
-  a {
-    color: var(--primary-color);
-  }
-
-  /* make dialog fullscreen on small screens */
-  @media all and (max-width: 450px), all and (max-height: 500px) {
-    ha-dialog,
-    ha-adaptive-dialog {
-      --mdc-dialog-min-width: 100vw;
-      --mdc-dialog-max-width: 100vw;
-      --mdc-dialog-min-height: 100vh;
-      --mdc-dialog-min-height: 100svh;
-      --mdc-dialog-max-height: 100vh;
-      --mdc-dialog-max-height: 100svh;
-      --dialog-container-padding: 0px;
-      --dialog-surface-padding: var(--safe-area-inset-top, 0)
-        var(--safe-area-inset-right, 0) var(--safe-area-inset-bottom, 0)
-        var(--safe-area-inset-left, 0);
-      --vertical-align-dialog: flex-end;
-    }
-    ha-dialog {
-      --ha-dialog-border-radius: var(--ha-border-radius-square);
-    }
-  }
-  .error {
-    color: var(--error-color);
-  }
-`;
-
     private static readonly headerMargin = 8;
     private static readonly tileGap = 10;
     private static readonly haPadding = 24;
@@ -441,7 +385,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
     public static override get styles() {
         return [
-            HueDialog.haStyleDialog,
             ViewUtils.ControlStyles,
             ViewUtils.InfoEntityStyles,
             BackgroundTransition.getStyles('.hue-heading', ViewUtils.getHueVar('box-shadow')),
@@ -449,7 +392,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     ha-dialog {
         --dialog-content-padding: 0 ${HueDialog.haPadding}px ${HueDialog.bottomPadding}px;
     }
-    /* no shadow of the scrolled content (.fade-top, .fade-bottom of ha-dialog, HA 2026.12) behind the light detail */
+    /* no shadow of the scrolled content (.fade-top, .fade-bottom of ha-dialog, since HA 2026.3, checked in 2026.12) behind the light detail */
     ha-dialog.detail-active {
         --ha-color-shadow-scrollable-fade: transparent;
     }
@@ -477,9 +420,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         border-bottom-right-radius: ${unsafeCSS(Consts.DialogBorderRadiusVar)};
         padding-bottom: calc(${unsafeCSS(Consts.DialogBorderRadiusVar)} / 2);
 
-        /* HA will show bottom border when scrolled down */
-        border-bottom-width: 0;
-
         overflow:hidden;
 
         /* is above the backdrop */
@@ -490,8 +430,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         color:var(--hue-heading-text-color);
     }
     ha-dialog-header {
-        --mdc-theme-on-primary: var(--hue-heading-text-color);
-        --mdc-theme-primary: transparent;
         flex-shrink: 0;
         display: block;
     }
@@ -510,15 +448,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         margin: 18px;
         margin-top: 12px;
     }
-    /* Disable the bottom border radius */
-    /* in default styles: --ha-border-radius=0 in this case */
-    /*
-    @media all and (max-width: 450px), all and (max-height: 500px) {
-        border-bottom-left-radius: none;
-        border-bottom-right-radius: none;
-        padding-bottom: none;
-    }
-    */
 
     /* titles */
     .header{
@@ -908,8 +837,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
           class="${classMap({ 'detail-active': this.isLightDetailOpen })}"
           .open=${this._open}
           @closed=${(ev: Event) => this.onDialogClosed(ev)}
-          .heading=${cardTitle}
-          hideActions
         >
           <ha-dialog-header slot="header" class="${classMap({
             'hue-heading': true,
@@ -919,7 +846,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             <ha-icon-button
               slot="navigationIcon"
               data-dialog="close"
-              dialogAction="cancel"
             >
               <ha-icon
                 icon=${mdiClose}
@@ -940,7 +866,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             </div>
             ${ViewUtils.createSlider(this._ctrl, this._config, this.onChangeHandler, this._sliderSession!)}
           </ha-dialog-header>
-          <div class="content" tabindex="-1" dialogInitialFocus>
+          <div class="content" tabindex="-1">
             <div class='header detail-hide'>
                 <div class='title'>${sceneTiles.length ? localize(this._ctrl.hass, 'dialog.scenes') : nothing}</div>
             </div>

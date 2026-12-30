@@ -46,13 +46,6 @@ export interface HassLightAttributes extends HassEntityAttributeBase {
     /** Current color temperature in Kelvins */
     color_temp_kelvin?: number;
 
-    /** Minimal color temperature in Mireds */
-    min_mireds?: number;
-    /** Maximal color temperature in Mireds */
-    max_mireds?: number;
-    /** Current color temperature in Mireds */
-    color_temp?: number;
-
     /** Brightness 0-255 */
     brightness?: number;
 
@@ -68,7 +61,7 @@ export interface HassLightAttributes extends HassEntityAttributeBase {
     /** Members of the group - set only on lights that represent a group (and only when the integration provides them). Read them with `LightGroups`. */
     entity_id?: string[];
 
-    /** Members of the group or segments of the light (since HA 2026.4, only some integrations). Read them with `LightGroups`. */
+    /** Members of the group or segments of the light (only some integrations). Read them with `LightGroups`. */
     group_entities?: string[];
 
     /** Set by the Hue integration on grouped lights (Hue room or zone) */
@@ -164,22 +157,6 @@ export enum HassLightColorMode {
 
 export interface HassLightEntity extends HassEntity {
     attributes: HassLightAttributes;
-}
-
-export interface HassEntityInfo {
-    area_id?: string;
-    config_entry_id: string;
-    device_id: string;
-    disabled_by?: string;
-    entity_category?: string;
-    entity_id: string;
-    has_entity_name: boolean;
-    hidden_by?: string;
-    icon?: string;
-    id: string;
-    name?: string;
-    original_name?: string;
-    platform?: string;
 }
 
 export interface HassSearchDeviceResult {
