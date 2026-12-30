@@ -152,6 +152,16 @@ describe('HueDialog.showDialog', () => {
         expect(dialog['_showId']).not.toBe(firstShowId); // the content is rendered into new elements
     });
 
+    it('should wait with the styles for the first render when a light changes before it', () => {
+        const dialog = new HueDialog();
+        dialog.showDialog(createParams().params);
+        const requestUpdate = jest.spyOn(dialog, 'requestUpdate');
+
+        // an error would go to the hass setter of all cards with the light
+        expect(() => dialog['onChangeHandler']()).not.toThrow();
+        expect(requestUpdate).toHaveBeenCalledTimes(1);
+    });
+
     it('should update when the presets are loaded after it was shown', async () => {
         const dialog = new HueDialog();
         const { params } = createParams();
