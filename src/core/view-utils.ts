@@ -2,7 +2,7 @@ import { css, nothing, unsafeCSS } from 'lit';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { HueLikeLightCardConfig } from '../types/config';
 import { Consts } from '../types/consts';
-import { Action } from '../types/functions';
+import { Action, Action1 } from '../types/functions';
 import { ILightContainer } from '../types/types-interface';
 import { Background } from './colors/background';
 import { Color } from './colors/color';
@@ -12,6 +12,7 @@ import { HueMushroomSliderContainer } from '../controls/mushroom-slider-containe
 import { HomeAssistant } from '../ha/types';
 import { HassEntity } from 'home-assistant-js-websocket';
 import { computeStateDisplay } from '../ha/common/entity/compute_state_display';
+import { UNAVAILABLE, UNKNOWN } from '../ha/data/entity/entity';
 import { LiveUpdateSession } from './live-update-session';
 
 export class ViewUtils {
@@ -96,6 +97,31 @@ export class ViewUtils {
     `;
 
     /**
+     * Styles for the button created by createInfoEntity - compose them into the styles of every element that renders it.
+     */
+    public static readonly InfoEntityStyles = css`
+    .info-entity {
+        flex-shrink: 0;
+        align-self: center;
+        max-width: 130px;
+        margin: 0;
+        padding: 6px 10px;
+        border: none;
+        background: none;
+        color: ${unsafeCSS(ViewUtils.getHueVar('text-color', Consts.ThemePrimaryTextColorVar))};
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: normal;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        transition: ${unsafeCSS(Consts.TransitionDefault)};
+    }
+    `;
+
+    /**
      * Creates switch for given ILightContainer.
      * @param onChange Be careful - this function is called on different scope, better pack your function to arrow call.
      */
@@ -154,23 +180,25 @@ export class ViewUtils {
         ></ha-slider>`;
     }
 
-    public static createPowerDisplay(hass: HomeAssistant, powerEntityId: string | undefined) {
-        if (!powerEntityId) return nothing;
-        const state = hass?.states?.[powerEntityId];
-        if (!state || state.state === 'unavailable' || state.state === 'unknown')
+    /**
+     * Creates the state of the entity shown next to the switch (config `infoEntity`).
+     * @param onClick Gets the ID of the entity. Be careful - this function is called on different scope, better pack your function to arrow call.
+     */
+    public static createInfoEntity(hass: HomeAssistant, entityId: string | undefined, onClick: Action1<string>) {
+        if (!entityId)
             return nothing;
 
-        const unit = state.attributes?.unit_of_measurement ?? 'W';
-        const value = parseFloat(state.state);
-        if (isNaN(value)) return nothing;
+        const entity = hass.states[entityId] as HassEntity | undefined;
+        if (entity?.state === UNAVAILABLE || entity?.state === UNKNOWN)
+            return nothing;
 
-        const display = value >= 1000
-            ? `${(value / 1000).toFixed(1)} k${unit}`
-            : value >= 10
-                ? `${Math.round(value)} ${unit}`
-                : `${value.toFixed(1)} ${unit}`;
-
-        return html`<span class="power-value">${display}</span>`;
+        return html`
+        <button
+            type="button"
+            class="info-entity"
+            .title=${entity?.attributes?.friendly_name ?? entityId}
+            @click=${() => onClick(entityId)}
+        >${ViewUtils.getEntityStateText(hass, entityId)}</button>`;
     }
 
     /**

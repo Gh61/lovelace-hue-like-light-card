@@ -229,21 +229,44 @@ describe('HueDialog.showDialog', () => {
         expect(stop).toHaveBeenCalled();
     });
 
+    const createRenderParams = () => {
+        const { params } = createParams();
+        Object.assign(params.config, {
+            getTitle: () => ({ resolveToString: () => 'Card' }),
+            sceneProvider: [],
+            sceneRows: 2,
+            lightRows: 1,
+            hueScreenStyle: {}
+        });
+        Object.assign(params.lightController, { getLights: () => [], hass: {} });
+        return params;
+    };
+
+    it('should show the infoEntity in the heading and open its more-info on click', () => {
+        const createSwitch = jest.spyOn(ViewUtils, 'createSwitch').mockReturnValue('' as never);
+        const createSlider = jest.spyOn(ViewUtils, 'createSlider').mockReturnValue('' as never);
+        const params = createRenderParams();
+        const showMoreInfo = jest.fn();
+        Object.assign(params.config, { infoEntity: 'sensor.power' });
+        Object.assign(params.lightController, { hass: { states: { 'sensor.power': { state: '35' } } } });
+        Object.assign(params.actionHandler, { showMoreInfo });
+        const dialog = new HueDialog();
+        const container = document.createElement('div');
+
+        dialog.showDialog(params);
+        render(dialog['render'](), container);
+        const info = container.querySelector<HTMLElement>('.hue-heading .info-entity')!;
+        expect(info.textContent).toBe('35');
+        info.click();
+        expect(showMoreInfo).toHaveBeenCalledWith('sensor.power');
+
+        createSwitch.mockRestore();
+        createSlider.mockRestore();
+    });
+
     it('should render new child elements for every show, but keep them while shown', () => {
         const createSwitch = jest.spyOn(ViewUtils, 'createSwitch').mockReturnValue('' as never);
         const createSlider = jest.spyOn(ViewUtils, 'createSlider').mockReturnValue('' as never);
-        const createRenderParams = () => {
-            const { params } = createParams();
-            Object.assign(params.config, {
-                getTitle: () => ({ resolveToString: () => 'Card' }),
-                sceneProvider: [],
-                sceneRows: 2,
-                lightRows: 1,
-                hueScreenStyle: {}
-            });
-            Object.assign(params.lightController, { getLights: () => [], hass: {} });
-            return params;
-        };
         const dialog = new HueDialog();
         const container = document.createElement('div');
         const renderDialog = () => {

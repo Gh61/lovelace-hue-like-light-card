@@ -298,6 +298,7 @@ export interface HueLikeLightCardConfigInterface extends HueLikeLightCardEntityC
     readonly iconSize?: string | number;
     readonly showSwitch?: boolean;
     readonly switchOnScene?: string;
+    readonly infoEntity?: string;
     readonly slider?: string | SliderType;
     readonly scenes?: (string | SceneConfig)[];
     readonly sceneOrder?: SceneOrder;
@@ -343,7 +344,6 @@ export interface HueLikeLightCardConfigInterface extends HueLikeLightCardEntityC
     readonly hueBorders?: boolean;
     readonly apiId?: string;
     readonly isVisible?: boolean;
-    readonly powerEntity?: string;
     /** Support for card-mod styling */
     readonly style?: unknown;
     readonly card_mod?: unknown;

@@ -243,6 +243,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
 
     public static override styles = [
         ViewUtils.ControlStyles,
+        ViewUtils.InfoEntityStyles,
         BackgroundTransition.getStyles('ha-card', ViewUtils.getHueVar('box-shadow')),
         css`
     ha-card
@@ -326,18 +327,15 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         width: calc(100% - 2 * var(--hue-card-margin));
         margin: var(--hue-card-margin);
     }
+    /* the switch (24px) is at the top of the row (32px), its center is 4px above the center of the row */
+    .info-entity:has(+ ha-switch)
+    {
+        position: relative;
+        top: -4px;
+    }
     ha-alert{
         display:block;
         overflow:auto;
-    }
-    .power-value {
-        align-self: center;
-        margin-inline-end: 14px;
-        margin-top: -3px;
-        font-size: 13px;
-        font-weight: 500;
-        white-space: nowrap;
-        color: var(--hue-text-color);
     }
     `];
 
@@ -501,7 +499,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
                         <div class="desc">${description}</div>
                     </div>
                 </div>
-                ${this._config.powerEntity ? ViewUtils.createPowerDisplay(this._hass, this._config.powerEntity) : nothing}
+                ${ViewUtils.createInfoEntity(this._hass, this._config.infoEntity, id => this._actionHandler?.showMoreInfo(id))}
                 ${showSwitch ? ViewUtils.createSwitch(this._ctrl, this.onChangeHandler, this._config.switchOnScene) : nothing}
             </div>
             ${ViewUtils.createSlider(this._ctrl, this._config, this.onChangeHandler, this._sliderSession)}

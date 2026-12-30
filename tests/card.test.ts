@@ -355,6 +355,30 @@ describe('Card', () => {
         card.remove();
     });
 
+    it.each([true, false])('should show the infoEntity and open its more-info on click (showSwitch: %s)', async showSwitch => {
+        const card = new HueLikeLightCard();
+        card.setConfig({
+            type: 'custom:' + Consts.CardElementName,
+            entity: 'light.test',
+            infoEntity: 'sensor.other_sens',
+            showSwitch,
+            scenes: [] // no async config init
+        });
+        card.hass = { ...hassMockup, themes: { default_theme: 'default', themes: {} } } as unknown as HomeAssistant;
+        document.body.appendChild(card);
+        await card.updateComplete;
+        const moreInfo = jest.fn();
+        card.addEventListener('hass-more-info', ev => moreInfo((ev as CustomEvent).detail), { once: true });
+
+        const info = card.renderRoot.querySelector<HTMLElement>('.info-entity')!;
+        expect(info.textContent).toBe('On');
+        expect(card.renderRoot.querySelector('ha-switch') != null).toBe(showSwitch);
+        info.click();
+        expect(moreInfo).toHaveBeenCalledWith({ entityId: 'sensor.other_sens' });
+
+        card.remove();
+    });
+
     it('should move listener to the new controller when config is set again', async () => {
         const hass = {
             ...hassMockup,
