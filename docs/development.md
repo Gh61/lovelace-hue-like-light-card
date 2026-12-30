@@ -127,7 +127,7 @@ src/
 │  ├─ colors/                     Color, ColorExtended, Background, resolvers
 │  └─ ...                         view-utils, icon-helper, element-height, live-update-session, effect-queue, ...
 ├─ controls/                Lit UI elements (dialog, tiles, light detail, pickers, switches, sliders)
-├─ directives/              Lit directives (horizontal-scroll, keyed)
+├─ directives/              Lit directives (gesture-actions, horizontal-scroll, keyed)
 ├─ ha/                      Home Assistant frontend source (copied, managed by ha-sync - see below)
 ├─ localize/                localize() + languages/*.json
 └─ types/                   Config parsing, Consts, interfaces, HA types, helpers

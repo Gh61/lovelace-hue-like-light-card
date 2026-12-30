@@ -29,6 +29,8 @@ Rules marked **[lint]** are enforced by ESLint/TypeScript; the rest are checked 
 - Semicolons at statement ends **[lint]**
 - No trailing commas **[lint]**
 - Stroustrup brace style - `else` / `catch` on a new line after `}` **[lint]**
+- A space before the opening brace of a block (`) {`) **[lint]**
+- No `const` / `let` directly in a `case` clause - move the code to a method or wrap the clause in a block **[lint]**
 - Single-statement guard `if`s may omit braces (`if (!hass)\n    return;`); multi-line bodies use braces
 - `===` / `!==`; `== null` / `!= null` is allowed for "null or undefined" checks **[lint]**
 - Type assertions: `value as Type`, never `<Type>value` **[lint]**
@@ -94,7 +96,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 - CSS custom properties: `--hue-*` prefix and always a fallback: `var(--hue-x, ${unsafeCSS(Consts.Y)})`
 - **Never name a method `updateStyles`** (HA calls it) - use `updateStylesInner`
 - Custom events: `this.dispatchEvent(new CustomEvent<IXEventDetail>('kebab-name', { detail }))`; export the detail interface
-- Gestures: tap/hold via the HA `actionHandler()` directive (`src/ha/.../action-handler-directive.ts`, fires the `action` event); swipes via hammerjs `Manager`; drag via `PointerDragHelper`; horizontal wheel scroll via the `horizontalScroll()` directive; dialogs through the HA dialog manager (`show-dialog` event, `HassDialog.showDialog` / `closeDialog`, `dialog-closed` event; inner levels push `dialogData` history states and `closeDialog(historyState)` unwinds them - HA owns the browser back)
+- Gestures: tap/hold via `gestureActions()` (`directives/gesture-actions.ts` - the HA `actionHandler()` directive with the shared options, the element fires the `action` event - bind it in the same template with `@action=`); swipes via hammerjs `Manager`; drag via `PointerDragHelper`; horizontal wheel scroll via the `horizontalScroll()` directive; dialogs through the HA dialog manager (`show-dialog` event, `HassDialog.showDialog` / `closeDialog`, `dialog-closed` event; inner levels push `dialogData` history states and `closeDialog(historyState)` unwinds them - HA owns the browser back)
 - Hacks reaching into HA internals (shadow roots, private APIs) must be isolated, commented with the HA version and fail gracefully
 
 ## 7. Reuse before you write
@@ -116,6 +118,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 | Live updates while dragging (one call in flight, newest value wins, value pinning) | `core/live-update-session.ts` (`LiveUpdateSession`) |
 | Levels of the Hue screen in the browser history, closing them one by one | `core/dialog-history.ts` (`DialogHistory`) |
 | Sequenced animations | `core/effect-queue.ts` (`HueEffectQueue`) |
+| Tap / hold / double tap on an element | `gestureActions()` in `directives/gesture-actions.ts` (not the HA `actionHandler()` directly) |
 | New elements whenever a key changes | `keyed()` in `directives/keyed.ts` (not the one from Lit - it leaks the replaced content) |
 | Unique element id | `core/id-lit-element.ts` |
 | Property change notifications | `core/notify-base.ts` |
@@ -126,6 +129,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 | Dialog tiles | subclass `HueDialogTile` / `HueDialogSceneTile` |
 | Embedded images | `controls/control-resources.ts` |
 | Translations | `localize()` in `localize/localize.ts` |
+| Home Assistant types and helpers: `HomeAssistant`, firing HA events (`fireEvent`), haptics (`forwardHaptic`), domain of an entity (`computeDomain`), running a HA action (`handleAction`), themes (`applyThemesOnElement`) | `src/ha/` - copied HA frontend source; a file that is not there yet is added through the manifest ([development guide](development.md#ha-source-sync)), never an own copy or a third-party package |
 
 ## 8. Configuration options
 
