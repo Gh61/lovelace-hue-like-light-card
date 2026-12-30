@@ -9,10 +9,13 @@
  *   node scripts/ha-sync.mjs check [<ref>]
  *       Compares the local `src/ha/` with upstream at the manifest commit (or at <ref>) and lists
  *       identical / locally modified / missing files. Exit code 1 when anything differs.
- *   node scripts/ha-sync.mjs update <ref>
+ *   node scripts/ha-sync.mjs update <ref> [--new-baseline]
  *       Writes pristine copies of all manifest files at <ref> into the vendor branch `ha-upstream`
- *       (temporary worktree, one commit) together with the updated manifest. A missing local vendor
- *       branch is created from `origin/ha-upstream`; without that one the command stops.
+ *       (temporary worktree, one commit) together with the updated manifest. The local vendor branch
+ *       is first brought in line with `origin/ha-upstream` (created or fast-forwarded; the command
+ *       stops when they have diverged or the remote cannot be reached).
+ *       `--new-baseline` restarts the vendor branch from the current HEAD instead - only for
+ *       recreating a lost baseline (docs/development.md).
  *       Merge the vendor branch into the development branch afterwards: `git merge ha-upstream`.
  *       Git then does a 3-way merge, so local adaptations in `src/ha/` survive upstream changes.
  *
@@ -20,7 +23,7 @@
  * The upstream repository is cached in `node_modules/.cache/ha-frontend` (partial clone, sparse checkout).
  */
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -33,9 +36,27 @@ const CacheDir = join(RepoRoot, 'node_modules', '.cache', 'ha-frontend');
 const VendorBranch = 'ha-upstream';
 const VendorRemote = 'origin';
 const UpstreamSrc = 'src';
+const NewBaselineOption = '--new-baseline';
+/** Exit code of `git ls-remote --exit-code` when the remote has no matching ref. */
+const LsRemoteNoMatch = 2;
 
 function git(args, cwd = RepoRoot, options = {}) {
     return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...options }).trimEnd();
+}
+
+/** Runs a git command that answers through its exit code; returns the code instead of throwing. */
+function gitExitCode(args) {
+    const result = spawnSync('git', args, { cwd: RepoRoot, stdio: ['ignore', 'ignore', 'inherit'] });
+    if (result.error)
+        throw result.error;
+    return result.status;
+}
+
+function isAncestor(ancestor, descendant) {
+    const exitCode = gitExitCode(['merge-base', '--is-ancestor', ancestor, descendant]);
+    if (exitCode !== 0 && exitCode !== 1)
+        throw new Error(`cannot compare ${ancestor} with ${descendant} (git merge-base ended with ${exitCode})`);
+    return exitCode === 0;
 }
 
 function readManifest() {
@@ -115,36 +136,54 @@ function check(manifest, ref) {
 }
 
 /**
- * Makes sure the local vendor branch exists - created from the remote one when missing.
- * It is never created from the current HEAD: the vendor commit would be a descendant of the development branch
- * and `git merge` would fast-forward to the pristine files instead of doing a 3-way merge (local adaptations lost).
+ * Prepares the local vendor branch for the next vendor commit: in line with the remote one (created or
+ * fast-forwarded), so the vendor history stays linear across machines.
+ * The branch starts from the current HEAD only with `newBaseline`: a vendor commit that descends from the
+ * development branch makes a plain `git merge` fast-forward to the pristine files (local adaptations lost),
+ * so it is only valid for the `merge -s ours` of the baseline procedure.
  */
-function ensureVendorBranch() {
-    if (git(['branch', '--list', VendorBranch]))
+function prepareVendorBranch(newBaseline) {
+    if (newBaseline) {
+        git(['branch', '-f', VendorBranch, 'HEAD']);
+        console.log(`Restarted the branch ${VendorBranch} from the current HEAD (new baseline).`);
         return;
+    }
 
+    const localExists = !!git(['branch', '--list', VendorBranch]);
     const remoteBranch = `${VendorRemote}/${VendorBranch}`;
-    try {
-        // refreshes the remote-tracking branch, so the local one does not start from an outdated vendor commit
-        git(['fetch', '-q', VendorRemote, VendorBranch], RepoRoot, { stdio: 'ignore' });
+    const lsRemoteExitCode = gitExitCode(['ls-remote', '--exit-code', VendorRemote, `refs/heads/${VendorBranch}`]);
+    if (lsRemoteExitCode === LsRemoteNoMatch) {
+        if (!localExists) {
+            throw new Error(`the vendor branch ${VendorBranch} exists neither locally nor on ${VendorRemote} - ` +
+                `start a new baseline with ${NewBaselineOption} (docs/development.md, "Baseline between a branch and ha-upstream")`);
+        }
+        return;
     }
-    catch {
-        // the remote has no vendor branch (or is unreachable) - the check below decides
+    if (lsRemoteExitCode !== 0)
+        throw new Error(`cannot check the vendor branch on the remote ${VendorRemote}`);
+
+    git(['fetch', '-q', VendorRemote, `+refs/heads/${VendorBranch}:refs/remotes/${remoteBranch}`]);
+    if (!localExists) {
+        git(['branch', '-q', '--track', VendorBranch, remoteBranch]);
+        console.log(`Created the local branch ${VendorBranch} from ${remoteBranch}.`);
+        return;
     }
-    if (!git(['branch', '--list', '--remotes', remoteBranch])) {
-        throw new Error(`the vendor branch ${VendorBranch} exists neither locally nor on ${VendorRemote} - ` +
-            'start a new baseline (docs/development.md, "Baseline between a branch and ha-upstream")');
+    // up to date, or ahead with a sync that is not pushed yet
+    if (isAncestor(remoteBranch, VendorBranch))
+        return;
+    if (!isAncestor(VendorBranch, remoteBranch)) {
+        throw new Error(`the local branch ${VendorBranch} and ${remoteBranch} have diverged - reset the local one ` +
+            `(git branch -f ${VendorBranch} ${remoteBranch}), or pass ${NewBaselineOption} when recreating the baseline`);
     }
-    git(['branch', '-q', '--track', VendorBranch, remoteBranch]);
-    console.log(`Created the local branch ${VendorBranch} from ${remoteBranch}.`);
+    git(['branch', '-f', VendorBranch, remoteBranch]);
+    console.log(`Fast-forwarded the local branch ${VendorBranch} to ${remoteBranch}.`);
 }
 
-function update(manifest, ref) {
+function update(manifest, ref, newBaseline) {
     if (!ref)
         throw new Error('update needs an upstream <ref> (commit, tag or branch)');
     if (git(['status', '--porcelain', '--', 'src/ha']))
         throw new Error('src/ha has uncommitted changes - commit or stash them first');
-    ensureVendorBranch();
 
     const commit = fetchUpstream(manifest, ref);
     checkoutUpstreamFiles(manifest, commit);
@@ -155,6 +194,8 @@ function update(manifest, ref) {
         throw new Error('some manifest files do not exist upstream');
     }
 
+    // after everything that can stop the update, so a failed run leaves the vendor branch untouched
+    prepareVendorBranch(newBaseline);
     const worktree = mkdtempSync(join(tmpdir(), 'ha-upstream-'));
     try {
         git(['worktree', 'add', '-q', worktree, VendorBranch]);
@@ -181,6 +222,8 @@ function update(manifest, ref) {
         git(['add', '-A', 'src/ha'], worktree);
         if (!git(['status', '--porcelain'], worktree)) {
             console.log(`\n${VendorBranch} is already in sync with ${commit.slice(0, 9)} - nothing to commit.`);
+            if (newBaseline)
+                console.log('src/ha has no local adaptations, so there is no baseline to record.');
             return;
         }
         git(['commit', '-q', '-m', `build(ha): sync HA frontend source to ${commit.slice(0, 9)}`], worktree);
@@ -189,27 +232,44 @@ function update(manifest, ref) {
         printList('Added', added);
         printList('Changed', changed);
         printList('Removed (no longer in manifest)', removed);
-        console.log(`\nNext step: git merge ${VendorBranch}`);
+        console.log(newBaseline
+            ? '\nNext step: record the baseline merge (docs/development.md, "Baseline between a branch and ha-upstream")'
+            : `\nNext step: git merge ${VendorBranch}`);
     }
     finally {
         git(['worktree', 'remove', '--force', worktree]);
     }
 }
 
-const [command, ref] = process.argv.slice(2);
-try {
+const Usage = `Usage: ha-sync check [<ref>] | ha-sync update <ref> [${NewBaselineOption}]`;
+const UsageErrorCode = 2;
+
+function printUsageError(message) {
+    console.error(`ha-sync: ${message}\n${Usage}`);
+    process.exitCode = UsageErrorCode;
+}
+
+function run(command, args) {
+    const options = args.filter(arg => arg.startsWith('--'));
+    const [ref] = args.filter(arg => !arg.startsWith('--'));
+    const unknownOptions = options.filter(option => command !== 'update' || option !== NewBaselineOption);
+    if (unknownOptions.length)
+        return printUsageError(`unknown option ${unknownOptions.join(' ')}`);
+
     const manifest = readManifest();
     switch (command) {
         case 'check':
-            check(manifest, ref);
-            break;
+            return check(manifest, ref);
         case 'update':
-            update(manifest, ref);
-            break;
+            return update(manifest, ref, options.includes(NewBaselineOption));
         default:
-            console.log('Usage: ha-sync check [<ref>] | ha-sync update <ref>');
-            process.exitCode = 2;
+            return printUsageError(command ? `unknown command ${command}` : 'missing command');
     }
+}
+
+const [command, ...args] = process.argv.slice(2);
+try {
+    run(command, args);
 }
 catch (error) {
     console.error(`ha-sync: ${error.message}`);
