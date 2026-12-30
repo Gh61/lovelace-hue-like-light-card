@@ -111,6 +111,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         this.validateEntities();
 
         this.description = plainConfig.description;
+        this.powerEntity = plainConfig.powerEntity;
         this.iconSize = HueLikeLightCardConfig.getIconSize(plainConfig.iconSize);
         this.showSwitch = HueLikeLightCardConfig.getBoolean(plainConfig.showSwitch, true);
         this.switchOnScene = plainConfig.switchOnScene;
@@ -329,6 +330,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     public readonly hueScreenBgColor: string;
     public readonly apiId?: string;
     public readonly isVisible: boolean;
+    public readonly powerEntity?: string;
 
     /** Support for card-mod styling */
     public readonly style?: unknown;
