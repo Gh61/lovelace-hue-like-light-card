@@ -30,25 +30,13 @@ import { BackgroundTransition } from '../core/background-transition';
 import { HueDialogSceneHATile } from './dialog-scene-ha-tile';
 import { horizontalScroll } from '../directives/horizontal-scroll';
 import { keyed } from '../directives/keyed';
+import { DialogHistory, DialogHistoryState } from '../core/dialog-history';
 
 /** Parameters of the Hue screen - passed through the HA `show-dialog` event. */
 export interface HueDialogParams {
     config: HueLikeLightCardConfig;
     lightController: AreaLightController;
     actionHandler: ActionHandler;
-}
-
-/**
- * History state of the dialog levels. HA pattern (HA 2026.9: `src/panels/config/automation/add-automation-element-dialog.ts`,
- * handled by `src/state/url-sync-mixin.ts`): the dialog manager pushes `{ dialog: <tag> }`, the dialog pushes
- * `{ dialogData: {} }` as its root level and `{ dialogData: { lightDetail: true } }` for the light detail.
- * On the browser back HA calls `closeDialog(historyState)` with the entry the user navigated to (and `closeDialog()`
- * without state when that entry also marks a dialog that was stacked on top of this one).
- */
-interface HueDialogHistoryState {
-    dialogData?: {
-        lightDetail?: boolean;
-    };
 }
 
 /**
@@ -76,6 +64,13 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     private _sliderSession?: LiveUpdateSession<number>;
     /** Key of the rendered content - a new one for every show, so no element is reused for another card. */
     private _showId = 0;
+    private readonly _history = new DialogHistory({
+        isOpen: () => this._open,
+        isDetailOpen: () => this.isLightDetailOpen,
+        hideDetail: () => this.hideLightDetailInternal(),
+        hide: () => this._open = false,
+        close: () => this.closeInternal()
+    });
 
     // #region selectedLights
 
@@ -147,15 +142,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                 this._lightDetailElement.show();
             }
 
-            // the detail is an inner level of the dialog - one history entry, so the browser back closes only the detail
             if (!wasOpen) {
-                // HA re-pushes its own `{ dialog }` state after a stacked dialog (e.g. more-info) closes - make it our root level again
-                if (!(window.history.state as HueDialogHistoryState | null)?.dialogData) {
-                    const rootState: HueDialogHistoryState = { dialogData: {} };
-                    window.history.replaceState(rootState, '');
-                }
-                const state: HueDialogHistoryState = { dialogData: { lightDetail: true } };
-                window.history.pushState(state, '');
+                this._history.pushDetail();
             }
         }
         else {
@@ -166,7 +154,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     /** Leaves the light detail level through the history, HA calls `closeDialog` with the root state. */
     private hideLightDetail() {
         if (this.isLightDetailOpen) {
-            window.history.back();
+            this._history.leaveDetail();
         }
     }
 
@@ -276,9 +264,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }, () => this._ctrl.liveUpdateMinInterval);
         this._open = true;
 
-        // root level of the dialog - the inner levels push their own `dialogData` states on top of it
-        const state: HueDialogHistoryState = { dialogData: {} };
-        window.history.pushState(state, '');
+        this._history.pushRoot();
 
         // register update delegate (include hass - we need to update the dialog)
         this._ctrl.registerOnPropertyChanged(this._elementId, this.onChangeHandler, /* includeHass: */ true);
@@ -318,54 +304,27 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     }
 
     /**
-     * Called by the HA dialog manager - directly (closing all dialogs) or from the browser back with the history state
-     * the user navigated to. Unwinds the dialog levels the way HA dialogs do: returns `false` while an inner level
-     * is left or the history is cleaned up, `true` when the dialog is closed for good.
+     * Called by the HA dialog manager, see `DialogHistory.closeByHass`.
      */
-    public closeDialog(historyState?: HueDialogHistoryState): boolean {
-        // the level the user navigated to, or the current one when HA asks to close
-        const level = historyState ?? (window.history.state as HueDialogHistoryState | null);
-        if (level?.dialogData) {
-            // closing in progress - keep unwinding the inner history entries down to the dialog state of HA
-            if (!this._open) {
-                window.history.back();
-                return false;
-            }
+    public closeDialog(historyState?: DialogHistoryState): Promise<boolean> | boolean {
+        return this._history.closeByHass(historyState);
+    }
 
-            const atRoot = !level.dialogData.lightDetail;
-
-            // navigated back from the detail to the root level (HA passes no state when the root entry also marks a stacked dialog)
-            if (atRoot && this.isLightDetailOpen) {
-                this.hideLightDetailInternal();
-                return false;
-            }
-
-            // navigated back from a dialog stacked on top of this one - nothing to leave
-            if (atRoot && historyState) {
-                return false;
-            }
-
-            // closed from the dialog itself while inner history entries exist - hide now, let the history unwind
-            this._open = false;
-            window.history.back();
-            return false;
-        }
-
+    private closeInternal() {
         this._open = false;
         this.hideLightDetailInternal(true);
         this.releaseController();
         fireEvent(this, 'dialog-closed', { dialog: this.localName });
-        return true;
     }
 
     /**
-     * ha-dialog was closed by the user (scrim, Esc, close button) - close through the HA dialog manager flow.
+     * ha-dialog was closed by the user (scrim, Esc, close button).
      */
     private onDialogClosed(ev: Event) {
         // the replaced ha-dialog of the previous show can finish its closing animation after the new show
         const isCurrent = (ev.currentTarget as HTMLElement).isConnected;
         if (this._open && isCurrent) {
-            this.closeDialog();
+            this._history.closeByUser();
         }
     }
 
@@ -617,7 +576,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                     });
                     // when lightContainer changes from picker - only in the open detail, the hidden picker also activates
                     // markers when they are created and merged (lights of the same color), the dialog would then think
-                    // the detail is open and closing it from the dialog (scrim, X, Esc) would only clear the selection
+                    // the detail is open and the browser back to the root level would only clear the selection
                     detailElement.addEventListener('lightcontainer-change', () => {
                         if (this.isLightDetailOpen) {
                             this.loadSelectedLights(detailElement);
