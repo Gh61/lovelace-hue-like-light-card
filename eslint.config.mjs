@@ -45,6 +45,7 @@ export default [{
                 "_registeredCards",
                 "_loadedIcons",
                 "_sharedPresets",
+                "_cachedThemes",
             ],
 
             allowAfterThis: true,

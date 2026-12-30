@@ -1,4 +1,4 @@
-import { applyThemesOnElement } from '../ha/common/dom/apply_themes_on_element';
+import { applyThemesOnElement, invalidateThemeCache } from '../ha/common/dom/apply_themes_on_element';
 import { Themes } from '../ha/data/ws-themes';
 import { HueDialog } from '../controls/dialog';
 import { Consts } from './consts';
@@ -27,14 +27,23 @@ export class ThemeHelper {
         }
     }
 
-    /** 
-     * Will try to apply theme on given element. 
-     * @param force Applies the theme also when it's the same (e.g. after its variables were removed from the element).
-     * @returns If the theme was applied (only when the theme changes or when forced).
+    /** Definitions of the themes that are in the cache of applyThemesOnElement. */
+    private static _cachedThemes: Themes['themes'] | null = null;
+
+    /**
+     * Applies the theme on given element. Call it when the themes change too - also the same theme can have
+     * other values then (light / dark mode, themes reloaded in HA).
      */
-    public static applyTheme(element: HTMLElement, themes: Themes, theme: string, force = false): boolean {
-        if (!force && element.dataset.themeLocal === theme)
-            return false;
+    public static applyTheme(element: HTMLElement, themes: Themes | null, theme: string): void {
+        // HA sets hass before the themes are loaded - applied when they come
+        if (!themes)
+            return;
+
+        // the cache knows only the name and the mode of a theme - HA clears its own one when the themes are reloaded, this is a copy
+        if (ThemeHelper._cachedThemes !== themes.themes) {
+            ThemeHelper._cachedThemes = themes.themes;
+            invalidateThemeCache();
+        }
 
         // HA treats 'default' as its built-in theme, the card as the global theme - no theme only resets a previous local one
         applyThemesOnElement(element, themes, theme !== Consts.ThemeDefault ? theme : undefined);
@@ -44,8 +53,6 @@ export class ThemeHelper {
         else {
             delete element.dataset.themeLocal;
         }
-
-        return true;
     }
 
     /**
