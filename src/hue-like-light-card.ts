@@ -5,6 +5,7 @@ import { css, html, nothing, unsafeCSS, PropertyValues } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { customElement } from 'lit/decorators.js';
 import { ActionHandler } from './core/action-handler';
+import { CardPicker } from './core/card-picker';
 import { Background } from './core/colors/background';
 import { AreaLightController } from './core/area-light-controller';
 import { ViewUtils } from './core/view-utils';
@@ -35,7 +36,9 @@ VersionNotifier.toConsole();
 (window as IHassWindow).customCards!.push({
     type: Consts.CardElementName,
     name: Consts.CardName,
-    description: Consts.CardDescription
+    description: Consts.CardDescription,
+    preview: true,
+    getEntitySuggestion: CardPicker.getEntitySuggestion
 });
 
 @customElement(Consts.CardElementName)
@@ -197,6 +200,15 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         if (this._ctrl) {
             this._ctrl.hass = this.hass;
         }
+    }
+
+    /**
+     * Config of the card shown in the HA dialog for adding a card.
+     * @param entities IDs of the available entities not used in the dashboard yet.
+     * @param entitiesFallback IDs of the available entities already used in the dashboard.
+     */
+    public static getStubConfig(hass: HomeAssistant, entities: string[], entitiesFallback: string[]): LovelaceCardConfig {
+        return CardPicker.getStubConfig(hass, [...entities, ...entitiesFallback]);
     }
 
     /*

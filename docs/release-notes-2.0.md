@@ -30,6 +30,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - **More rows in the Hue Screen** - choose the number of rows for scenes (`sceneRows`) and lights (`lightRows`), from 1 to 3.
 - **Lights of a group** - with `expandGroups: true`, light groups (also Hue rooms and zones) are replaced by their lights. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#expanding-groups)
 - **Any value next to the switch** - with `infoEntity`, the card and the Hue Screen show the state of another entity, e.g. the power consumption or the temperature of the room.
+- **Easier adding of the card** - the list of cards shows a preview with your lights, and the card is offered also when you add a card by a light entity (Home Assistant 2026.6 or newer).
 
 ## Fixed 🐞
 

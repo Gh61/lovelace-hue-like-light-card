@@ -128,6 +128,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 | Function types, `noop` | `types/functions.ts` |
 | Constants, colors, element names | `types/consts.ts` (`Consts`) |
 | Dialog tiles | subclass `HueDialogTile` / `HueDialogSceneTile` |
+| Config of the card for the HA dialog for adding a card | `core/card-picker.ts` (`CardPicker`) |
 | Embedded images | `controls/control-resources.ts` |
 | Translations | `localize()` in `localize/localize.ts` |
 | Home Assistant types and helpers: `HomeAssistant`, firing HA events (`fireEvent`), haptics (`forwardHaptic`), domain of an entity (`computeDomain`), running a HA action (`handleAction`), themes (`applyThemesOnElement`) | `src/ha/` - copied HA frontend source; a file that is not there yet is added through the manifest ([development guide](development.md#ha-source-sync)), never an own copy or a third-party package |

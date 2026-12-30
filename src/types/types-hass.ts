@@ -1,11 +1,24 @@
 import { HassEntity, HassEntityAttributeBase } from 'home-assistant-js-websocket';
 import { LitElement } from 'lit';
+import { LovelaceCardConfig } from '../ha/data/lovelace/config/card';
+import { HomeAssistant } from '../ha/types';
+import { Func2 } from './functions';
 import { IApiWrapper } from './types-api';
+
+export interface HassCustomCardSuggestion {
+    config: LovelaceCardConfig;
+}
 
 export class HassCustomCardInfo {
     public type: string;
     public name: string;
     public description: string;
+
+    /** Whether the dialog for adding a card shows the card itself (with its stub config) instead of the description. */
+    public preview?: boolean;
+
+    /** Offers the card for the entity picked in the dialog for adding a card, since HA 2026.6 (ignored by older versions). */
+    public getEntitySuggestion?: Func2<HomeAssistant, string, HassCustomCardSuggestion | null>;
 }
 
 interface HassWindowEventMap extends WindowEventMap {

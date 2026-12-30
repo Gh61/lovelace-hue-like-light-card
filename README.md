@@ -20,6 +20,8 @@ entity: light.livingroom_color
 ```
 Where **livingroom_color** is the [entity](https://www.home-assistant.io/getting-started/concepts-terminology/#devices--entities) id of some existing **light**.
 
+You can also add the card from the list of cards in the dashboard editor.
+
 For more options see [Configuration](#configuration) or let yourself inspire in [Examples of configuration](#examples-of-configuration)
 
 ### Hue icons

@@ -150,6 +150,7 @@ What the card needs from Home Assistant, the newest first:
 | Since HA | What | Added by | Used in | On an older version |
 |---|---|---|---|---|
 | 2027.1 | navigation waits for the promise of `closeDialog()` when the dialog has its own history levels | [frontend#56486](https://github.com/home-assistant/frontend/pull/56486), [frontend#56566](https://github.com/home-assistant/frontend/pull/56566) | `core/dialog-history.ts` | the Hue screen stays open over the new page when something navigates from it |
+| 2026.6 | `getEntitySuggestion` of `window.customCards` | [frontend#52228](https://github.com/home-assistant/frontend/pull/52228) | `core/card-picker.ts` | the card is not offered when it is added by an entity |
 | 2026.5.2 | `ha-switch` without the space of an empty label | [frontend#51932](https://github.com/home-assistant/frontend/pull/51932) | styles of the card, the Hue screen and the light tiles | the switch is about 7px off |
 | 2026.5 | `--ha-switch-*`, `::part(thumb)` of `ha-switch`, `--ha-slider-track-color` | [frontend#51507](https://github.com/home-assistant/frontend/pull/51507), [frontend#51453](https://github.com/home-assistant/frontend/pull/51453) | `ViewUtils.ControlStyles` | controls in theme colors, no shadow of the switch |
 | 2026.4 | attribute `group_entities` | [core#160860](https://github.com/home-assistant/core/pull/160860), [core#152270](https://github.com/home-assistant/core/pull/152270) | `core/light-groups.ts` | groups of MQTT and ZHA are not recognized |
