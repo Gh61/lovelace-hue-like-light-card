@@ -167,7 +167,7 @@ export class ViewUtils {
         }
 
         return html`
-        <ha-slider pin ignore-bar-touch
+        <ha-slider
             class="brightness-slider"
             .min=${min}
             .max=${max}
