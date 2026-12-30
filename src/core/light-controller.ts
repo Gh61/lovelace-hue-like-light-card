@@ -1,3 +1,4 @@
+import { STATE_RUNNING } from 'home-assistant-js-websocket';
 import { HomeAssistant } from '../ha/types';
 import { HassLightColorMode, HassLightEntity, HassLightEntityFeature } from '../types/types-hass';
 import { ISingleLightContainer, ILightFeatures } from '../types/types-interface';
@@ -38,17 +39,17 @@ export class LightController extends NotifyBase<LightController> implements ISin
             throw new Error('No \'states\' available on passed hass instance.');
         }
 
-        this._entity = this._hass.states[this._entity_id] as HassLightEntity;
-        if (!this._entity) {
-            throw new Error(`Entity '${this._entity_id}' not found in states.`);
-        }
+        // an entity can be missing for a while (Home Assistant is starting) - don't throw, HA would replace the card by its error card until the page is reloaded
+        const newEntity = this._hass.states[this._entity_id] as HassLightEntity | undefined;
+        const hasAppeared = !!newEntity && !oldHass?.states?.[this._entity_id];
+        this._entity = newEntity ?? { entity_id: this._entity_id, state: 'unavailable', attributes: {} } as HassLightEntity;
 
         this._lightState.refresh(this._entity);
         this._entityFeatures = new LightFeatures(this._entity);
         this.raisePropertyChanged('hass');
 
-        // hass is set on every change in Home Assistant, but the icon depends on the entity registry
-        if (oldHass?.entities !== value.entities) {
+        // hass is set on every change in Home Assistant, but the icon depends on the entity registry (and on attributes known since the first state)
+        if (hasAppeared || oldHass?.entities !== value.entities) {
             this.updateDefaultIcon();
         }
     }
@@ -80,6 +81,16 @@ export class LightController extends NotifyBase<LightController> implements ISin
 
     public getEntityId(): string {
         return this._entity_id;
+    }
+
+    /**
+     * Home Assistant gives a state to every enabled entity from its registry when it starts, so a registered entity is only not loaded yet.
+     * An entity that isn't registered (no unique ID, e.g. a group from YAML) can still come until Home Assistant is running.
+     * @returns whether the entity doesn't exist or is disabled (disabled entities are not in `hass.entities`).
+     */
+    public isNotFound(): boolean {
+        const { states, entities, config } = this._hass;
+        return !states[this._entity_id] && config?.state === STATE_RUNNING && !!entities && !entities[this._entity_id];
     }
 
     public get features(): ILightFeatures {

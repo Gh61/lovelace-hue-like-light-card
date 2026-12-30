@@ -131,6 +131,23 @@ describe('Config init', () => {
         }
     });
 
+    it('should keep area entities that are only not loaded yet', async () => {
+        const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        try {
+            const { hass } = createHass();
+            hass.entities = { 'light.disabled_1': { entity_id: 'light.disabled_1' } } as unknown as HomeAssistant['entities'];
+            const config = new HueLikeLightCardConfig({ sceneProvider: [], area: 'Partly Disabled' });
+            await config.init(hass);
+
+            expect(config.getEntities().getIdList()).toStrictEqual(['light.living_1', 'light.disabled_1']);
+            expect(warnSpy.mock.calls[0][0]).toContain('light.disabled_2');
+            expect(warnSpy.mock.calls[0][0]).not.toContain('light.disabled_1');
+        }
+        finally {
+            warnSpy.mockRestore();
+        }
+    });
+
     it('should fail when all area lights are without a state', async () => {
         const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
         try {

@@ -577,12 +577,13 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     }
 
     /**
-     * Disabled entities are registered, but have no state (#398).
+     * Disabled entities belong to the area, but have no state and are not in `hass.entities` (#398).
+     * Registered entities without a state are kept - they are only not loaded yet (Home Assistant is starting).
      * @param source - Where the entities come from (used in the warning).
-     * @returns Entity identifiers without those that have no state.
+     * @returns Entity identifiers without those that are disabled or don't exist.
      */
     private skipMissingEntities(hass: HomeAssistant, entityIds: string[], source: string): string[] {
-        const missing = entityIds.filter(id => !hass.states[id]);
+        const missing = entityIds.filter(id => !hass.states[id] && !hass.entities?.[id]);
         if (missing.length) {
             log.warn(`${source}: skipping entities without a state (disabled?): ${missing.join(', ')}`);
         }

@@ -1,6 +1,6 @@
 /**
- * #398 - an area / floor with a disabled light entity: the Area and Floor cards render the remaining lights instead of
- * failing with "Entity ... not found in states". Disables `light.bed_light` (area living_room, floor ground_floor)
+ * #398 - an area / floor with a disabled light entity: the Area and Floor cards render the remaining lights,
+ * the disabled one is skipped. Disables `light.bed_light` (area living_room, floor ground_floor)
  * through the HA WebSocket API for the test and enables it again at the end (HA re-adds the entity after ~30 s).
  * HA 2026.9 already leaves disabled entities out of `search/related`; the card's own filter (with a console warning)
  * is verified only when the search result still contains the entity (older HA).
@@ -79,8 +79,7 @@ lights = await cardLights();
 for (const title of GroupCards)
     check(lights[title]?.includes(DisabledEntity), `${title} card contains ${DisabledEntity} again after the test`);
 
-// the "Templates" card lists the disabled entity explicitly - its "not found in states" error is expected while disabled
-const relevantErrors = cardErrors(errors).filter(e => !e.includes(`'${DisabledEntity}' not found in states`));
+const relevantErrors = cardErrors(errors);
 check(relevantErrors.length === 0, `console errors: ${relevantErrors.length ? relevantErrors.join(' | ') : 'none'}`);
 
 await browser.close();
