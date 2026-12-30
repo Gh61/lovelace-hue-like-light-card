@@ -149,12 +149,13 @@ What the card needs from Home Assistant, the newest first:
 
 | Since HA | What | Added by | Used in | On an older version |
 |---|---|---|---|---|
+| 2027.1 | navigation waits for the promise of `closeDialog()` when the dialog has its own history levels | [frontend#56486](https://github.com/home-assistant/frontend/pull/56486), [frontend#56566](https://github.com/home-assistant/frontend/pull/56566) | `core/dialog-history.ts` | the Hue screen stays open over the new page when something navigates from it |
 | 2026.5.2 | `ha-switch` without the space of an empty label | [frontend#51932](https://github.com/home-assistant/frontend/pull/51932) | styles of the card, the Hue screen and the light tiles | the switch is about 7px off |
 | 2026.5 | `--ha-switch-*`, `::part(thumb)` of `ha-switch`, `--ha-slider-track-color` | [frontend#51507](https://github.com/home-assistant/frontend/pull/51507), [frontend#51453](https://github.com/home-assistant/frontend/pull/51453) | `ViewUtils.ControlStyles` | controls in theme colors, no shadow of the switch |
 | 2026.4 | attribute `group_entities` | [core#160860](https://github.com/home-assistant/core/pull/160860), [core#152270](https://github.com/home-assistant/core/pull/152270) | `core/light-groups.ts` | groups of MQTT and ZHA are not recognized |
 | 2026.3 | `ha-dialog` based on `wa-dialog`, its `.body` and `header` slot | [frontend#29627](https://github.com/home-assistant/frontend/pull/29627) | `controls/dialog.ts` | the light detail doesn't work |
 | 2026.3 | `--ha-color-shadow-scrollable-fade` used by `ha-dialog` | [frontend#28832](https://github.com/home-assistant/frontend/pull/28832), [frontend#29627](https://github.com/home-assistant/frontend/pull/29627) | `controls/dialog.ts` | a shadow of the scrolled content behind the light detail |
-| 2025.12 | dialog manager calls `closeDialog(historyState)` | [frontend#28289](https://github.com/home-assistant/frontend/pull/28289) | `controls/dialog.ts` | the browser back doesn't close only the light detail |
+| 2025.12 | dialog manager calls `closeDialog(historyState)` | [frontend#28289](https://github.com/home-assistant/frontend/pull/28289) | `core/dialog-history.ts` | the browser back doesn't close only the light detail |
 | 2025.10.2 | `--ha-slider-thumb-color`, `--ha-slider-indicator-color` | [frontend#27295](https://github.com/home-assistant/frontend/pull/27295) | `ViewUtils.ControlStyles` | the slider in theme colors |
 | 2025.10 | `--ha-space-*` | [frontend#27226](https://github.com/home-assistant/frontend/pull/27226) | `controls/dialog.ts` | missing padding |
 | 2025.10 | parts and the `dragging` state of `ha-slider` | [frontend#27075](https://github.com/home-assistant/frontend/pull/27075) | `ViewUtils.ControlStyles` | no shadow and no smooth move of the slider |

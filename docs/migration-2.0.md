@@ -212,4 +212,4 @@ ha-card::after {
 
 Hue Screen is now a native Home Assistant dialog, so these styles apply to it too and it can look different than in 1.x. To style (or exclude) only the Hue Screen, use the class `type-hue-dialog` of the dialog.
 
-The browser back button still closes the light detail first and then the Hue Screen. The forward button no longer opens the closed Hue Screen again.
+The browser back button still closes the light detail first and then the Hue Screen. The forward button no longer opens the closed light detail or the closed Hue Screen again.

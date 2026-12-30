@@ -5,94 +5,42 @@ import { ViewUtils } from '../src/core/view-utils';
 import './mockup-ha-elements';
 
 /**
- * `closeDialog` is the only logic of the Hue dialog that is not covered by the browser test's rendering:
- * HA calls it with the history entry the user navigated to (or without one when it asks to close).
+ * The rules of the history levels are in `dialog-history.test.ts`, here is how the dialog reacts to them.
  */
 describe('HueDialog.closeDialog', () => {
-    const createDialog = (open: boolean, detailOpen: boolean) => {
+    const createDialog = () => {
         const dialog = new HueDialog();
         const unregister = jest.fn();
-         
-        dialog['_open'] = open;
-         
+        const closed = jest.fn();
+        dialog['_open'] = true;
         dialog['_ctrl'] = { unregisterOnPropertyChanged: unregister } as never;
-        if (detailOpen) {
-             
-            dialog['_selectedLights'].push({} as ILightContainer);
-        }
-        return { dialog, unregister };
+        dialog['_selectedLights'].push({} as ILightContainer);
+        dialog.addEventListener('dialog-closed', closed, { once: true });
+        return { dialog, unregister, closed };
     };
-    const isDetailOpen = (dialog: HueDialog) => dialog['_selectedLights'].length > 0;
-
-    let back: jest.SpyInstance;
-    beforeEach(() => {
-        back = jest.spyOn(window.history, 'back').mockImplementation(() => undefined);
-        window.history.replaceState(null, '');
-    });
-    afterEach(() => back.mockRestore());
 
     it('should hide only the light detail when navigated back to the root level', () => {
-        const { dialog } = createDialog(true, true);
-        window.history.replaceState({ dialogData: { lightDetail: true } }, '');
+        const { dialog, unregister, closed } = createDialog();
 
         expect(dialog.closeDialog({ dialogData: {} })).toBe(false);
 
-        expect(isDetailOpen(dialog)).toBe(false);
+        expect(dialog['_selectedLights']).toHaveLength(0);
         expect(dialog['_open']).toBe(true);
-        expect(back).not.toHaveBeenCalled();
-    });
-
-    it('should hide only the light detail when HA asks to close at the root entry (stacked dialog marker)', () => {
-        const { dialog } = createDialog(true, true);
-        window.history.replaceState({ dialogData: {}, opensDialog: true }, '');
-
-        expect(dialog.closeDialog()).toBe(false);
-
-        expect(isDetailOpen(dialog)).toBe(false);
-        expect(dialog['_open']).toBe(true);
-        expect(back).not.toHaveBeenCalled();
-    });
-
-    it('should stay open when navigated back from a stacked dialog', () => {
-        const { dialog } = createDialog(true, false);
-
-        expect(dialog.closeDialog({ dialogData: {} })).toBe(false);
-
-        expect(dialog['_open']).toBe(true);
-        expect(back).not.toHaveBeenCalled();
-    });
-
-    it('should hide and unwind the history when closed with inner entries', () => {
-        const { dialog, unregister } = createDialog(true, true);
-        window.history.replaceState({ dialogData: { lightDetail: true } }, '');
-
-        expect(dialog.closeDialog()).toBe(false);
-
-        expect(dialog['_open']).toBe(false);
-        expect(back).toHaveBeenCalledTimes(1);
         expect(unregister).not.toHaveBeenCalled();
+        expect(closed).not.toHaveBeenCalled();
     });
 
-    it('should keep unwinding while closing is in progress', () => {
-        const { dialog } = createDialog(false, false);
-
-        expect(dialog.closeDialog({ dialogData: {} })).toBe(false);
-
-        expect(back).toHaveBeenCalledTimes(1);
-    });
-
-    it('should close for good at the HA dialog entry', () => {
-        const { dialog, unregister } = createDialog(true, false);
-        const closed: CustomEvent[] = [];
-        dialog.addEventListener('dialog-closed', (ev) => closed.push(ev as CustomEvent), { once: true });
+    it('should release everything and tell HA when closed for good', () => {
+        const { dialog, unregister, closed } = createDialog();
+        window.history.replaceState(null, '');
 
         expect(dialog.closeDialog()).toBe(true);
 
+        expect(dialog['_selectedLights']).toHaveLength(0);
         expect(dialog['_open']).toBe(false);
         expect(unregister).toHaveBeenCalledTimes(1);
-        expect(closed).toHaveLength(1);
-        expect(closed[0].detail.dialog).toBe(HueDialog.ElementName);
-        expect(back).not.toHaveBeenCalled();
+        expect(closed).toHaveBeenCalledTimes(1);
+        expect(closed.mock.calls[0][0].detail.dialog).toBe(HueDialog.ElementName);
     });
 });
 
@@ -207,16 +155,33 @@ describe('HueDialog.showDialog', () => {
     });
 
     it('should close when the user closes the current ha-dialog', () => {
-        const dialog = new HueDialog();
-        dialog.showDialog(createParams().params);
-        const closeDialog = jest.spyOn(dialog, 'closeDialog').mockReturnValue(true);
-        const current = document.body.appendChild(document.createElement('div'));
-        current.addEventListener('closed', ev => dialog['onDialogClosed'](ev));
+        const back = jest.spyOn(window.history, 'back').mockImplementation(() => undefined);
+        const closeByUser = (historyState: unknown) => {
+            const dialog = new HueDialog();
+            dialog.showDialog(createParams().params);
+            const closed = jest.fn();
+            dialog.addEventListener('dialog-closed', closed, { once: true });
+            window.history.replaceState(historyState, '');
+            const current = document.body.appendChild(document.createElement('div'));
+            current.addEventListener('closed', ev => dialog['onDialogClosed'](ev));
 
-        current.dispatchEvent(new Event('closed'));
-        current.remove();
+            current.dispatchEvent(new Event('closed'));
+            current.remove();
 
-        expect(closeDialog).toHaveBeenCalledTimes(1);
+            expect(dialog['_open']).toBe(false);
+            return closed;
+        };
+
+        // inner entries (also marked by a stacked dialog) - unwinds the history first
+        expect(closeByUser({ dialogData: { lightDetail: true }, opensDialog: true })).not.toHaveBeenCalled();
+        expect(back).toHaveBeenCalledTimes(1);
+
+        // no inner entries
+        expect(closeByUser({ dialog: HueDialog.ElementName })).toHaveBeenCalledTimes(1);
+        expect(back).toHaveBeenCalledTimes(1);
+
+        window.history.replaceState(null, '');
+        back.mockRestore();
     });
 
     it('should stop the slider session of the previous card', () => {
