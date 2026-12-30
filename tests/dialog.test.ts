@@ -162,6 +162,24 @@ describe('HueDialog.showDialog', () => {
         expect(requestUpdate).toHaveBeenCalledTimes(1);
     });
 
+    it('should apply the theme again only when the themes change', () => {
+        const dialog = new HueDialog();
+        const { params } = createParams();
+        const hass = { themes: {} };
+        Object.assign(params.lightController, { hass });
+        dialog.showDialog(params);
+        dialog.hasUpdated = true;
+        dialog['_appliedThemes'] = hass.themes as never;
+        const updateStyles = jest.spyOn(dialog as unknown as { updateStylesInner: (withTheme: boolean) => void }, 'updateStylesInner').mockImplementation(() => undefined);
+
+        dialog['onChangeHandler'](); // light change
+        expect(updateStyles).toHaveBeenLastCalledWith(false);
+
+        hass.themes = {}; // e.g. dark mode
+        dialog['onChangeHandler']();
+        expect(updateStyles).toHaveBeenLastCalledWith(true);
+    });
+
     it('should update when the presets are loaded after it was shown', async () => {
         const dialog = new HueDialog();
         const { params } = createParams();

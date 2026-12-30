@@ -41,6 +41,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - The Hue Screen no longer stutters when the lights change, most visible on phones.
 - Cards with lights of more colors and the heading of the Hue Screen change their colors smoothly, before they jumped to the new ones.
 - The brightness slider moves smoothly when the brightness is changed elsewhere, e.g. by a scene.
+- A card with its own `theme` changes with the light / dark mode of Home Assistant and with reloaded themes, before it kept the old colors until the page was reloaded.
 - Opening the Hue Screen by the API at the moment when a light changes no longer breaks the cards.
 - Scene Presets are always shown in the Hue Screen, before they were sometimes missing or disappeared for a while.
 - Scene Presets work also on cards with an `area`, `floor` or `label` set by its name, before a click on them did nothing. `entities` set next to them are changed too.

@@ -1,5 +1,5 @@
 import { ThemeHelper } from '../src/types/theme-helper';
-import { Themes } from '../src/ha/data/ws-themes';
+import { Theme, Themes } from '../src/ha/data/ws-themes';
 import { Consts } from '../src/types/consts';
 import { HueDialog } from '../src/controls/dialog';
 
@@ -37,18 +37,37 @@ describe('ThemeHelper.applyTheme', () => {
         expect(element.style.getPropertyValue('--primary-text-color')).toBe('');
     });
 
-    it('should apply the same theme again only when forced', () => {
+    it('should apply the values of the other mode when the mode changes', () => {
         const element = document.createElement('div');
-        const themes = createThemes();
+        const dark = createThemes();
+        dark.themes['modes-theme'] = {
+            modes: { light: { 'primary-text-color': '#111111' }, dark: { 'primary-text-color': '#eeeeee', 'only-dark': '1px' } }
+        } as unknown as Theme;
 
-        ThemeHelper.applyTheme(element, themes, 'my-theme');
-        element.style.removeProperty('--primary-text-color');
+        ThemeHelper.applyTheme(element, dark, 'modes-theme');
+        expect(element.style.getPropertyValue('--primary-text-color')).toBe('#eeeeee');
 
-        expect(ThemeHelper.applyTheme(element, themes, 'my-theme')).toBe(false);
-        expect(element.style.getPropertyValue('--primary-text-color')).toBe('');
+        ThemeHelper.applyTheme(element, { ...dark, darkMode: false }, 'modes-theme');
+        expect(element.style.getPropertyValue('--primary-text-color')).toBe('#111111');
+        expect(element.style.getPropertyValue('--only-dark')).toBe('');
+    });
 
-        expect(ThemeHelper.applyTheme(element, themes, 'my-theme', true)).toBe(true);
-        expect(element.style.getPropertyValue('--primary-text-color')).toBe('#cdd6f4');
+    it.each([Consts.ThemeDefault, 'my-theme'])('should wait for the themes of HA (%s)', theme => {
+        const element = document.createElement('div');
+
+        expect(() => ThemeHelper.applyTheme(element, null, theme)).not.toThrow();
+        expect(element.style).toHaveLength(0);
+    });
+
+    it('should apply the new values when the themes are reloaded', () => {
+        const element = document.createElement('div');
+        ThemeHelper.applyTheme(element, createThemes(), 'my-theme');
+
+        const reloaded = createThemes();
+        reloaded.themes['my-theme'] = { 'primary-text-color': '#ff0000' } as unknown as Theme;
+        ThemeHelper.applyTheme(element, reloaded, 'my-theme');
+
+        expect(element.style.getPropertyValue('--primary-text-color')).toBe('#ff0000');
     });
 });
 

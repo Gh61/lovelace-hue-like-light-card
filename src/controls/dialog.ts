@@ -9,6 +9,7 @@ import { ViewUtils } from '../core/view-utils';
 import { HueLikeLightCardConfig, HueLikeLightCardEntityConfigCollection } from '../types/config';
 import { Consts } from '../types/consts';
 import { fireEvent } from '../ha/common/dom/fire_event';
+import { Themes } from '../ha/data/ws-themes';
 import { HassDialog } from '../ha/dialogs/make-dialog-manager';
 import { ThemeHelper } from '../types/theme-helper';
 import { SceneConfig, SceneProvider } from '../types/types-config';
@@ -700,14 +701,19 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }
     }
 
-    // Can't be named 'updateStyles', because HA searches for that method and calls it instead of applying theme
-    private updateStylesInner(isFirst: boolean): void {
+    private _appliedThemes: Themes | null = null;
+
+    /**
+     * Can't be named 'updateStyles', because HA searches for that method and calls it instead of applying theme.
+     * @param withTheme Applies also the theme and the styles that depend on it - after the dialog is shown and when the themes change.
+     */
+    private updateStylesInner(withTheme: boolean): void {
         const configBgColor = this._config.getHueScreenBgColor();
 
         // ## Content styles
-        if (isFirst) {
-            // apply theme - always, resetShow removed its variables
-            ThemeHelper.applyTheme(this, this._ctrl.hass.themes, this._config.theme, /* force: */ true);
+        if (withTheme) {
+            ThemeHelper.applyTheme(this, this._ctrl.hass.themes, this._config.theme);
+            this._appliedThemes = this._ctrl.hass.themes;
 
             // To help change themes on the fly
             ThemeHelper.setDialogThemeStyles(this, '--hue-screen-background', configBgColor.isThemeColor() || this._config.getDialogOffColor().isThemeColor(), configBgColor.isThemeColor());
@@ -786,7 +792,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
         // a light can change before the first render - the styles are set after it
         if (this.hasUpdated) {
-            this.updateStylesInner(false);
+            this.updateStylesInner(this._ctrl.hass.themes !== this._appliedThemes);
         }
     }
 
