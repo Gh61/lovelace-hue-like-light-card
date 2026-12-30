@@ -43,7 +43,7 @@ export class HueLightDetail extends IdLitElement {
     @property()
     public lightContainer: ILightContainer | null = null;
 
-    /** Whether the lights are updated live while dragging - must be set before the element is connected. */
+    /** Whether the lights are updated live while dragging - read once, when the first live update session is created. */
     public liveUpdate = true;
 
     private _brightnessSession: LiveUpdateSession<number> | null = null;

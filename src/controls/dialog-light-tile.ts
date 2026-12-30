@@ -11,7 +11,7 @@ import { HueDialogTile, ITileEventDetail } from './dialog-tile';
 import { noop } from '../types/functions';
 import { IconHelper } from '../core/icon-helper';
 import { HueLikeLightCardEntityConfig } from '../types/config';
-import { actionHandler } from '../ha/panels/lovelace/common/directives/action-handler-directive';
+import { gestureActions } from '../directives/gesture-actions';
 import { ElementHeight } from '../core/element-height';
 
 export interface ILightSelectedEventDetail extends ITileEventDetail {
@@ -227,7 +227,7 @@ export class HueDialogLightTile extends HueDialogTile {
         return html`
         <div class='selector'>
             <div class='hue-tile light' title='${title}'>
-                <div class='tap-area' .actionHandler=${actionHandler(this.actionHandlerConfig)}>
+                <div class='tap-area' @action=${this.handleAction} .actionHandler=${gestureActions()}>
                     <div class='icon-slot'>
                         <ha-icon icon="${icon}"></ha-icon>
                     </div>

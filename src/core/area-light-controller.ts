@@ -290,7 +290,7 @@ export class AreaLightController extends NotifyBase<LightController> implements 
                 total += e.brightnessValue;
             }
         });
-        if (count === 0){
+        if (count === 0) {
             return this._assumedBrightness ?? 0;
         }
 
@@ -343,7 +343,7 @@ export class AreaLightController extends NotifyBase<LightController> implements 
             result = '';
         }
         else if (lit === 0) {
-            if (this.isWaitingForScene()){
+            if (this.isWaitingForScene()) {
                 result = localize(this.hass, 'card.description.turningOn');
             }
             else {
@@ -365,8 +365,8 @@ export class AreaLightController extends NotifyBase<LightController> implements 
 
     public getBackground(): Background | null {
         const backgrounds = this._lights.filter(l => l.isOn()).map(l => l.getBackground() || this._defaultColor);
-        if (backgrounds.length === 0){
-            if (this.isWaitingForScene()){
+        if (backgrounds.length === 0) {
+            if (this.isWaitingForScene()) {
                 return new Background([this._defaultColor]);
             }
 
@@ -384,7 +384,7 @@ export class AreaLightController extends NotifyBase<LightController> implements 
      */
     public getMoreInfoEntityId(): string {
         let entityId;
-        if (this._lightGroup){
+        if (this._lightGroup) {
             // use group entity, if available
             entityId = this._lightGroup.getEntityId();
         }

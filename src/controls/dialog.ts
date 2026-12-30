@@ -246,7 +246,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     //#region show/hide (HA dialog manager)
 
     /**
-     * Called by the HA dialog manager (the `show-dialog` event). The element stays in the DOM and is re-shown with new params
+     * `HassDialog.showDialog` of the HA dialog manager. The element stays in the DOM and is re-shown with new params
      * (also while it's still open - e.g. opened for another card by the API).
      */
     public showDialog(params: HueDialogParams): void {
@@ -304,7 +304,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     }
 
     /**
-     * Called by the HA dialog manager, see `DialogHistory.closeByHass`.
+     * `HassDialog.closeDialog` of the HA dialog manager, see `DialogHistory.closeByHass`.
      */
     public closeDialog(historyState?: DialogHistoryState): Promise<boolean> | boolean {
         return this._history.closeByHass(historyState);

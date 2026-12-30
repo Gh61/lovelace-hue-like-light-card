@@ -47,9 +47,9 @@ export class ViewUtils {
     public static readonly HueBordersClass = 'hue-borders';
 
     /**
-     * Styles for the switch created by createSwitch and the slider created by createSlider - compose them into the styles
-     * of every element that renders them. Inside of HueControlsClass they look like in the Hue App, otherwise
-     * the HA variables are inherited, so the HA elements keep their theme colors.
+     * Styles for the switch created by createSwitch and the slider created by createSlider.
+     * Inside of HueControlsClass they look like in the Hue App, otherwise the HA variables are inherited,
+     * so the HA elements keep their theme colors.
      */
     public static readonly ControlStyles = css`
     .${unsafeCSS(ViewUtils.HueControlsClass)} {
@@ -96,7 +96,7 @@ export class ViewUtils {
     `;
 
     /**
-     * Styles for the button created by createInfoEntity - compose them into the styles of every element that renders it.
+     * Styles for the button created by createInfoEntity.
      */
     public static readonly InfoEntityStyles = css`
     .info-entity {
@@ -122,7 +122,7 @@ export class ViewUtils {
 
     /**
      * Creates switch for given ILightContainer.
-     * @param onChange Be careful - this function is called on different scope, better pack your function to arrow call.
+     * @param onChange Called after the switch is changed, without `this`.
      */
     public static createSwitch(ctrl: ILightContainer, onChange: Action, switchOnScene?: string) {
         return html`
@@ -136,8 +136,8 @@ export class ViewUtils {
 
     /**
      * Creates slider for given ILightContainer and config.
-     * @param onChange Be careful - this function is called on different scope, better pack your function to arrow call.
-     * @param session Live updates of brightness while sliding - owned by the rendering element (it must stop it on teardown).
+     * @param onChange Called after the slider is changed, without `this`.
+     * @param session Live updates of brightness while sliding. It is only updated here, never stopped.
      */
     public static createSlider(ctrl: ILightContainer, config: HueLikeLightCardConfig, onChange: Action, session: LiveUpdateSession<number>) {
 
@@ -181,7 +181,7 @@ export class ViewUtils {
 
     /**
      * Creates the state of the entity shown next to the switch (config `infoEntity`).
-     * @param onClick Gets the ID of the entity. Be careful - this function is called on different scope, better pack your function to arrow call.
+     * @param onClick Called with the ID of the entity, without `this`.
      */
     public static createInfoEntity(hass: HomeAssistant, entityId: string | undefined, onClick: Action1<string>) {
         if (!entityId)
