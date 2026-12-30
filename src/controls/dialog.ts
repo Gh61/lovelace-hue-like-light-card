@@ -24,7 +24,8 @@ import { LiveUpdateSession } from '../core/live-update-session';
 import { LightController } from '../core/light-controller';
 import { localize } from '../localize/localize';
 import { ActionHandler } from '../core/action-handler';
-import { DisplayObserver } from '../core/display-observer';
+import { ElementHeight } from '../core/element-height';
+import { BackgroundTransition } from '../core/background-transition';
 import { HueDialogSceneHATile } from './dialog-scene-ha-tile';
 import { horizontalScroll } from '../directives/horizontal-scroll';
 import { keyed } from '../directives/keyed';
@@ -68,7 +69,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     https://material-components.github.io/material-components-web-catalog/#/component/dialog
     */
 
-    private readonly _displayObserver = new DisplayObserver(() => this.updateStylesInner(false));
+    private readonly _backgroundTransition = new BackgroundTransition(this, '--hue-default-background');
+    private readonly _headingHeight = new ElementHeight(() => this.updateStylesInner(false));
     @state()
     private _open = false;
     private _config: HueLikeLightCardConfig;
@@ -267,6 +269,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         this.resetShow();
 
         this._config = params.config;
+        // the presets can come after the dialog is shown (loaded again here, when the loading by the card failed)
+        this._config.ensurePresetsLoaded().then(() => this.requestUpdate());
         this._entitiesConfig = params.config.getEntities();
         this._ctrl = params.lightController;
         this._actionHandler = params.actionHandler;
@@ -313,7 +317,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     private releaseController() {
         this._ctrl?.unregisterOnPropertyChanged(this._elementId);
         this._sliderSession?.stop();
-        this._displayObserver.stop();
+        this._headingHeight.stop();
+        this._backgroundTransition.reset(); // the next card must not change from the colors of this one
     }
 
     /**
@@ -437,6 +442,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         return [
             HueDialog.haStyleDialog,
             ViewUtils.ControlStyles,
+            BackgroundTransition.getStyles('.hue-heading', ViewUtils.getHueVar('box-shadow')),
             css`
     ha-dialog {
         --dialog-content-padding: 0 ${HueDialog.haPadding}px ${HueDialog.bottomPadding}px;
@@ -448,7 +454,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
     /* hiding controls when light detail is open */
     .detail-hide {
-        transition:${unsafeCSS(Consts.TransitionDefault)};
+        /* not 'all' - it would animate also the inherited colors (e.g. scrollbar-color) and repaint the scrolled tiles every frame */
+        transition: opacity ${unsafeCSS(Consts.TransitionTiming)};
     }
 
     .hue-hidden {
@@ -462,7 +469,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         
         background:${unsafeCSS(ViewUtils.getHueVar('background', 'transparent'))};
         box-shadow:${unsafeCSS(ViewUtils.getHueVar('box-shadow'))}, 0px 5px 10px rgba(0,0,0,0.5);
-        transition:${unsafeCSS(Consts.TransitionDefault)};
+        transition: background-color ${unsafeCSS(Consts.TransitionTiming)}, box-shadow ${unsafeCSS(Consts.TransitionTiming)}, opacity ${unsafeCSS(Consts.TransitionTiming)};
 
         border-bottom-left-radius: ${unsafeCSS(Consts.DialogBorderRadiusVar)};
         border-bottom-right-radius: ${unsafeCSS(Consts.DialogBorderRadiusVar)};
@@ -602,8 +609,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
     /* Light tiles */
     .tile-scroller.light-tiles{
-        transition: ${unsafeCSS(Consts.TransitionDefault)};
-        transition-property: bottom; /* not the padding - the layout is measured right after the change to a single row */
+        transition: bottom ${unsafeCSS(Consts.TransitionTiming)}; /* not the padding - the layout is measured right after the change to a single row */
         bottom: 100px;
     }
 
@@ -736,7 +742,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }
 
         // ## Heading styles
-        const heading = this.renderRoot.querySelector('.hue-heading') as Element;
+        const heading = this.renderRoot.querySelector('.hue-heading') as HTMLElement;
         if (!heading)
             throw new Error('Hue heading not found!');
 
@@ -747,7 +753,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             : new Background([offColor.getBaseColor()]);
 
         const bfg = ViewUtils.calculateBackAndForeground(this._ctrl, offBackground, true);
-        const shadow = ViewUtils.calculateDefaultShadow(heading, this._ctrl, this._config.hueScreenStyle.offShadow);
+        const shadow = ViewUtils.calculateDefaultShadow(this._headingHeight.get(heading), this._ctrl, this._config.hueScreenStyle.offShadow);
 
         if (this._config.hueScreenStyle.borders) {
             this.style.setProperty(
@@ -756,11 +762,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             );
         }
 
-        this.style.setProperty(
-            '--hue-default-background',
-            // theme: the heading lies on the dialog surface, like the header of HA dialogs
-            bfg.background?.toString() ?? 'transparent'
-        );
+        // theme: the heading lies on the dialog surface, like the header of HA dialogs
+        this._backgroundTransition.update(heading, bfg.background, bfg.background?.toString() ?? 'transparent');
         this.style.setProperty(
             '--hue-default-box-shadow',
             shadow
@@ -774,14 +777,6 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }
         else {
             this.style.removeProperty('--hue-default-text-color');
-        }
-
-        // sometimes the element is not yet displayed, so we need to calculate shadow later
-        if (!shadow) {
-            this._displayObserver.waitForDisplay(heading);
-        }
-        else {
-            this._displayObserver.stop();
         }
     }
 

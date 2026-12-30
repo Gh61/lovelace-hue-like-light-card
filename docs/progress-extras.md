@@ -63,5 +63,4 @@ The state of a scene entity is the time of its last activation through Home Assi
 ### Implementation notes
 
 - The states and the tap belong to the shared base `HueDialogSceneTile`; Hue scenes and Scene Presets only provide the state and the way to activate, start and stop.
-- Do it after PR #520 - it rewrites the click animation of the same tile.
 - Comparing the lights with stored colors of the scenes is not a way to go: lights report rounded values, similar scenes can't be told apart and a dynamic scene keeps changing the colors.

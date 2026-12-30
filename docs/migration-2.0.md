@@ -171,6 +171,34 @@ The Hue borders (`hueStyle` part `borders`) remove the border of the card, so a 
 
 The card no longer sets `--ha-card-box-shadow` and `--ha-default-shadow`, and its `ha-card` no longer has the class `new-borders`. Remove them from your card-mod styles.
 
+## card-mod styles with `ha-card::before`
+
+**Who is affected:** card-mod styles that add their own content with `ha-card::before`.
+
+The card now uses `ha-card::before` for smooth changes of its background, so your content would be invisible. Use `ha-card::after` instead.
+
+Before:
+```css
+ha-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: red;
+}
+```
+
+After:
+```css
+ha-card::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: red;
+}
+```
+
 ## Hue Screen and card-mod themes
 
 **Who is affected:** users of a theme that styles dialogs with card-mod (`card-mod-dialog`).

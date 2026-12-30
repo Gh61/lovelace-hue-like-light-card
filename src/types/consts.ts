@@ -39,7 +39,11 @@ export class Consts {
     public static readonly DefaultMinKelvin = 2000;
     public static readonly DefaultMaxKelvin = 6500;
     public static readonly GradientOffset = 7; // percent
-    public static readonly TransitionDefault = 'all 0.3s ease-out 0s';
+    public static readonly TransitionDuration = 300; // ms
+    public static readonly TransitionEasing = 'ease-out';
+    public static readonly TransitionTiming = `${Consts.TransitionDuration / 1000}s ${Consts.TransitionEasing}`;
+    public static readonly SliderTransition = `left ${Consts.TransitionTiming}, right ${Consts.TransitionTiming}`;
+    public static readonly TransitionDefault = `all ${Consts.TransitionTiming} 0s`;
     public static readonly LiveUpdateMinInterval = 200; // ms
     public static readonly LiveUpdateHueGroupMinInterval = 1000; // ms - Hue room/zone, see LightController.liveUpdateMinInterval
     public static readonly LiveUpdateDefaultTransition = 400; // ms - default transition of a Hue light (used when no transition is sent)

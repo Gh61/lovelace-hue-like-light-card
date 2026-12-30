@@ -20,6 +20,16 @@ describe('ViewUtils.getDefaultVar', () => {
     });
 });
 
+describe('ViewUtils.calculateDefaultShadow', () => {
+    const createCtrl = (isOn: boolean) => ({ isOn: () => isOn, isOff: () => !isOn, brightnessValue: 50 }) as unknown as AreaLightController;
+
+    it('should depend on the height of the element only while the lights are on', () => {
+        expect(ViewUtils.calculateDefaultShadow(100, createCtrl(true), true)).toBe('inset 0px -67.5px 50px -20px rgba(0,0,0,0.65)');
+        expect(ViewUtils.calculateDefaultShadow(0, createCtrl(true), true)).toBe(''); // not displayed
+        expect(ViewUtils.calculateDefaultShadow(0, createCtrl(false), true)).toBe(ViewUtils.calculateDefaultShadow(100, createCtrl(false), true));
+    });
+});
+
 describe('ViewUtils.addThemeShadow', () => {
     const shadow = 'inset 0px 0px 10px rgba(0,0,0,0.2)';
     const originalCss = globalThis.CSS;

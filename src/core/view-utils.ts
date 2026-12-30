@@ -80,6 +80,12 @@ export class ViewUtils {
     .${unsafeCSS(ViewUtils.HueControlsClass)} ha-slider.brightness-slider::part(thumb) {
         box-shadow: ${unsafeCSS(Consts.ControlShadow)};
     }
+    /* brightness changed elsewhere (light transition, scene) moves the slider smoothly - not while it is dragged
+       (:active for the mouse, a touch doesn't set it - the slider has its own state for dragging) */
+    ha-slider.brightness-slider:not(:active, :state(dragging))::part(thumb),
+    ha-slider.brightness-slider:not(:active, :state(dragging))::part(indicator) {
+        transition: ${unsafeCSS(Consts.SliderTransition)};
+    }
     /* the slider can't be moved (lights are off without allowZero) - no value tooltip on click (tooltip part since HA 2025.10), with the Hue controls also no thumb */
     ha-slider.brightness-slider[disabled]::part(tooltip) {
         display: none;
@@ -301,20 +307,20 @@ export class ViewUtils {
     }
 
     /**
-     * Calculates default shadow for passed element, using passed ILightContainer state and config.
+     * Calculates default shadow for an element of the passed height, using passed ILightContainer state and config.
+     * @param height Height of the element (see ElementHeight), 0 when not displayed - then returns an empty string.
      */
-    public static calculateDefaultShadow(element: Element, ctrl: ILightContainer, useOffShadow: boolean): string {
+    public static calculateDefaultShadow(height: number, ctrl: ILightContainer, useOffShadow: boolean): string {
         if (ctrl.isOff())
             return useOffShadow ? 'inset 0px 0px 10px rgba(0,0,0,0.2)' : '0px 0px 0px white';
 
-        const card = element;
-        if (!card || !card.clientHeight)
+        if (!height)
             return '';
         const darkness = 100 - ctrl.brightnessValue;
-        const coef = (card.clientHeight / 100);
+        const coef = (height / 100);
         const spread = 20;
         const position = spread + (darkness * 0.95) * coef;
-        let width = card.clientHeight / 2;
+        let width = height / 2;
         if (darkness > 70) {
             width -= (width - 20) * (darkness - 70) / 30; // width: 20-clientHeight/2
         }
