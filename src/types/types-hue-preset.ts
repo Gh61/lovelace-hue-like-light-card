@@ -51,6 +51,20 @@ export interface LightingData {
 }
 
 /**
+ * What a preset is applied to (the `targets` of the hass-scene_presets actions) - all of them together
+ */
+export interface PresetTargets {
+    /** Entity ids of lights and groups */
+    entity_id?: string[];
+    /** Id (not name) of the floor */
+    floor_id?: string;
+    /** Id (not name) of the area */
+    area_id?: string;
+    /** Id (not name) of the label */
+    label_id?: string;
+}
+
+/**
  * Configuration for applying a preset
  */
 export interface PresetConfig {
@@ -83,11 +97,11 @@ export class PresetData {
 
     /**
      * Activate this preset for the given targets
-     * @param targets Object containing entity_id, area_id, floor_id, or label_id
+     * @param targets What the preset is applied to
      * @param shuffle Whether to shuffle the colors
      * @param smartShuffle Whether to use smart shuffle
      */
-    public activate(targets: { entity_id?: string | string[], area_id?: string, floor_id?: string, label_id?: string }, shuffle: boolean = false, smartShuffle: boolean = false) {
+    public activate(targets: PresetTargets, shuffle: boolean = false, smartShuffle: boolean = false) {
         this.ensureHass();
 
         const data = {

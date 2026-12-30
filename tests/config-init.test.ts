@@ -3,6 +3,7 @@ import { HomeAssistant } from '../src/ha/types';
 import { HueLikeLightCardConfig } from '../src/types/config';
 import { HueLikeLightCardConfigInterface, SceneOrder, SceneProvider } from '../src/types/types-config';
 import { HassLabelInfo, HassSearchDeviceResult } from '../src/types/types-hass';
+import { PresetTargets } from '../src/types/types-hue-preset';
 
 interface WsMessage {
     type: string;
@@ -164,6 +165,19 @@ describe('Config init', () => {
         expect(config.scenes).toStrictEqual([]);
     });
 
+    it.each<[HueLikeLightCardConfigInterface, PresetTargets]>([
+        [{ area: 'Living Room' }, { area_id: 'living_room' }],
+        [{ area: 'living_room' }, { area_id: 'living_room' }],
+        [{ floor: 'Ground Floor' }, { floor_id: 'ground_floor' }],
+        [{ label: 'Party' }, { label_id: 'party' }],
+        [{ entity: 'light.a' }, { entity_id: ['light.a'] }],
+        [{ entity: 'light.a', entities: ['light.b', 'light.a'], area: 'Living Room', label: 'Party' }, { entity_id: ['light.a', 'light.b'], area_id: 'living_room', label_id: 'party' }]
+    ])('should activate presets on everything from the config, groups by their ids (%j)', async (plainConfig, targets) => {
+        const { config } = await initConfig(plainConfig);
+
+        expect(config.getPresetTargets()).toStrictEqual(targets);
+    });
+
     it('should not set icon when label has none', async () => {
         const { config } = await initConfig({ label: 'No Icon' });
 
@@ -303,6 +317,12 @@ describe('Config init with expandGroups', () => {
 
         expect(unset.getEntities().getIdList()).toStrictEqual(['light.living']);
         expect(set.groupEntity).toBe('light.living');
+    });
+
+    it('should activate presets on the lights of the groups and on the whole area', async () => {
+        const config = await initGroups({ entity: 'light.house', area: 'Living Room' }, { 'light.house': { entity_id: ['light.floor_1', 'light.floor_2'] } });
+
+        expect(config.getPresetTargets()).toStrictEqual({ entity_id: ['light.floor_1', 'light.floor_2'], area_id: 'living_room' });
     });
 
     it('should know the entities before the groups were replaced', async () => {

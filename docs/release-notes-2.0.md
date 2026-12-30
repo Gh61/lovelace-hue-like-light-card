@@ -42,6 +42,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - Cards with lights of more colors and the heading of the Hue Screen change their colors smoothly, before they jumped to the new ones.
 - The brightness slider moves smoothly when the brightness is changed elsewhere, e.g. by a scene.
 - Scene Presets are always shown in the Hue Screen, before they were sometimes missing or disappeared for a while.
+- Scene Presets work also on cards with an `area`, `floor` or `label` set by its name, before a click on them did nothing. `entities` set next to them are changed too.
 
 ## Closed issues ✅
 

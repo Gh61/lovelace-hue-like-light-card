@@ -50,6 +50,7 @@ Status: ✅ done · 🟡 implemented, not verified in HA · 🔧 prepared, unuse
 | 34 | The brightness slider moves smoothly to a brightness changed elsewhere | ✅ | PR #520, only `ha-slider` (not `mushroom`), not while it is dragged (`:active`, for a touch the `dragging` state of the slider). The white controls of the PR are left out, they are a part of `hueStyle` (#19). Verified on HA 2026.12.3 with simulated states. |
 | 35 | Click animation of the scene tile runs on the compositor | ✅ | PR #520. The circle is a `::before` layer animated by `transform` and `opacity`; before, `width`, `height` and `margin` relaid and repainted the tile in every frame. Verified on HA 2026.12.3 with simulated states. |
 | 36 | Scene Presets are loaded once per page and shown as soon as they come | ✅ | PR #520. `HueLikeLightCardConfig._sharedPresets`, loaded from the config constructor; the Hue screen re-renders after `ensurePresetsLoaded`. Before, a Hue screen opened too early had no presets, a card created again by HA loaded them again and a card with `entities` + `scenes` never loaded them. A failed loading (not 404) is tried again by the next config and when the Hue screen is opened. Verified on HA 2026.12.3 with a delayed stub of the JSON. |
+| 37 | Scene Presets are activated on everything the card is configured with | ✅ | `getPresetTargets` sends the entities together with the ids of the floor, area and label (`HassWsClient.slugify`, the same as for loading their lights). Before, it sent the configured name - hass-scene_presets knows only ids and ignores an unknown one without an error - and only one of the options. Verified on HA 2026.12.3: the data of the action, without switching the lights. |
 
 ## Remaining work
 
@@ -71,7 +72,7 @@ One row per work item - an issue can be split into several items that are implem
 With the production build, on the final state of the branch. Remove an item once it is tested.
 
 - [ ] Phone / touch device: tap, hold and double tap on the card and on the tiles of the Hue screen, alignment of the switches, the right edge of the Hue screen (it was clipped by about 10px in a 400px wide iframe on a desktop, cause unknown).
-- [ ] Real Scene Presets in the Hue screen (the integration is not in the testing instance).
+- [ ] Real Scene Presets in the Hue screen - activate one and check the lights (the loading and the data of the action are verified, #37).
 - [ ] Deprecated `onClickAction: more-info` with `onClickData: media_player.x` opens more-info of the entity from the action.
 - [ ] API with `isVisible: false`: `#hue_card:<apiId>_openHueScreen` and `hue_card.<apiId>_openHueScreen()`, then the back button.
 - [ ] `theme: default` in dark mode with a custom global theme.

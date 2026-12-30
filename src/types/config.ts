@@ -10,7 +10,7 @@ import { HueLikeLightCardEntityConfigInterface, HueLikeLightCardConfigInterface,
 import { CardActions } from './card-actions';
 import { HueStyle } from './hue-style';
 import { HassSearchLightsResult, HassWsClient } from '../core/hass-ws-client';
-import { LightingData, PresetConfig } from './types-hue-preset';
+import { LightingData, PresetConfig, PresetTargets } from './types-hue-preset';
 import { MaybeArray } from './types-helpers';
 import { Action2, Func2 } from './functions';
 import { ConsoleLogger } from '../core/console-logger';
@@ -338,7 +338,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
      * @returns List of unique entity identifiers
      */
     public getEntities(): HueLikeLightCardEntityConfigCollection {
-        const result = this._expandedEntities?.slice() ?? this.getConfiguredEntities();
+        const result = this.getDirectEntities();
 
         this._floorEntities && this._floorEntities.forEach(e => {
             result.push(new HueLikeLightCardEntityConfig(e));
@@ -472,6 +472,14 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
 
     /** Entities from the `entity` and `entities` options with groups replaced by their lights (only with `expandGroups`). */
     private _expandedEntities?: HueLikeLightCardEntityConfig[];
+
+    /**
+     * @returns New list of the entities from the `entity` and `entities` options (with groups replaced by their lights, if `expandGroups` is set),
+     * without the entities of the floor, area and label.
+     */
+    private getDirectEntities(): HueLikeLightCardEntityConfig[] {
+        return this._expandedEntities?.slice() ?? this.getConfiguredEntities();
+    }
 
     private expandConfiguredEntities(hass: HomeAssistant) {
         const configured = this.getConfiguredEntities();
@@ -734,29 +742,24 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     }
 
     /**
-     * Get targets for preset activation based on card configuration
+     * @returns Targets for the activation of a preset - everything the card is configured with. The floor, area and label can be
+     * configured by name, but hass-scene_presets knows only their ids (an unknown one is ignored without an error).
      */
-    public getPresetTargets(): { entity_id?: string | string[], area_id?: string, floor_id?: string, label_id?: string } {
-        const targets: { entity_id?: string | string[], area_id?: string, floor_id?: string, label_id?: string } = {};
+    public getPresetTargets(): PresetTargets {
+        const targets: PresetTargets = {};
 
+        const entities = new HueLikeLightCardEntityConfigCollection(this.getDirectEntities());
+        if (entities.length) {
+            targets.entity_id = entities.getIdList();
+        }
+        if (this.floor) {
+            targets.floor_id = HassWsClient.slugify(this.floor);
+        }
         if (this.area) {
-            targets.area_id = this.area;
+            targets.area_id = HassWsClient.slugify(this.area);
         }
-        else if (this.floor) {
-            targets.floor_id = this.floor;
-        }
-        else if (this.label) {
-            targets.label_id = this.label;
-        }
-        else {
-            // Use entities
-            const entities = this.getEntities().getIdList();
-            if (entities.length === 1) {
-                targets.entity_id = entities[0];
-            }
-            else if (entities.length > 1) {
-                targets.entity_id = entities;
-            }
+        if (this.label) {
+            targets.label_id = HassWsClient.slugify(this.label);
         }
 
         return targets;
