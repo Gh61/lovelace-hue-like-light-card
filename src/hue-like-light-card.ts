@@ -276,6 +276,17 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         box-shadow:${unsafeCSS(ViewUtils.getHueVar('box-shadow'))}, ${unsafeCSS(Consts.HueShadow)};
         border:none;
     }
+    ha-card.hidden-card
+    {
+        opacity: 0.5;
+    }
+    .preview-caption
+    {
+        margin-bottom: 8px;
+        text-align: center;
+        font-size: var(--ha-font-size-s, 12px);
+        color: ${unsafeCSS(Consts.ThemeSecondaryTextColorVar)};
+    }
     ha-card div.main-info
     {
         display: flex;
@@ -485,7 +496,9 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             return html`<ha-alert alert-type="error" .title=${localize(this._hass, 'card.entitiesNotFound', '%s', notFoundIds.join(', '))}></ha-alert>`;
         }
 
-        if (!this._config.isVisible)
+        // an empty preview would look like an error
+        const isHidden = !this._config.isVisible;
+        if (isHidden && !this.isInsideHuiDialog())
             return nothing;
 
         const titleTemplate = this._config.getTitle(this._ctrl);
@@ -500,11 +513,13 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             'state-on': this._ctrl.isOn(),
             'state-off': this._ctrl.isOff(),
             'state-unavailable': this._ctrl.isUnavailable(),
+            'hidden-card': isHidden,
             [ViewUtils.HueBordersClass]: this._config.hueStyle.borders,
             [ViewUtils.HueControlsClass]: this._config.hueStyle.controls
         };
 
-        return html`<ha-card class="${classMap(cardClass)}">
+        return html`${isHidden ? this.renderPreviewCaption(localize(this._hass, 'editor.summary.hidden')) : nothing}
+        <ha-card class="${classMap(cardClass)}">
             <div class="main-info">
                 <div class="tap-area" @action=${this.handleAction} .actionHandler=${gestureActions(this._config.actions.hasDoubleTap)}>
                 <ha-icon icon="${this._config.icon || this._ctrl.getIcon()}"></ha-icon>
@@ -518,6 +533,11 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             </div>
             ${ViewUtils.createSlider(this._ctrl, this._config, this.onChangeHandler, this._sliderSession)}
         </ha-card>`;
+    }
+
+    /** Text above the preview in a dialog of HA. */
+    private renderPreviewCaption(text: string) {
+        return html`<div class="preview-caption">${text}</div>`;
     }
 
     public override connectedCallback(): void {

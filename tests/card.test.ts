@@ -110,6 +110,22 @@ describe('Card', () => {
         card.remove();
     });
 
+    it('should show a hidden card only in the preview of a HA dialog', async () => {
+        for (const [hostName, isShown] of [['hui-view', false], ['hui-dialog-edit-card', true]] as const) {
+            const card = new HueLikeLightCard();
+            card.setConfig({ type: 'custom:' + Consts.CardElementName, entity: 'light.test', isVisible: false, scenes: [] });
+            card.hass = { ...hassMockup, themes: { default_theme: 'default', themes: {} } } as unknown as HomeAssistant;
+            const host = document.createElement(hostName);
+            host.attachShadow({ mode: 'open' }).appendChild(card);
+            document.body.appendChild(host);
+            await card.updateComplete;
+
+            expect(card.renderRoot.querySelector('ha-card.hidden-card') != null).toBe(isShown);
+            expect(card.renderRoot.querySelector('.preview-caption') != null).toBe(isShown);
+            host.remove();
+        }
+    });
+
     // an unhandled rejection fails the test
     it('should show an error of the asynchronous initialization', async () => {
         const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
