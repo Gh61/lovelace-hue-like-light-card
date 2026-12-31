@@ -50,35 +50,27 @@ export class CardPicker {
      * @returns config with the light. A group is replaced by its lights, but still turns them on and off at once.
      */
     private static getEntityConfig(hass: HomeAssistant, entityId: string): LovelaceCardConfig {
-        const config = { type: CardPicker.CardType, entity: entityId };
+        const config = { type: CardPicker.CardType, entity: entityId, expandGroups: true };
         return CardPicker.isExpandable(hass, entityId)
-            ? { ...config, expandGroups: true, groupEntity: entityId }
+            ? { ...config, groupEntity: entityId }
             : config;
     }
 
     /**
      * An area often contains a group (e.g. a Hue room) together with its lights - the group is replaced by them, so the card doesn't
-     * show it as another light. A group with all the lights of the area turns them on and off at once.
-     * @returns config with the area. The groups are kept when any of them has lights from other areas, those would be added to the card.
+     * show it as another light.
+     * @returns config with the area. A group with all the lights of the card turns them on and off at once.
      */
     private static getAreaConfig(hass: HomeAssistant, area: string): LovelaceCardConfig {
-        const config = { type: CardPicker.CardType, area };
+        const config = { type: CardPicker.CardType, area, expandGroups: true };
 
         const areaLights = Object.keys(hass.entities)
             .filter(id => computeDomain(id) === 'light' && CardPicker.getArea(hass, id) === area);
-        const groups = areaLights.filter(id => CardPicker.isExpandable(hass, id));
-        if (!groups.length)
-            return config;
-
         const lights = removeDuplicates(areaLights.flatMap(id => CardPicker.getGroupLights(hass, id)));
-        const isFromOtherArea = (id: string) => (CardPicker.getArea(hass, id) ?? area) !== area;
-        if (lights.some(isFromOtherArea))
-            return config;
-
-        const groupEntity = groups.find(id => CardPicker.getGroupLights(hass, id).length === lights.length);
+        const groupEntity = areaLights.find(id => CardPicker.isExpandable(hass, id) && CardPicker.getGroupLights(hass, id).length === lights.length);
         return groupEntity
-            ? { ...config, expandGroups: true, groupEntity }
-            : { ...config, expandGroups: true };
+            ? { ...config, groupEntity }
+            : config;
     }
 
     private static getArea(hass: HomeAssistant, entityId: string): string | undefined {
