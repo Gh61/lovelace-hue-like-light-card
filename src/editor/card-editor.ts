@@ -17,6 +17,7 @@ import { IEditorChangeEventDetail } from './editor-section';
 import { EditorSummary, SummaryPart } from './editor-summary';
 import { EditorCardSection } from './section-card';
 import { EditorLightsSection } from './section-lights';
+import { EditorStyleSection } from './section-style';
 
 declare global {
     interface HASSDomEvents {
@@ -51,6 +52,14 @@ const Sections: SectionInfo[] = [
         color: '#6917FF',
         elementName: EditorCardSection.ElementName,
         getSummary: EditorCardSection.getSummary
+    },
+    {
+        id: 'style',
+        titleKey: 'editor.section.style',
+        icon: 'mdi:palette',
+        color: '#BE00FB',
+        elementName: EditorStyleSection.ElementName,
+        getSummary: EditorStyleSection.getSummary
     }
 ];
 
