@@ -123,20 +123,4 @@ describe('HueLikeLightCardEditor', () => {
         expect(section.config).not.toBe(config);
         expect(changes).toHaveLength(0);
     });
-
-    it.each(['_cardModData', '_uixData'])('should show and change the styles hidden by %s', async dataName => {
-        const [oldStyle, newStyle] = [{ style: 'old' }, { style: 'new' }];
-        const { editor, changes } = await create({ entity: 'light.test' });
-        const data: Record<string, unknown> = { card: oldStyle, card_mod: oldStyle };
-        (editor as unknown as Record<string, unknown>)[dataName] = data;
-        editor.setConfig({ type, entity: 'light.test' });
-        await editor.updateComplete;
-
-        const section = editor.renderRoot.querySelector<EditorSection>('.content')!;
-        expect(section.config.plain.card_mod).toEqual(oldStyle);
-
-        section.dispatchEvent(new CustomEvent('editor-change', { detail: { config: section.config.with('card_mod', newStyle) } }));
-        expect(changes[0].card_mod).toEqual(newStyle);
-        expect(data[dataName === '_uixData' ? 'card_mod' : 'card']).toEqual(newStyle);
-    });
 });

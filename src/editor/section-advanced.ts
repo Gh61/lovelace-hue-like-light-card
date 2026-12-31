@@ -6,12 +6,11 @@ import { Consts } from '../types/consts';
 import { EditorConfig } from './editor-config';
 import { EditorCopy } from './editor-copy';
 import { RepositoryUrl } from './editor-element';
-import { EditorFeatures } from './editor-features';
 import { EditorSection } from './editor-section';
 import { EditorSummary, SummaryPart } from './editor-summary';
 
 /**
- * Visibility of the card, its API and styles of card-mod.
+ * Visibility of the card and its API.
  */
 @customElement(EditorAdvancedSection.ElementName)
 export class EditorAdvancedSection extends EditorSection {
@@ -19,12 +18,10 @@ export class EditorAdvancedSection extends EditorSection {
 
     public static getSummary(hass: HomeAssistant, config: EditorConfig): SummaryPart[] {
         const apiId = config.get('apiId');
-        const hasStyles = config.get('card_mod') != null || config.get('style') != null;
 
         return EditorSummary.create([
             config.get('isVisible') === false && localize(hass, 'editor.summary.hidden'),
-            apiId && localize(hass, 'editor.summary.apiId', '%s', apiId),
-            hasStyles && EditorFeatures.hasCardMod() && localize(hass, 'editor.summary.cardMod')
+            apiId && localize(hass, 'editor.summary.apiId', '%s', apiId)
         ], localize(hass, 'editor.summary.nothingSet'));
     }
 
@@ -40,7 +37,6 @@ export class EditorAdvancedSection extends EditorSection {
                 ${apiId ? this.renderApiGuide(apiId) : html`<span>${this.text('editor.apiId.helper')}</span>`}
                 <a href=${RepositoryUrl + '#api-interface'} target="_blank" rel="noopener">${this.text('editor.apiId.documentation')}</a>
             </div>
-            ${EditorFeatures.hasCardMod() ? this.renderCardMod() : nothing}
         `;
     }
 
@@ -55,22 +51,6 @@ export class EditorAdvancedSection extends EditorSection {
             ${EditorCopy.render(this.hass, hash)}
             <span>${this.text('editor.apiId.anywhere')}</span>
             ${EditorCopy.render(this.hass, location.origin + location.pathname + hash)}
-        `;
-    }
-
-    private renderCardMod() {
-        return html`
-            ${this.renderYaml({
-        label: this.text('editor.cardMod'),
-        helper: this.text('editor.cardMod.helper'),
-        value: this.config.get('card_mod'),
-        onChange: value => this.setOption('card_mod', value)
-    })}
-            ${this.config.get('style') != null ? this.renderYaml({
-        label: this.text('editor.cardMod.old'),
-        value: this.config.get('style'),
-        onChange: value => this.setOption('style', value)
-    }) : nothing}
         `;
     }
 

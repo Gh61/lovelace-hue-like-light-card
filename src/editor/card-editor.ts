@@ -10,7 +10,6 @@ import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
 import { Consts } from '../types/consts';
 import { Action, Func2 } from '../types/functions';
-import { EditorCardMod } from './editor-card-mod';
 import { EditorConfig } from './editor-config';
 import { EditorDeprecated } from './editor-deprecated';
 import { LocalizeKey } from './editor-element';
@@ -142,13 +141,12 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
     /** Must not throw - HA would replace the editor by its code editor. */
     public setConfig(config: LovelaceCardConfig): void {
         if (config !== this._config?.plain) {
-            this._config = new EditorConfig(EditorCardMod.restore(this, config));
+            this._config = new EditorConfig(config);
         }
     }
 
     private changeConfig(config: LovelaceCardConfig): void {
         this._config = new EditorConfig(config);
-        EditorCardMod.store(this, config);
         // a copy, HA changes the config from the event
         fireEvent(this, 'config-changed', { config: { ...config } });
     }

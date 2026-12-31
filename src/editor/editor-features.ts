@@ -6,18 +6,12 @@ import { Action } from '../types/functions';
  */
 export class EditorFeatures {
     private static readonly MushroomSliderName = 'mushroom-slider';
-    /** card-mod and its successor UI eXtension, both read the `card_mod` option. */
-    private static readonly CardModNames = ['card-mod', 'uix-node'];
 
     private static readonly _loadedCallbacks = new Set<Action>();
     private static _isWatching = false;
 
     public static hasMushroom(): boolean {
         return !!customElements.get(EditorFeatures.MushroomSliderName);
-    }
-
-    public static hasCardMod(): boolean {
-        return EditorFeatures.CardModNames.some(name => !!customElements.get(name));
     }
 
     public static hasScenePresets(hass: HomeAssistant): boolean {
@@ -40,8 +34,8 @@ export class EditorFeatures {
             return;
 
         EditorFeatures._isWatching = true;
-        [EditorFeatures.MushroomSliderName, ...EditorFeatures.CardModNames]
-            .filter(name => !customElements.get(name))
-            .forEach(name => customElements.whenDefined(name).then(() => EditorFeatures._loadedCallbacks.forEach(callback => callback())));
+        if (!EditorFeatures.hasMushroom()) {
+            customElements.whenDefined(EditorFeatures.MushroomSliderName).then(() => EditorFeatures._loadedCallbacks.forEach(callback => callback()));
+        }
     }
 }

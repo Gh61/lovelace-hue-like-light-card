@@ -29,20 +29,8 @@ describe('Editor - Advanced', () => {
         expect(tester.findAll(EditorCopy.ElementName)).toHaveLength(0);
     });
 
-    it('should offer card-mod only when it is available', async () => {
-        const config = { card_mod: { style: 'x' }, style: 'old' };
-        expect((await create(config)).findField('editor.cardMod')).toBeUndefined();
-        expect(getSummary(config)).toEqual(['Nothing set']);
-
-        customElements.define('card-mod', class extends HTMLElement { });
-        const tester = await create(config);
-        expect(tester.getField('editor.cardMod.old').value).toBe('old');
-        expect(await tester.setField('editor.cardMod', {})).toEqual({ type, style: 'old' });
-        expect(getSummary({ ...config, isVisible: false, apiId: 'x' })).toEqual(['Hidden on the dashboard', 'API ID: x', 'Card-mod styles']);
-    });
-
-    it('should change the old option of card-mod', async () => {
-        const tester = await create({ style: 'old' });
-        expect(await tester.setField('editor.cardMod.old', 'new')).toEqual({ type, style: 'new' });
+    it('should describe what is set', () => {
+        expect(getSummary({})).toEqual(['Nothing set']);
+        expect(getSummary({ isVisible: false, apiId: 'x' })).toEqual(['Hidden on the dashboard', 'API ID: x']);
     });
 });
