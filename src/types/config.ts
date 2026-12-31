@@ -2,6 +2,7 @@ import { IHassTextTemplate, ILightContainer } from './types-interface';
 import { Consts } from './consts';
 import { Color } from '../core/colors/color';
 import { ColorResolver } from '../core/colors/color-resolvers';
+import { caseInsensitiveStringCompare } from '../ha/common/string/compare';
 import { HomeAssistant } from '../ha/types';
 import { ensureEntityDomain, isEntityNotFound, removeDuplicates, tryParseEnum } from './extensions';
 import { ColorExtended } from '../core/colors/color-extended';
@@ -670,13 +671,17 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     private setLoadedScenes(hass: HomeAssistant, loadedScenes: string[]) {
         loadedScenes = this.skipMissingEntities(hass, loadedScenes, 'Scenes');
 
+        // a scene that is only not loaded yet has no name
+        const getName = (id: string) => hass.states[id]?.attributes.friendly_name ?? id;
+        const compareNames = (id1: string, id2: string) => caseInsensitiveStringCompare(getName(id1), getName(id2), hass.locale?.language);
+
         switch (this.sceneOrder) {
             case SceneOrder.NameAsc:
-                loadedScenes.sort((s1, s2) => s1.localeCompare(s2));
+                loadedScenes.sort(compareNames);
                 break;
 
             case SceneOrder.NameDesc:
-                loadedScenes.sort((s1, s2) => s2.localeCompare(s1));
+                loadedScenes.sort((s1, s2) => compareNames(s2, s1));
                 break;
         }
 

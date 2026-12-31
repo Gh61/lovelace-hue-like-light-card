@@ -54,6 +54,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - Scene Presets are always shown in the Hue Screen, before they were sometimes missing or disappeared for a while.
 - Scene Presets work also on cards with an `area`, `floor` or `label` set by its name, before a click on them did nothing. `entities` set next to them are changed too.
 - `area`, `floor` and `label` can be set by a name with special characters, e.g. `Living room (upstairs)` or `Łazienka`.
+- `sceneOrder: name-asc` and `name-desc` sort the scenes by their names, before they were sorted by their entity IDs.
 
 ## Closed issues ✅
 

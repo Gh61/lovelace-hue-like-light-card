@@ -95,7 +95,7 @@ const createHass = () => {
         [
             'light.floor_1', 'light.floor_2', 'light.living_1', 'light.living_2', 'light.party_1', 'light.no_icon',
             'scene.floor_a', 'scene.floor_b', 'scene.living_relax', 'scene.living_bright', 'scene.party', 'scene.area of light.living'
-        ].map(id => [id, { entity_id: id, state: 'on' }])
+        ].map(id => [id, { entity_id: id, state: 'on', attributes: {} }])
     );
     const hass = {
         connection: { sendMessagePromise },
@@ -233,6 +233,40 @@ describe('Config init', () => {
         const { config } = await initConfig({ floor: 'Ground Floor', sceneOrder: SceneOrder.NameAsc });
 
         expect(config.scenes.map(s => s.entity)).toStrictEqual(['scene.floor_a', 'scene.floor_b']);
+    });
+
+    it.each([
+        { sceneOrder: SceneOrder.Default, expected: ['scene.1', 'scene.2', 'scene.3', 'scene.4'] },
+        { sceneOrder: SceneOrder.NameAsc, expected: ['scene.4', 'scene.2', 'scene.1', 'scene.3'] },
+        { sceneOrder: SceneOrder.NameDesc, expected: ['scene.3', 'scene.1', 'scene.2', 'scene.4'] }
+    ])('should sort scenes by their name, not by id ($sceneOrder)', ({ sceneOrder, expected }) => {
+        const names: Record<string, string> = { 'scene.1': 'Relax', 'scene.2': 'energize', 'scene.4': 'Bright' };
+        const { hass } = createHass();
+        Object.assign(hass, {
+            states: Object.fromEntries(Object.entries(names).map(([id, name]) => [id, { attributes: { friendly_name: name } }])),
+            entities: { 'scene.3': {} } // not loaded yet - sorted by its id
+        });
+        const config = new HueLikeLightCardConfig({ entity: 'light.a', sceneOrder });
+
+        config['setLoadedScenes'](hass, ['scene.1', 'scene.2', 'scene.3', 'scene.4']);
+
+        expect(config.scenes.map(s => s.entity)).toStrictEqual(expected);
+    });
+
+    it.each([
+        { language: 'cs', expected: ['scene.1', 'scene.2'] },
+        { language: 'en', expected: ['scene.2', 'scene.1'] }
+    ])('should sort scene names by the language of the user ($language)', ({ language, expected }) => {
+        const { hass } = createHass();
+        Object.assign(hass, {
+            locale: { language },
+            states: { 'scene.1': { attributes: { friendly_name: 'Cukrárna' } }, 'scene.2': { attributes: { friendly_name: 'Čajovna' } } }
+        });
+        const config = new HueLikeLightCardConfig({ entity: 'light.a', sceneOrder: SceneOrder.NameAsc });
+
+        config['setLoadedScenes'](hass, ['scene.1', 'scene.2']);
+
+        expect(config.scenes.map(s => s.entity)).toStrictEqual(expected);
     });
 
     it('should not use group scenes when other entities are outside the group', async () => {

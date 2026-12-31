@@ -78,6 +78,12 @@ Tap and hold are now detected by Home Assistant, the same way as on its own card
 
 The switch of the card now only activates the scene. In 1.x it also turned on all `switch.*` entities of the card, even when they were not part of the scene. If you want them to turn on, add them to the scene.
 
+## Order of scenes
+
+**Who is affected:** cards with `sceneOrder: name-asc` or `name-desc`.
+
+The scenes are now sorted by their names, in 1.x they were sorted by their entity IDs. There is nothing to change in the card. If you want another order, list the scenes in `scenes`.
+
 ## Scenes that don't exist
 
 **Who is affected:** cards with a removed, renamed or disabled scene in `scenes`, `switchOnScene` or in a `scene` action.
