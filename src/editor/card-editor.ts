@@ -12,6 +12,7 @@ import { Consts } from '../types/consts';
 import { Action, Func2 } from '../types/functions';
 import { EditorCardMod } from './editor-card-mod';
 import { EditorConfig } from './editor-config';
+import { EditorDeprecated } from './editor-deprecated';
 import { LocalizeKey } from './editor-element';
 import { EditorFeatures } from './editor-features';
 import { IEditorChangeEventDetail } from './editor-section';
@@ -205,7 +206,20 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
         if (!this.hass || !this._config)
             return nothing;
 
-        return Sections.map(section => this.renderSection(section, this._config!));
+        return html`
+            ${this.renderDeprecated(this._config)}
+            ${Sections.map(section => this.renderSection(section, this._config!))}
+        `;
+    }
+
+    private renderDeprecated(config: EditorConfig) {
+        const options = EditorDeprecated.getOptions(config);
+        return options.length ? html`<ha-alert alert-type="info">
+            ${localize(this.hass, 'editor.deprecated', '%s', options.join(', '))}
+            <ha-button class="replace" appearance="plain" @click=${() => this.changeConfig(EditorDeprecated.replace(config))}>
+                ${localize(this.hass, 'editor.deprecated.replace')}
+            </ha-button>
+        </ha-alert>` : nothing;
     }
 
     private renderSection(section: SectionInfo, config: EditorConfig) {
@@ -241,6 +255,11 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
         :host {
             display: grid;
             gap: 6px;
+        }
+        .replace {
+            display: block;
+            width: fit-content;
+            margin-inline-start: -12px;
         }
         ha-expansion-panel {
             --expansion-panel-summary-padding: 2px 8px;

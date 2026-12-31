@@ -106,6 +106,14 @@ describe('HueLikeLightCardEditor', () => {
         expect(code.querySelector('.summary')!.textContent!.trim()).toBe('Invalid YAML');
     });
 
+    it('should offer to replace the deprecated options', async () => {
+        const { editor, changes } = await create({ entity: 'light.test', hueBorders: false });
+        editor.renderRoot.querySelector<HTMLElement>('ha-alert ha-button')!.click();
+        await editor.updateComplete;
+        expect(changes).toEqual([{ type, entity: 'light.test', hueStyle: { borders: false } }]);
+        expect(editor.renderRoot.querySelector('ha-alert')).toBeNull();
+    });
+
     it('should draw the sections again when another card is loaded', async () => {
         const { editor, changes } = await create({ entity: 'light.test' });
         const section = editor.renderRoot.querySelector<EditorSection>('.content')!;

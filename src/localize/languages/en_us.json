@@ -39,6 +39,8 @@
   "editor.defaultColor": "Default color",
   "editor.defaultColor.helper": "Of lights without own color",
   "editor.defaultValue": "%s (default)",
+  "editor.deprecated": "Deprecated options are used: %s. They still work.",
+  "editor.deprecated.replace": "Replace with the new options",
   "editor.description": "Description",
   "editor.description.hidden": "Hidden",
   "editor.description.show": "Show description",
