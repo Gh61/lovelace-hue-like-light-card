@@ -467,7 +467,7 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
         // load scenes as needed (scenes depend on already loaded entities):
         if (this.hasSceneProvider(SceneProvider.HaScenes)) {
             // fire&forget, no need to wait for these
-            this.tryLoadScenes(hass);
+            this._scenesLoading = this.tryLoadScenes(hass);
         }
         // end loading of scenes (the presets are loaded by the constructor)
     }
@@ -617,6 +617,13 @@ export class HueLikeLightCardConfig extends HueLikeLightCardEntityConfig impleme
     // #endregion
 
     private _scenesLoaded = false;
+    private _scenesLoading = Promise.resolve();
+
+    /** Resolved when the loading of the scenes started by `init` ends, it never rejects. */
+    public get scenesLoaded(): Promise<void> {
+        return this._scenesLoading;
+    }
+
     /**
      * Will try to load scenes from HA WS, if no scenes are configured.
      */

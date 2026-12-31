@@ -1,4 +1,4 @@
-import { css, nothing, PropertyValues, unsafeCSS } from 'lit';
+import { css, CSSResultGroup, nothing, PropertyValues, unsafeCSS } from 'lit';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit-html/directives/class-map.js';
@@ -39,6 +39,8 @@ export interface HueDialogParams {
     actionHandler: ActionHandler;
 }
 
+type SceneTileInfo = { kind: 'scene', config: SceneConfig } | { kind: 'preset', config: PresetConfig };
+
 /**
  * The Hue screen. Managed by the HA dialog manager: opened by the `show-dialog` event (`ActionHandler.openHueScreen`),
  * one instance per element name, re-shown with new params; HA owns the history (back closes the dialog).
@@ -57,7 +59,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     private readonly _headingHeight = new ElementHeight(() => this.updateStylesInner(false));
     @state()
     private _open = false;
-    private _config: HueLikeLightCardConfig;
+    protected _config: HueLikeLightCardConfig;
     private _entitiesConfig: HueLikeLightCardEntityConfigCollection;
     private _ctrl: AreaLightController;
     private _actionHandler: ActionHandler;
@@ -119,7 +121,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         return this._selectedLights.length > 0;
     }
 
-    private onLightSelected(ev: CustomEvent<ILightSelectedEventDetail>) {
+    protected onLightSelected(ev: CustomEvent<ILightSelectedEventDetail>) {
         // only hide selector if unselected the only one last selected light
         if (ev.detail.isSelected || !this.isOnlySelectedLight(ev.detail.lightContainer!)) {
             const wasOpen = this.isLightDetailOpen;
@@ -250,10 +252,24 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
      * (also while it's still open - e.g. opened for another card by the API).
      */
     public showDialog(params: HueDialogParams): void {
+        this.show(params);
+        this._history.pushRoot();
+
+        this.updateComplete.then(() => {
+            this.tryCreateBackdropAndLightDetail(true);
+            this.updateStylesInner(true);
+        });
+    }
+
+    /**
+     * Starts to show the content for the params. The styles have to be updated after it is rendered.
+     */
+    protected show(params: HueDialogParams): void {
         this.resetShow();
 
         this._config = params.config;
-        // the presets can come after the dialog is shown (loaded again here, when the loading by the card failed)
+        // the scenes and presets can come after the dialog is shown (presets are loaded again here, when the loading by the card failed)
+        this._config.scenesLoaded.then(() => this.requestUpdate());
         this._config.ensurePresetsLoaded().then(() => this.requestUpdate());
         this._entitiesConfig = params.config.getEntities();
         this._ctrl = params.lightController;
@@ -264,16 +280,10 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }, () => this._ctrl.liveUpdateMinInterval);
         this._open = true;
 
-        this._history.pushRoot();
-
         // register update delegate (include hass - we need to update the dialog)
         this._ctrl.registerOnPropertyChanged(this._elementId, this.onChangeHandler, /* includeHass: */ true);
 
         this.requestUpdate();
-        this.updateComplete.then(() => {
-            this.tryCreateBackdropAndLightDetail(true);
-            this.updateStylesInner(true);
-        });
     }
 
     /**
@@ -337,12 +347,12 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
 
     private static readonly headerMargin = 8;
     private static readonly tileGap = 10;
-    private static readonly haPadding = 24;
-    private static readonly bottomPadding = 10;
+    protected static readonly haPadding = 24;
+    protected static readonly bottomPadding = 10;
     private static readonly lightRowSpace = 185;
     private static readonly minDetailHeight = 250;
 
-    public static override get styles() {
+    public static override get styles(): CSSResultGroup {
         return [
             ViewUtils.ControlStyles,
             ViewUtils.InfoEntityStyles,
@@ -520,6 +530,26 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
     private _backdropSet = false;
     private _lightDetailElement: HueLightDetail | null = null;
 
+    /**
+     * @returns Gradient of the lights under the content, null when the browser doesn't support mask.
+     */
+    protected static createBackdrop(): HTMLElement | null {
+        const backdropElement = document.createElement('div');
+        backdropElement.id = 'hue-backdrop';
+        backdropElement.style.position = 'absolute';
+        backdropElement.style.width = '100%';
+        backdropElement.style.height = '100%';
+        backdropElement.style.borderRadius = Consts.DialogBorderRadiusVar; // same as dialog
+        backdropElement.style.background = ViewUtils.getHueVar('background');
+        backdropElement.style.transition = Consts.TransitionDefault;
+
+        const mask = 'linear-gradient(rgba(255, 255, 255, .25) 0%, transparent 70%)';
+        backdropElement.style.mask = mask;
+        backdropElement.style.webkitMask = mask;
+
+        return backdropElement.style.mask || backdropElement.style.webkitMask ? backdropElement : null;
+    }
+
     private tryCreateBackdropAndLightDetail(throwError = false) {
         // Allow gradient backdrop on dialog
         if (!this._backdropSet || !this._lightDetailElement) {
@@ -532,22 +562,8 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             if (surface) {
 
                 if (!this._backdropSet) {
-                    const backdropElement = document.createElement('div');
-                    backdropElement.id = 'hue-backdrop';
-                    backdropElement.style.position = 'absolute';
-                    backdropElement.style.width = '100%';
-                    backdropElement.style.height = '100%';
-                    backdropElement.style.borderRadius = Consts.DialogBorderRadiusVar; // same as dialog
-                    backdropElement.style.background = ViewUtils.getHueVar('background');
-                    backdropElement.style.transition = Consts.TransitionDefault;
-
-                    const mask = 'linear-gradient(rgba(255, 255, 255, .25) 0%, transparent 70%)';
-                    backdropElement.style.mask = mask;
-                    backdropElement.style.webkitMask = mask;
-                    //backdropElement.style.zIndex = '0';
-
-                    // if the browser doesn't support mask - don't render the backdrop element
-                    if (backdropElement.style.mask || backdropElement.style.webkitMask) {
+                    const backdropElement = HueDialog.createBackdrop();
+                    if (backdropElement) {
                         surface.prepend(backdropElement);
                     }
 
@@ -600,7 +616,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
      * Can't be named 'updateStyles', because HA searches for that method and calls it instead of applying theme.
      * @param withTheme Applies also the theme and the styles that depend on it - after the dialog is shown and when the themes change.
      */
-    private updateStylesInner(withTheme: boolean): void {
+    protected updateStylesInner(withTheme: boolean): void {
         const configBgColor = this._config.getHueScreenBgColor();
 
         // ## Content styles
@@ -756,8 +772,61 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         // inspiration: https://github.com/home-assistant/frontend/blob/dev/src/dialogs/more-info/ha-more-info-dialog.ts
 
         const cardTitle = this._config.getTitle(this._ctrl).resolveToString(this._ctrl.hass);
-        const mdiClose = 'mdi:close';
-        const sceneTiles: ({ kind: 'scene', config: SceneConfig } | { kind: 'preset', config: PresetConfig })[] = [];
+
+        return keyed(this._showId, this.renderFrame(this.renderHeader(cardTitle), this.renderContent(cardTitle)));
+    }
+
+    /* eslint-disable @/indent */
+    /** Element around the content. */
+    protected renderFrame(header: unknown, content: unknown): unknown {
+        return html`
+        <ha-dialog
+          class="${classMap({ 'detail-active': this.isLightDetailOpen })}"
+          .open=${this._open}
+          @closed=${(ev: Event) => this.onDialogClosed(ev)}
+        >
+          ${header}
+          ${content}
+        </ha-dialog>`;
+    }
+
+    protected renderCloseButton(): unknown {
+        return html`<ha-icon-button
+              slot="navigationIcon"
+              data-dialog="close"
+            >
+              <ha-icon
+                icon="mdi:close"
+                style="height:auto"
+              >
+              </ha-icon>
+            </ha-icon-button>`;
+    }
+
+    private renderHeader(cardTitle: string) {
+        return html`<ha-dialog-header slot="header" class="${classMap({
+            'hue-heading': true,
+            'detail-hide': true,
+            [ViewUtils.HueControlsClass]: this._config.hueScreenStyle.controls
+        })}">
+            ${this.renderCloseButton()}
+            <div
+              slot="title"
+              class="main-title"
+              .title=${cardTitle}
+            >
+              ${cardTitle}
+            </div>
+            <div slot="actionItems" class="action-items">
+              ${ViewUtils.createInfoEntity(this._ctrl.hass, this._config.infoEntity, id => this._actionHandler.showMoreInfo(id))}
+              ${ViewUtils.createSwitch(this._ctrl, this.onChangeHandler, this._config.switchOnScene)}
+            </div>
+            ${ViewUtils.createSlider(this._ctrl, this._config, this.onChangeHandler, this._sliderSession!)}
+          </ha-dialog-header>`;
+    }
+
+    private renderContent(cardTitle: string) {
+        const sceneTiles: SceneTileInfo[] = [];
         this._config.sceneProvider.forEach(provider => {
             if (provider === SceneProvider.HaScenes) {
                 sceneTiles.push(...this._config.scenes.map(sceneConfig => ({ kind: 'scene' as const, config: sceneConfig })));
@@ -767,7 +836,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             }
         });
 
-        const renderSceneTile = (tile: { kind: 'scene', config: SceneConfig } | { kind: 'preset', config: PresetConfig }) => {
+        const renderSceneTile = (tile: SceneTileInfo) => {
             if (tile.kind === 'scene') {
                 return html`<${unsafeStatic(HueDialogSceneHATile.ElementName)}
                                 .cardTitle=${cardTitle}
@@ -790,42 +859,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             return nothing;
         };
 
-        /* eslint-disable @/indent */
-        return keyed(this._showId, html`
-        <ha-dialog
-          class="${classMap({ 'detail-active': this.isLightDetailOpen })}"
-          .open=${this._open}
-          @closed=${(ev: Event) => this.onDialogClosed(ev)}
-        >
-          <ha-dialog-header slot="header" class="${classMap({
-            'hue-heading': true,
-            'detail-hide': true,
-            [ViewUtils.HueControlsClass]: this._config.hueScreenStyle.controls
-        })}">
-            <ha-icon-button
-              slot="navigationIcon"
-              data-dialog="close"
-            >
-              <ha-icon
-                icon=${mdiClose}
-                style="height:auto"
-              >
-              </ha-icon>
-            </ha-icon-button>
-            <div
-              slot="title"
-              class="main-title"
-              .title=${cardTitle}
-            >
-              ${cardTitle}
-            </div>
-            <div slot="actionItems" class="action-items">
-              ${ViewUtils.createInfoEntity(this._ctrl.hass, this._config.infoEntity, id => this._actionHandler.showMoreInfo(id))}
-              ${ViewUtils.createSwitch(this._ctrl, this.onChangeHandler, this._config.switchOnScene)}
-            </div>
-            ${ViewUtils.createSlider(this._ctrl, this._config, this.onChangeHandler, this._sliderSession!)}
-          </ha-dialog-header>
-          <div class="content" tabindex="-1">
+        return html`<div class="content" tabindex="-1">
             <div class='header detail-hide'>
                 <div class='title'>${sceneTiles.length ? localize(this._ctrl.hass, 'dialog.scenes') : nothing}</div>
             </div>
@@ -852,11 +886,9 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                             .actionHandler=${this._actionHandler}>
                         </${unsafeStatic(HueDialogLightTile.ElementName)}>`)}
             </div>
-          </div>
-        </ha-dialog>
-        `);
-        /* eslint-enable @/indent */
+          </div>`;
     }
+    /* eslint-enable @/indent */
 
     //#region updateStyles hooks
 

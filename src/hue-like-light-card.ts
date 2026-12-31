@@ -4,6 +4,7 @@ import { LovelaceCardConfig } from './ha/data/lovelace/config/card';
 import { css, html, nothing, unsafeCSS, PropertyValues } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { customElement } from 'lit/decorators.js';
+import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { ActionHandler } from './core/action-handler';
 import { ConsoleLogger } from './core/console-logger';
 import { CardPicker } from './core/card-picker';
@@ -28,7 +29,9 @@ import { ICardApi } from './types/types-api';
 import { ElementHeight } from './core/element-height';
 import { BackgroundTransition } from './core/background-transition';
 import { LiveUpdateSession } from './core/live-update-session';
+import { HueScreenPreview } from './controls/hue-screen-preview';
 import { HueLikeLightCardEditor } from './editor/card-editor';
+import { EditorState } from './editor/editor-state';
 
 const log = new ConsoleLogger('HueLikeLightCard');
 
@@ -51,6 +54,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     private readonly _cardHeight = new ElementHeight(() => this.updateStylesInner(false));
     private _themeShadow = '';
     private _themeShadowFrame: number | null = null;
+    private _plainConfig?: unknown;
     private _config?: HueLikeLightCardConfig;
     private _hass?: HomeAssistant;
     private _ctrl?: AreaLightController;
@@ -59,6 +63,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     private _actionHandler?: ActionHandler;
     private _error?: ErrorInfo;
     private _apiUnregister?: Action;
+    private _editorUnregister?: Action;
 
     public constructor() {
         super('HueLikeLightCard');
@@ -114,6 +119,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     }
 
     public setConfig(plainConfig: HueLikeLightCardConfigInterface | LovelaceCardConfig) {
+        this._plainConfig = plainConfig;
         this.catchErrors(() => {
             const oldConfig = this._config;
             this._config = new HueLikeLightCardConfig(plainConfig as HueLikeLightCardConfigInterface);
@@ -239,6 +245,11 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             root = root.host.getRootNode();
         }
         return false;
+    }
+
+    /** @returns whether the card is the preview in the visual editor with the settings of the Hue screen open. */
+    private isHueScreenEdited(): boolean {
+        return EditorState.isHueScreenOpen(this._plainConfig) && this.isInsideHuiDialog();
     }
 
     // The height of your card. Home Assistant uses this to automatically
@@ -488,12 +499,17 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
 
         // no config, ctrl or hass
         if (!this._config || !this._ctrl || !this._sliderSession || !this._hass)
-            return nothing;
+            return this._hass && this.isHueScreenEdited() ? this.renderHueScreenPreview(this._hass, HueScreenPreview.renderPlaceholder()) : nothing;
 
         // evaluated with every hass - the card shows up again when the entities appear
         const notFoundIds = [...this._ctrl.getNotFoundEntityIds(), ...this._config.getNotFoundSceneIds(this._hass)];
         if (notFoundIds.length) {
             return html`<ha-alert alert-type="error" .title=${localize(this._hass, 'card.entitiesNotFound', '%s', notFoundIds.join(', '))}></ha-alert>`;
+        }
+
+        if (this.isHueScreenEdited()) {
+            const tag = unsafeStatic(HueScreenPreview.ElementName);
+            return this.renderHueScreenPreview(this._hass, staticHtml`<${tag} .params=${this._actionHandler!.hueScreenParams}></${tag}>`);
         }
 
         // an empty preview would look like an error
@@ -535,6 +551,10 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         </ha-card>`;
     }
 
+    private renderHueScreenPreview(hass: HomeAssistant, content: unknown) {
+        return html`${this.renderPreviewCaption(localize(hass, 'card.hueScreenPreview'))}${content}`;
+    }
+
     /** Text above the preview in a dialog of HA. */
     private renderPreviewCaption(text: string) {
         return html`<div class="preview-caption">${text}</div>`;
@@ -569,6 +589,8 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             this._ctrl.registerOnPropertyChanged(this._elementId, this.onChangeHandler);
         }
 
+        this._editorUnregister ??= EditorState.onChanged(() => this.requestUpdate());
+
         // API - the ID belongs to the card on the dashboard; in a HUI dialog (adding or editing a card, ...), the card is only a preview
         if (this._config?.apiId && !this._apiUnregister && !this.isInsideHuiDialog()) {
             this._apiUnregister = HueApiProvider.registerCard(this._config.apiId, this);
@@ -578,6 +600,8 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     private destroyListeners() {
         this.unregisterCtrlListener();
         this._sliderSession?.stop();
+        this._editorUnregister?.();
+        this._editorUnregister = undefined;
         // API
         if (this._apiUnregister) {
             this._apiUnregister();

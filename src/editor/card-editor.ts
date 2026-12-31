@@ -16,6 +16,7 @@ import { EditorDeprecated } from './editor-deprecated';
 import { LocalizeKey } from './editor-element';
 import { EditorFeatures } from './editor-features';
 import { IEditorChangeEventDetail } from './editor-section';
+import { EditorState } from './editor-state';
 import { EditorSummary, SummaryPart } from './editor-summary';
 import { EditorAdvancedSection } from './section-advanced';
 import { EditorCardSection } from './section-card';
@@ -42,6 +43,7 @@ interface SectionInfo {
     isIndependent?: boolean;
 }
 
+const HueScreenId = 'hue-screen';
 const YamlSectionId = 'yaml';
 
 const Sections: SectionInfo[] = [
@@ -67,7 +69,7 @@ const Sections: SectionInfo[] = [
         getSummary: EditorStyleSection.getSummary
     },
     {
-        id: 'hue-screen',
+        id: HueScreenId,
         titleKey: 'editor.section.hueScreen',
         icon: 'mdi:cellphone',
         elementName: EditorHueScreenSection.ElementName,
@@ -141,11 +143,20 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
     public setConfig(config: LovelaceCardConfig): void {
         if (config !== this._config?.plain) {
             this._config = new EditorConfig(config);
+            this.updateState();
+        }
+    }
+
+    /** Must be called before HA creates the preview for a new config. */
+    private updateState(): void {
+        if (this._config) {
+            EditorState.set(this._config.plain, this._openSections.has(HueScreenId));
         }
     }
 
     private changeConfig(config: LovelaceCardConfig): void {
         this._config = new EditorConfig(config);
+        this.updateState();
         // a copy, HA changes the config from the event
         fireEvent(this, 'config-changed', { config: { ...config } });
     }
@@ -175,6 +186,7 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
             this._followedSection = undefined;
         }
         this._openSections = openSections;
+        this.updateState();
     }
 
     /** The panel is animated only when it is closed by its header, a change of `expanded` closes it at once and the dialog jumps (HA 2026.12.3). */
@@ -205,6 +217,7 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
 
     public override connectedCallback(): void {
         super.connectedCallback();
+        this.updateState();
         this._stopWatchingFeatures = EditorFeatures.onLoaded(() => {
             // a new object, so that also the sections are drawn again
             this._config = this._config && new EditorConfig(this._config.plain);
@@ -213,6 +226,7 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
 
     public override disconnectedCallback(): void {
         super.disconnectedCallback();
+        EditorState.clear();
         this._stopWatchingFeatures?.();
         this._stopWatchingFeatures = undefined;
     }

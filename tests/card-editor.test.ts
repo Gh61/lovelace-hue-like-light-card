@@ -1,7 +1,11 @@
+import { HomeAssistant } from '../src/ha/types';
+import { HueDialogLightTile } from '../src/controls/dialog-light-tile';
+import { HueScreenPreview } from '../src/controls/hue-screen-preview';
 import { LovelaceCardConfig } from '../src/ha/data/lovelace/config/card';
 import { HueLikeLightCard } from '../src/hue-like-light-card';
 import { EditorSection } from '../src/editor/editor-section';
 import { OptionParsers } from '../src/editor/option-parsers';
+import { EditorState } from '../src/editor/editor-state';
 import { HueLikeLightCardEditor } from '../src/editor/card-editor';
 import './mockup-ha-elements';
 import { editorHass } from './mockup-editor';
@@ -45,6 +49,60 @@ describe('HueLikeLightCardEditor', () => {
 
         expect(changes).toEqual([config]);
         expect(changes[0]).not.toBe(config);
+    });
+
+    it('should show the Hue Screen in the preview while its section is open', async () => {
+        const createCard = (config: Record<string, unknown>, hostName = 'hui-dialog-edit-card') => {
+            const card = new HueLikeLightCard();
+            card.setConfig({ type, scenes: [], ...config });
+            card.hass = { ...editorHass, themes: { default_theme: 'default', themes: {} } } as HomeAssistant;
+            const host = document.createElement(hostName);
+            host.attachShadow({ mode: 'open' }).appendChild(card);
+            document.body.appendChild(host);
+            return card;
+        };
+        const cards = [createCard({ entity: 'light.test' }), createCard({ entity: 'light.test', title: 'Other' }), createCard({ entity: 'light.test' }, 'hui-view')];
+        const getPreviews = async () => {
+            await Promise.all(cards.map(card => card.updateComplete));
+            return cards.map(card => card.renderRoot.querySelector<HueScreenPreview>(HueScreenPreview.ElementName));
+        };
+
+        const { editor } = await create({ scenes: [], entity: 'light.test' });
+        expect(await getPreviews()).toEqual([null, null, null]);
+
+        const panel = getPanels(editor).find(p => p.id === 'hue-screen')!;
+        await setExpanded(editor, panel, true);
+        const previews = await getPreviews();
+        expect(previews.map(preview => preview != null)).toEqual([true, false, false]);
+
+        const loading = createCard({ entity: 'light.test', scenes: undefined }); // the scenes have to be loaded
+        EditorState.set({ type, entity: 'light.test' }, true);
+        await loading.updateComplete;
+        expect(loading.renderRoot.querySelector('.preview-caption + div')).not.toBeNull();
+
+        await previews[0]!.updateComplete;
+        const root = previews[0]!.renderRoot;
+        expect(root.querySelector('ha-dialog, ha-icon-button')).toBeNull();
+        expect(root.querySelector('.surface > .hue-heading ha-switch')).not.toBeNull();
+        const light = root.querySelector<HueDialogLightTile>(HueDialogLightTile.ElementName)!;
+        await light.updateComplete;
+        light['tileClicked']();
+        expect(light.isSelected).toBe(false);
+
+        // moved in the page
+        const preview = previews[0]!;
+        const isRegistered = () => preview['_elementId'] in preview['_ctrl']['_propertyChangedCallbacks'];
+        const { host } = cards[0].getRootNode() as ShadowRoot;
+        expect(isRegistered()).toBe(true);
+        host.remove();
+        expect(isRegistered()).toBe(false);
+        document.body.appendChild(host);
+        await preview.updateComplete;
+        expect(isRegistered()).toBe(true);
+
+        editor.remove();
+        expect(await getPreviews()).toEqual([null, null, null]);
+        document.body.innerHTML = '';
     });
 
     it('should not fail and not change the config for any content', async () => {

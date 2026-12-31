@@ -69,11 +69,11 @@ The state of a scene entity is the time of its last activation through Home Assi
 
 ### Visual card editor
 
-Goal: every option of the card can be set in the edit dialog of Home Assistant, except `card_mod` (card-mod hides it from the editors of all cards and keeps it in the config). `HueLikeLightCard.getConfigElement()` returns the editor (`src/editor/card-editor.ts`), the card itself knows nothing else about it.
+Goal: every option of the card can be set in the edit dialog of Home Assistant, except `card_mod` (card-mod hides it from the editors of all cards and keeps it in the config). `HueLikeLightCard.getConfigElement()` returns the editor (`src/editor/card-editor.ts`), the card itself only reads what the preview should show.
 
 - Sections: Lights, Card, Style and colors, Hue Screen, Interactions, Advanced, YAML code. Each one is an element derived from `EditorSection` and an item of the list in `card-editor.ts`.
 - The editor changes only what the user changes: defaults are not written, unknown options and invalid values stay in the config until they are replaced.
 - What the card accepts is decided by `HueLikeLightCardConfig`, the parsers in `option-parsers.ts` follow it and let it check the value where possible.
 - Only what can be used is offered (Mushroom slider, Scene Presets). A set Mushroom slider or Scene Presets that can't be used, unknown options and invalid values are listed in the section YAML code (`EditorProblems`).
 - Deprecated options are shown in the fields that replace them and can be replaced by one button (`EditorDeprecated`).
-- The section Hue Screen opens the real Hue Screen over the edit dialog, the preview shows only the card.
+- While the section Hue Screen is open, the preview shows the Hue Screen (`HueScreenPreview`, a `HueDialog` without the dialog and the light detail). The card learns about it from `EditorState`. A hidden card is dimmed in the preview.

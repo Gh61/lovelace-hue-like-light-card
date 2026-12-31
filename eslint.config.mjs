@@ -48,6 +48,10 @@ export default [{
                 "_loadedIcons",
                 "_sharedPresets",
                 "_cachedThemes",
+                "_editedConfig",
+                "_isHueScreenOpen",
+                "_lastHeight",
+                "_listeners",
             ],
 
             allowAfterThis: true,

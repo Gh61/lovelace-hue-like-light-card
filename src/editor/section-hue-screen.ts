@@ -1,16 +1,10 @@
 import { css, CSSResultGroup, nothing, PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
-import { ActionHandler } from '../core/action-handler';
-import { AreaLightController } from '../core/area-light-controller';
-import { ConsoleLogger } from '../core/console-logger';
-import { HueDialog } from '../controls/dialog';
-import { HASSDomEvent } from '../ha/common/dom/fire_event';
 import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
-import { HueLikeLightCardConfig } from '../types/config';
 import { Consts } from '../types/consts';
-import { HueLikeLightCardConfigInterface, SceneOrder, SceneProvider } from '../types/types-config';
+import { SceneOrder, SceneProvider } from '../types/types-config';
 import { EditorColor } from './editor-color';
 import { EditorConfig } from './editor-config';
 import { LocalizeKey } from './editor-element';
@@ -21,8 +15,6 @@ import { IItemsChangeEventDetail } from './editor-item-list';
 import { EditorSceneList } from './editor-scene-list';
 import { EditorSection } from './editor-section';
 import { EditorSummary, SummaryPart } from './editor-summary';
-
-const log = new ConsoleLogger('EditorHueScreenSection');
 
 type ScenesMode = 'auto' | 'own' | 'none';
 
@@ -47,14 +39,8 @@ export class EditorHueScreenSection extends EditorSection {
     @state()
     private _isLookOpen = false;
 
-    @state()
-    private _hasOpenFailed = false;
-
     /** Own list to return to, as long as the editor is open. */
     private _lastScenes?: unknown[];
-
-    /** Lights of the opened Hue Screen. */
-    private _ctrl?: AreaLightController;
 
     public static getSummary(hass: HomeAssistant, config: EditorConfig): SummaryPart[] {
         const providers = EditorHueScreenSection.getProviders(config);
@@ -96,34 +82,11 @@ export class EditorHueScreenSection extends EditorSection {
         return config.get('sceneProvider') ?? Providers.ha;
     }
 
-    public override connectedCallback(): void {
-        super.connectedCallback();
-        window.addEventListener('dialog-closed', this._onDialogClosed);
-    }
-
-    public override disconnectedCallback(): void {
-        super.disconnectedCallback();
-        window.removeEventListener('dialog-closed', this._onDialogClosed);
-        this._ctrl = undefined;
-    }
-
-    private readonly _onDialogClosed = (ev: Event) => {
-        if ((ev as HASSDomEvent<{ dialog: string }>).detail.dialog === HueDialog.ElementName) {
-            this._ctrl = undefined;
-        }
-    };
-
     protected override willUpdate(changedProps: PropertyValues<this>): void {
         if (this.isChangedElsewhere(changedProps, 'scenes')) {
             this._isOwnList = false;
             const oldScenes = changedProps.get('config')?.get('scenes');
             this._lastScenes = oldScenes?.length ? oldScenes : this._lastScenes;
-        }
-        if (changedProps.has('config')) {
-            this._hasOpenFailed = false;
-        }
-        if (this._ctrl) {
-            this._ctrl.hass = this.hass;
         }
     }
 
@@ -157,31 +120,8 @@ export class EditorHueScreenSection extends EditorSection {
         this.setOption('sceneProvider', key === 'ha' ? undefined : isList ? providers : providers[0]);
     }
 
-    /** Opens the real Hue Screen with the edited config over the editor. */
-    private async openHueScreen(): Promise<void> {
-        this._hasOpenFailed = false;
-        try {
-            const config = new HueLikeLightCardConfig(this.config.plain as unknown as HueLikeLightCardConfigInterface);
-            await config.init(this.hass);
-
-            this._ctrl = new AreaLightController(this.hass, config.getEntities().getIdList(), config.getDefaultColor(), config.groupEntity, config.getOriginalEntityIds());
-            this._ctrl.hass = this.hass;
-            new ActionHandler(config, this._ctrl, this).openHueScreen();
-        }
-        catch (error) {
-            log.error('The Hue Screen can\'t be opened from the editor.', error);
-            this._hasOpenFailed = true; // the preview shows the error
-        }
-    }
-
     protected override render() {
         return html`
-            <div>
-                <ha-button appearance="filled" @click=${this.openHueScreen}>
-                    <ha-icon slot="start" icon="mdi:open-in-new"></ha-icon>${this.text('editor.openHueScreen')}
-                </ha-button>
-            </div>
-            ${this._hasOpenFailed ? this.renderNotice(this.text('editor.openHueScreen.failed')) : nothing}
             ${this.renderProviders()}
             ${EditorHueScreenSection.getProviders(this.config).includes(SceneProvider.HaScenes) ? this.renderScenes() : nothing}
             ${this.renderLook()}
@@ -281,9 +221,6 @@ export class EditorHueScreenSection extends EditorSection {
     }
 
     public static override styles: CSSResultGroup = [EditorSection.styles, EditorSummary.Styles, css`
-        ha-button ha-icon {
-            --mdc-icon-size: 18px;
-        }
         .expander {
             display: flex;
             align-items: center;

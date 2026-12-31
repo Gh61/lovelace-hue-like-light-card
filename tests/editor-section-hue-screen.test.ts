@@ -1,4 +1,3 @@
-import { ActionHandler } from '../src/core/action-handler';
 import { EditorConfig } from '../src/editor/editor-config';
 import { EditorSceneList } from '../src/editor/editor-scene-list';
 import { EditorHueScreenSection } from '../src/editor/section-hue-screen';
@@ -102,29 +101,12 @@ describe('Editor - Hue Screen', () => {
         expect(await tester.setField('editor.sceneRows', '2')).toEqual({ type, hueStyle: false });
     });
 
-    it('should report that the Hue Screen can not be opened', async () => {
-        jest.spyOn(console, 'error').mockImplementationOnce(() => undefined);
-        const tester = await create({ entity: 'light.test', slider: 'round' });
-        await click(tester, 'ha-button');
-        expect(tester.findAll('ha-alert')).toHaveLength(1);
-    });
-
     it('should describe the settings', () => {
         expect(getSummary({})).toEqual(['Scenes from the areas', 'Same look as the card']);
         expect(getSummary({ scenes: [], hueScreenStyle: false, sceneRows: 3, lightRows: 1 })).toEqual(['No scenes', 'Look from the theme', 'Scene rows: 3']);
         expect(getSummary({ scenes: [a, null, { entity: b }] })).toEqual(['Scenes: a, b', 'Same look as the card']);
         expect(getSummary({ sceneOrder: 'name-desc' })[0]).toBe('Scenes from the areas, Z-A');
         expect(getSummary({ sceneProvider: 'scene-presets' }, hassPresets)).toEqual(['Scene Presets', 'Same look as the card']);
-    });
-
-    it('should open the Hue Screen with the edited config', async () => {
-        const open = jest.spyOn(ActionHandler.prototype, 'openHueScreen').mockImplementation(() => undefined);
-        const tester = await create({ entity: 'light.test', title: 'Edited' });
-        await click(tester, 'ha-button');
-        expect(open).toHaveBeenCalledTimes(1);
-        expect(open.mock.contexts[0]).toMatchObject({ _config: { title: 'Edited' } });
-        expect(tester.findAll('ha-alert')).toHaveLength(0);
-        expect(tester.changes).toHaveLength(0);
     });
 
     it('should keep the config when the shown default is cleared', async () => {
