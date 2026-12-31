@@ -211,23 +211,21 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         return CardPicker.getStubConfig(hass, [...entities, ...entitiesFallback]);
     }
 
-    /*
-     * Gets or sets whether the card is in edit mode (in place editor or dialog editor). 
-     */
-    public editMode?: boolean;
-
     /**
-     * Returns actual edit mode of the card.
+     * Looks for a `hui-dialog-*` element (e.g. `hui-dialog-edit-card`) among the shadow DOM hosts around the card, at any depth
+     * (verified on HA 2026.12.3). Other dialogs and popups (e.g. `browser-mod-popup`) don't count.
+     * The `preview` property set by HA can't be used for this - it is also set on a dashboard in the edit mode.
+     * @returns whether the card is placed inside of any `hui-dialog-*` dialog of HA.
      */
-    private getEditMode() {
-        if (!this.editMode)
-            return null;
+    private isInsideHuiDialog(): boolean {
+        let root = this.getRootNode();
+        while (root instanceof ShadowRoot) {
+            if (root.host.localName.startsWith('hui-dialog-'))
+                return true;
 
-        if (this.parentElement?.tagName.toLowerCase() === 'hui-card-preview') {
-            return 'editor';
+            root = root.host.getRootNode();
         }
-
-        return 'inplace';
+        return false;
     }
 
     // The height of your card. Home Assistant uses this to automatically
@@ -538,8 +536,8 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             this._ctrl.registerOnPropertyChanged(this._elementId, this.onChangeHandler);
         }
 
-        // API
-        if (this._config?.apiId && !this._apiUnregister && this.getEditMode() !== 'editor') {
+        // API - the ID belongs to the card on the dashboard; in a HUI dialog (adding or editing a card, ...), the card is only a preview
+        if (this._config?.apiId && !this._apiUnregister && !this.isInsideHuiDialog()) {
             this._apiUnregister = HueApiProvider.registerCard(this._config.apiId, this);
         }
     }

@@ -4,6 +4,7 @@ import { GlobalLights } from '../src/core/global-lights';
 import { ViewUtils } from '../src/core/view-utils';
 import { Consts } from '../src/types/consts';
 import { ThemeHelper } from '../src/types/theme-helper';
+import { IHassWindow } from '../src/types/types-hass';
 import { hassMockup } from './mockup-hass-states';
 import './mockup-ha-elements';
 
@@ -415,5 +416,63 @@ describe('Card', () => {
 
         card.remove();
         expect(hasCardCallback('light.test_other')).toBe(false);
+    });
+
+    describe('API registration', () => {
+        const createCard = () => {
+            const card = new HueLikeLightCard();
+            card.setConfig({
+                type: 'custom:' + Consts.CardElementName,
+                entity: 'light.test',
+                apiId: 'room',
+                scenes: [] // no async config init
+            });
+            card.hass = { ...hassMockup, themes: { default_theme: 'default', themes: {} } } as unknown as HomeAssistant;
+            return card;
+        };
+
+        /** Adds the card to the page inside of nested elements with shadow DOM. */
+        const connectInside = (card: HTMLElement, ...hostNames: string[]) => {
+            const hosts = hostNames.map(name => document.createElement(name));
+            hosts.reduce<Node>((parent, host) => parent.appendChild(host).attachShadow({ mode: 'open' }), document.body).appendChild(card);
+            return hosts[0];
+        };
+
+        const getApi = () => (window as IHassWindow)[Consts.ApiProviderName]?.['room_openHueScreen'];
+
+        it.each([
+            [['hui-dialog-edit-card']],
+            [['hui-dialog-edit-card', 'hui-vertical-stack-card']],
+            [['hui-dialog-create-card', 'hui-card-picker']]
+        ])('should leave the API to the card on the dashboard (preview in %j)', async hostNames => {
+            const card = createCard();
+            const dashboard = connectInside(card, 'hui-view');
+            await card.updateComplete;
+            const api = getApi();
+            expect(api).toBeDefined();
+
+            const preview = createCard();
+            const dialog = connectInside(preview, ...hostNames);
+            await expect(preview.updateComplete).resolves.toBe(true);
+            expect(preview['_apiUnregister']).toBeUndefined();
+
+            dialog.remove();
+            expect(getApi()).toBe(api);
+
+            dashboard.remove();
+            expect(getApi()).toBeUndefined();
+        });
+
+        it('should register a card in the edited dashboard and in a popup', async () => {
+            for (const hostName of ['hui-view', 'browser-mod-popup']) {
+                const card = createCard();
+                Object.assign(card, { preview: true, editMode: true });
+                const host = connectInside(card, hostName);
+                await card.updateComplete;
+
+                expect(getApi()).toBeDefined();
+                host.remove();
+            }
+        });
     });
 });

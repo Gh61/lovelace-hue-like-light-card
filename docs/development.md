@@ -167,7 +167,7 @@ What the card needs from Home Assistant, the newest first:
 | 2023.9 | `hass.formatEntityState`, `hass.formatEntityAttributeValue` | [frontend#17249](https://github.com/home-assistant/frontend/pull/17249) | `ViewUtils.getEntityStateText`, `core/hass-text-template.ts` | rendering of the card fails |
 | 2023.7 | event `hass-action` | [frontend#16839](https://github.com/home-assistant/frontend/pull/16839) | `core/action-handler.ts` | the HA actions do nothing |
 
-Internal parts of Home Assistant without any guarantee - check them first when a new version breaks the card: the global `<action-handler>` element, the history states of the dialog manager (`make-dialog-manager.ts`, `url-sync-mixin.ts`), the shadow root of `ha-dialog` and `_loadIcon()` / `_path` of `ha-icon`.
+Internal parts of Home Assistant without any guarantee - check them first when a new version breaks the card: the global `<action-handler>` element, the history states of the dialog manager (`make-dialog-manager.ts`, `url-sync-mixin.ts`), the shadow root of `ha-dialog`, the names `hui-dialog-*` of the dashboard dialogs (the card finds out by them that it is only a preview) and `_loadIcon()` / `_path` of `ha-icon`.
 
 Rules:
 
