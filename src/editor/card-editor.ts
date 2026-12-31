@@ -16,6 +16,7 @@ import { EditorFeatures } from './editor-features';
 import { IEditorChangeEventDetail } from './editor-section';
 import { EditorSummary, SummaryPart } from './editor-summary';
 import { EditorCardSection } from './section-card';
+import { EditorHueScreenSection } from './section-hue-screen';
 import { EditorLightsSection } from './section-lights';
 import { EditorStyleSection } from './section-style';
 
@@ -60,6 +61,14 @@ const Sections: SectionInfo[] = [
         color: '#BE00FB',
         elementName: EditorStyleSection.ElementName,
         getSummary: EditorStyleSection.getSummary
+    },
+    {
+        id: 'hue-screen',
+        titleKey: 'editor.section.hueScreen',
+        icon: 'mdi:cellphone',
+        color: '#FF00F3',
+        elementName: EditorHueScreenSection.ElementName,
+        getSummary: EditorHueScreenSection.getSummary
     }
 ];
 
