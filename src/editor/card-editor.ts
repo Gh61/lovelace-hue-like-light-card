@@ -10,11 +10,13 @@ import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
 import { Consts } from '../types/consts';
 import { Action, Func2 } from '../types/functions';
+import { EditorCardMod } from './editor-card-mod';
 import { EditorConfig } from './editor-config';
 import { LocalizeKey } from './editor-element';
 import { EditorFeatures } from './editor-features';
 import { IEditorChangeEventDetail } from './editor-section';
 import { EditorSummary, SummaryPart } from './editor-summary';
+import { EditorAdvancedSection } from './section-advanced';
 import { EditorCardSection } from './section-card';
 import { EditorHueScreenSection } from './section-hue-screen';
 import { EditorInteractionsSection } from './section-interactions';
@@ -78,6 +80,14 @@ const Sections: SectionInfo[] = [
         color: '#FF0072',
         elementName: EditorInteractionsSection.ElementName,
         getSummary: EditorInteractionsSection.getSummary
+    },
+    {
+        id: 'advanced',
+        titleKey: 'editor.section.advanced',
+        icon: 'mdi:cog',
+        color: '#FF2E21',
+        elementName: EditorAdvancedSection.ElementName,
+        getSummary: EditorAdvancedSection.getSummary
     }
 ];
 
@@ -111,12 +121,13 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
     /** Must not throw - HA would replace the editor by its code editor. */
     public setConfig(config: LovelaceCardConfig): void {
         if (config !== this._config?.plain) {
-            this._config = new EditorConfig(config);
+            this._config = new EditorConfig(EditorCardMod.restore(this, config));
         }
     }
 
     private changeConfig(config: LovelaceCardConfig): void {
         this._config = new EditorConfig(config);
+        EditorCardMod.store(this, config);
         // a copy, HA changes the config from the event
         fireEvent(this, 'config-changed', { config: { ...config } });
     }
