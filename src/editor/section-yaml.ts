@@ -104,7 +104,11 @@ export class EditorYamlSection extends EditorSection {
     }
 
     protected override render() {
-        const typeLine = `type: ${this.config.plain.type}`;
+        const { type } = this.config.plain;
+        const typeLine = `type: ${type}`;
+        // the colors of the code editor of HA
+        const coloredLine = html`<span style="color: var(--codemirror-property, #905)">type</span><span
+            style="color: var(--codemirror-def, #8DA6CE)">:</span> <span style="color: var(--codemirror-string, #07a)">${type}</span>`;
         const problems = EditorProblems.find(this.hass, this.config);
         if (this._hasType) {
             problems.unshift({ code: 'type', text: this.text('editor.problem.type') });
@@ -112,7 +116,7 @@ export class EditorYamlSection extends EditorSection {
 
         return html`
             <div class="code">
-                <div class="type">${EditorCopy.render(this.hass, typeLine, () => `${typeLine}\n${this._editor.yaml}`)}</div>
+                <div class="type">${EditorCopy.render(this.hass, typeLine, () => `${typeLine}\n${this._editor.yaml}`, coloredLine)}</div>
                 <ha-yaml-editor
                     in-dialog
                     disable-fullscreen
@@ -144,8 +148,12 @@ export class EditorYamlSection extends EditorSection {
             border-radius: 8px;
         }
         .type {
-            padding: 2px 4px 2px 10px;
-            background: var(--secondary-background-color);
+            padding: 2px 4px 2px 56px; /* behind the line numbers of the editor */
+            --hue-editor-code-size: 14px;
+            background: var(--code-editor-background-color, var(--card-background-color));
+        }
+        ha-yaml-editor {
+            --mdc-shape-small: 0; /* its rounded corners would be under the first line */
         }
         ha-alert code {
             font-family: var(--ha-font-family-code, monospace);

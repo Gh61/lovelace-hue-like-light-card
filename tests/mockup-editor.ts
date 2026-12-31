@@ -73,7 +73,7 @@ export class SectionTester<T extends EditorSection> {
 
     public findField(label: LocalizeKey): HaInput | undefined {
         const text = localize('en', label);
-        return this.findAll<HaInput>('ha-selector').find(e => e.label === text);
+        return this.findAll<HaInput>('ha-selector').find(e => (e.label ?? e.placeholder) === text);
     }
 
     public getField(label: LocalizeKey): HaInput {

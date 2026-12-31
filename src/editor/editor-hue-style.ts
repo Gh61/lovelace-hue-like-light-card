@@ -1,4 +1,4 @@
-import { css, CSSResultGroup, html, nothing, PropertyValues, TemplateResult } from 'lit';
+import { html, nothing, PropertyValues, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { LovelaceCardConfig } from '../ha/data/lovelace/config/card';
@@ -119,20 +119,14 @@ export class EditorHueStyle extends EditorSection {
         value: mode,
         onChange: value => this.setMode(value as HueStyleMode)
     })}
-            ${mode === 'custom' ? html`<div class="columns parts">
+            ${mode === 'custom' ? html`<div class="group"><div class="columns toggles">
                 ${StyleParts.map(part => this.renderToggle({
         label: this.text(`editor.hueStyle.${part}`),
         helper: this.text(`editor.hueStyle.${part}.helper`),
         checked: style[part],
         onChange: isOn => this.setPart(part, isOn)
     }))}
-            </div>` : nothing}
+            </div></div>` : nothing}
         `;
     }
-
-    public static override styles: CSSResultGroup = [EditorSection.styles, css`
-        .parts {
-            column-gap: 24px;
-        }
-    `];
 }

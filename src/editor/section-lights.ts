@@ -1,4 +1,4 @@
-import { nothing } from 'lit';
+import { css, CSSResultGroup, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { HassWsClient } from '../core/hass-ws-client';
@@ -74,8 +74,10 @@ export class EditorLightsSection extends EditorSection {
             </div>
             <h3>${this.text('editor.entities')}</h3>
             ${this.renderItems()}
-            <h3>${this.text('editor.switch')}</h3>
-            ${this.renderOptionToggle('showSwitch', this.text('editor.showSwitch'), true)}
+            <div class="switch">
+                <h3>${this.text('editor.switch')}</h3>
+                ${this.renderOptionToggle('showSwitch', this.text('editor.show'), true, { title: this.text('editor.showSwitch') })}
+            </div>
             ${this.renderSwitchSettings()}
         `;
     }
@@ -105,4 +107,15 @@ export class EditorLightsSection extends EditorSection {
             ${isVisible('switchOnScene') ? this.renderOption('switchOnScene', this.text('editor.switchOnScene'), { entity: { filter: { domain: 'scene' } } }, { helper: this.text('editor.switchOnScene.helper') }) : nothing}
         </div>`;
     }
+
+    public static override styles: CSSResultGroup = [EditorSection.styles, css`
+        .switch {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .switch h3 {
+            margin: 0;
+        }
+    `];
 }

@@ -112,6 +112,10 @@ const Sections: SectionInfo[] = [
 export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEditor {
     public static readonly ElementName = 'hue-like-light-card-editor' + Consts.ElementPostfix;
 
+    /** The animation of `ha-expansion-panel` takes 300 ms. */
+    private static readonly PanelAnimationTime = 350;
+    private static readonly CreateSectionsDelay = 500;
+
     @property({ attribute: false })
     public hass: HomeAssistant;
 
@@ -126,15 +130,15 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
     @state()
     private _sectionsWithoutSummary: ReadonlySet<string> = this._openSections;
 
-    /** The content of a section is created when it is opened for the first time and then it stays. */
+    /** The content of a section is created when it is opened for the first time, or in advance, and then it stays. */
     @state()
     private _createdSections: ReadonlySet<string> = this._openSections;
 
     @state()
     private _isCodeInvalid = false;
 
-    /** The section that should be scrolled to after the update. */
-    private _justOpened?: string;
+    /** The section opened as the last one, it is kept in the view. */
+    private _followedSection?: string;
 
     private _stopWatchingFeatures?: Action;
 
@@ -166,8 +170,36 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
         if (ev.target !== ev.currentTarget)
             return;
 
-        this._openSections = HueLikeLightCardEditor.toggleSection(this._openSections, id, ev.detail.expanded);
-        this._justOpened = ev.detail.expanded ? id : undefined;
+        const openSections = HueLikeLightCardEditor.toggleSection(this._openSections, id, ev.detail.expanded);
+        if (ev.detail.expanded) {
+            [...this._openSections].filter(other => !openSections.has(other)).forEach(other => this.collapse(other));
+            this._followedSection = id;
+        }
+        else if (this._openSections.has(id)) {
+            // a section that is being opened is set after the others are closed
+            this._followedSection = undefined;
+        }
+        this._openSections = openSections;
+    }
+
+    /** The panel is animated only when it is closed by its header, a change of `expanded` closes it at once and the dialog jumps (HA 2026.12.3). */
+    private collapse(id: string): void {
+        this.renderRoot.querySelector(`#${id}`)?.shadowRoot?.querySelector<HTMLElement>('#summary')?.click();
+    }
+
+    /** Keeps the opened section in the view while the one above it is closing. */
+    private followSection(id: string): void {
+        const end = performance.now() + HueLikeLightCardEditor.PanelAnimationTime;
+        const follow = () => {
+            if (this._followedSection !== id || !this.isConnected)
+                return;
+
+            this.renderRoot.querySelector(`#${id}`)?.scrollIntoView({ block: 'nearest' });
+            if (performance.now() < end) {
+                requestAnimationFrame(follow);
+            }
+        };
+        follow();
     }
 
     private static toggleSection(sections: ReadonlySet<string>, id: string, isOpen: boolean): ReadonlySet<string> {
@@ -190,13 +222,20 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
         this._stopWatchingFeatures = undefined;
     }
 
+    /** Fields of HA are loaded when they are used for the first time, the panel would be opened with a wrong height. */
+    protected override firstUpdated(changedProps: PropertyValues): void {
+        super.firstUpdated(changedProps);
+        setTimeout(() => {
+            const ids = Sections.filter(s => !s.isIndependent).map(s => s.id);
+            this._createdSections = new Set([...this._createdSections, ...ids]);
+        }, HueLikeLightCardEditor.CreateSectionsDelay);
+    }
+
     protected override updated(changedProps: PropertyValues): void {
         super.updated(changedProps);
 
-        // a longer section above the opened one could have been closed
-        if (this._justOpened) {
-            this.renderRoot.querySelector(`#${this._justOpened}`)?.scrollIntoView({ block: 'nearest' });
-            this._justOpened = undefined;
+        if (changedProps.has('_openSections') && this._followedSection && this._openSections.has(this._followedSection)) {
+            this.followSection(this._followedSection);
         }
     }
 
@@ -253,6 +292,7 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
         :host {
             display: grid;
             gap: 6px;
+            --hue-editor-header-background: var(--input-fill-color, transparent);
         }
         .replace {
             display: block;
@@ -263,10 +303,21 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
             --expansion-panel-summary-padding: 2px 8px;
             --expansion-panel-content-padding: 0;
             min-width: 0;
+            /* the panel fills the header only when it is focused, with square corners - filled below instead */
+            --input-fill-color: transparent;
+        }
+        ha-expansion-panel::part(summary) {
+            border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg));
+            transition: background-color 0.3s;
+        }
+        ha-expansion-panel::part(summary):focus,
+        ha-expansion-panel[expanded]::part(summary) {
+            background-color: var(--hue-editor-header-background);
         }
         /* a padding of the panel would stay visible in a collapsed section */
         .content {
-            padding: 0 10px 10px;
+            padding: 10px;
+            --input-fill-color: var(--hue-editor-header-background);
         }
         .icon {
             display: grid;

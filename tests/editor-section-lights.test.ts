@@ -59,7 +59,7 @@ class ListTester {
     }
 
     public getField(label: string) {
-        return [...this.root.querySelectorAll<HTMLElement & { label: string }>('ha-selector')].find(e => e.label === label);
+        return [...this.root.querySelectorAll<HTMLElement & { label: string, placeholder: string }>('ha-selector')].find(e => (e.label ?? e.placeholder) === label);
     }
 
     private dispatchValue(label: string, value: unknown) {

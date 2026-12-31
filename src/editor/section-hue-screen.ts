@@ -255,7 +255,7 @@ export class EditorHueScreenSection extends EditorSection {
         const hasHueColors = EditorHueStyle.getStyle(this.config, 'hueScreenStyle').colors;
         const themeColor = EditorColor.getThemeColor(this.hass);
 
-        return html`<div class="look">
+        return html`<div class="group">
             ${EditorHueStyle.render(this.hass, this.config, 'hueScreenStyle', config => this.changeConfig(config))}
             ${EditorColor.render(this.hass, {
         label: this.text('editor.hueScreenBgColor'),
@@ -311,13 +311,6 @@ export class EditorHueScreenSection extends EditorSection {
         }
         .expander[aria-expanded=true] ha-icon {
             transform: rotate(180deg);
-        }
-        .look {
-            display: grid;
-            gap: 8px;
-            padding: 8px;
-            border-radius: 8px;
-            background: var(--secondary-background-color);
         }
     `];
 }

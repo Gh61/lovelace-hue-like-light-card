@@ -88,8 +88,9 @@ export class EditorCardSection extends EditorSection {
                 ${this.renderOption('icon', this.text('editor.icon'), { icon: { placeholder: this._autoContent.icon } })}
                 ${this.renderIconSize()}
             </div>
-            ${this.renderOption('infoEntity', this.text('editor.infoEntity'), { entity: {} }, { helper: this.text('editor.infoEntity.helper') })}
             ${this.renderSlider()}
+            <hr>
+            ${this.renderOption('infoEntity', this.text('editor.infoEntity'), { entity: {} }, { helper: this.text('editor.infoEntity.helper') })}
         `;
     }
 
@@ -101,11 +102,14 @@ export class EditorCardSection extends EditorSection {
 
         return html`<div class="description">
             ${this.renderOption('description', this.text('editor.description'), { text: {} }, { placeholder, disabled: isHidden })}
-            <ha-switch
-                .checked=${!isHidden}
-                .title=${this.text('editor.description.show')}
-                @change=${() => this.setOption('description', isHidden ? undefined : false)}
-            ></ha-switch>
+            <div class="show">
+                <span class="helper">${this.text('editor.show')}</span>
+                <ha-switch
+                    .checked=${!isHidden}
+                    .title=${this.text('editor.description.show')}
+                    @change=${() => this.setOption('description', isHidden ? undefined : false)}
+                ></ha-switch>
+            </div>
         </div>`;
     }
 
@@ -146,11 +150,11 @@ export class EditorCardSection extends EditorSection {
         });
 
         return html`
-            ${choice}
+            <div class="separated">${choice}</div>
             ${isUnavailable ? this.renderUnavailable('slider', this.text('editor.slider.unavailable')) : nothing}
-            <div class="toggles">
-                ${this.renderOptionToggle('allowZero', this.text('editor.allowZero'), false, { isInline: true, disabled: slider === SliderType.None })}
-                ${this.renderOptionToggle('liveUpdate', this.text('editor.liveUpdate'), true, { isInline: true })}
+            <div class="columns toggles">
+                ${this.renderOptionToggle('allowZero', this.text('editor.allowZero'), false, { disabled: slider === SliderType.None })}
+                ${this.renderOptionToggle('liveUpdate', this.text('editor.liveUpdate'), true)}
             </div>
         `;
     }
@@ -165,6 +169,11 @@ export class EditorCardSection extends EditorSection {
         }
         .description ha-selector {
             flex: 1;
+        }
+        .show {
+            display: grid;
+            gap: 2px;
+            justify-items: center;
         }
         `
     ];

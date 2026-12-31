@@ -1,5 +1,4 @@
 import { css, CSSResultGroup, html, LitElement, nothing, TemplateResult } from 'lit';
-import { classMap } from 'lit-html/directives/class-map.js';
 import { property, state } from 'lit/decorators.js';
 import { keyed } from '../directives/keyed';
 import { Selector } from '../ha/data/selector';
@@ -30,8 +29,8 @@ export interface EditorToggle {
     helper?: string;
     checked: boolean;
     disabled?: boolean;
-    /** The label is right behind the switch, more toggles fit in one row. */
-    isInline?: boolean;
+    /** Full description for a short label. */
+    title?: string;
     onChange: Action1<boolean>;
 }
 
@@ -94,18 +93,24 @@ export abstract class EditorElement extends LitElement {
             field.onChange(value === '' || value === null ? undefined : value);
         };
 
-        return html`${keyed(this._fieldResets[field.label ?? ''], html`<ha-selector
+        // the entity picker has its label above, the other fields inside
+        const isEntity = 'entity' in field.selector;
+        const selector = keyed(this._fieldResets[field.label ?? ''], html`<ha-selector
             .hass=${this.hass}
             .selector=${field.selector}
-            .label=${field.label}
+            .label=${isEntity ? undefined : field.label}
             .helper=${field.helper}
-            .placeholder=${field.placeholder}
+            .placeholder=${isEntity ? field.label : field.placeholder}
             .value=${field.value}
             .disabled=${!!field.disabled}
             .required=${false}
             .context=${field.context}
             @value-changed=${onValueChanged}
-        ></ha-selector>`)}`;
+        ></ha-selector>`);
+
+        return isEntity
+            ? html`<div>${field.value ? html`<div class="entity-label">${field.label}</div>` : nothing}${selector}</div>`
+            : html`${selector}`;
     }
 
     protected renderToggle(toggle: EditorToggle): TemplateResult {
@@ -115,9 +120,9 @@ export abstract class EditorElement extends LitElement {
         };
 
         return html`<ha-switch
-            class=${classMap({ 'inline': !!toggle.isInline })}
             .checked=${toggle.checked}
             .disabled=${!!toggle.disabled}
+            title=${toggle.title ?? nothing}
             @change=${onChange}
         >${toggle.label}${toggle.helper ? html`<span class="helper">${toggle.helper}</span>` : nothing}</ha-switch>`;
     }
@@ -202,10 +207,38 @@ export abstract class EditorElement extends LitElement {
                 grid-template-columns: minmax(0, 1fr);
             }
         }
-        .toggles {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px 20px;
+        .columns.toggles {
+            column-gap: 24px;
+        }
+        .separated {
+            margin-top: 12px;
+        }
+        hr {
+            width: 100%;
+            margin: 4px 0;
+            border: none;
+            border-top: 1px solid var(--divider-color);
+        }
+        /* a group inside of another one has the other background */
+        .group {
+            display: grid;
+            gap: 8px;
+            padding: 8px;
+            border-radius: 8px;
+            background: var(--hue-editor-group-background, var(--secondary-background-color));
+        }
+        .group > * {
+            --hue-editor-group-background: var(--card-background-color);
+        }
+        /* looks as the upper part of the field, under its rounded corners */
+        .entity-label {
+            margin-bottom: -4px;
+            padding: 6px 16px 4px;
+            border-radius: var(--ha-border-radius-sm, 4px) var(--ha-border-radius-sm, 4px) 0 0;
+            background: var(--ha-color-form-background);
+            font-size: var(--ha-font-size-s, 12px);
+            line-height: 1.2;
+            color: var(--secondary-text-color);
         }
         .helper {
             display: block;
@@ -235,13 +268,6 @@ export abstract class EditorElement extends LitElement {
             line-height: inherit;
             margin-inline-start: 0;
             margin-inline-end: 8px;
-        }
-        ha-switch.inline::part(base) {
-            flex-direction: row;
-        }
-        ha-switch.inline::part(label) {
-            margin-inline-start: 8px;
-            margin-inline-end: 0;
         }
     `;
 }

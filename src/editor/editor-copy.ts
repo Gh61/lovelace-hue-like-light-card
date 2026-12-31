@@ -25,9 +25,13 @@ export class EditorCopy extends LitElement {
     @property({ attribute: false })
     public hass: HomeAssistant;
 
-    /** The shown code. */
+    /** The code to copy. */
     @property()
     public code = '';
+
+    /** The shown code, when it isn't a plain text. */
+    @property({ attribute: false })
+    public content?: TemplateResult;
 
     /** The copied text, when it is the whole configuration and not only the shown code. */
     @property({ attribute: false })
@@ -36,9 +40,9 @@ export class EditorCopy extends LitElement {
     @query('.content')
     private _content: HTMLElement;
 
-    public static render(hass: HomeAssistant, code: string, getText?: Func<string>): TemplateResult {
+    public static render(hass: HomeAssistant, code: string, getText?: Func<string>, content?: TemplateResult): TemplateResult {
         const tag = unsafeStatic(EditorCopy.ElementName);
-        return staticHtml`<${tag} .hass=${hass} .code=${code} .getText=${getText}></${tag}>`;
+        return staticHtml`<${tag} .hass=${hass} .code=${code} .getText=${getText} .content=${content}></${tag}>`;
     }
 
     private async copy(): Promise<void> {
@@ -51,7 +55,7 @@ export class EditorCopy extends LitElement {
         const label = this.getText ? localize(this.hass, 'editor.yaml.copy') : this.hass.localize('ui.common.copy');
         return html`
             <div class="content">
-                <code>${this.code}</code>
+                <code>${this.content ?? this.code}</code>
                 <ha-icon-button .label=${label} title=${label} @click=${this.copy}><ha-icon icon="mdi:content-copy"></ha-icon></ha-icon-button>
             </div>
         `;
@@ -72,7 +76,7 @@ export class EditorCopy extends LitElement {
             min-width: 0;
             overflow-wrap: anywhere;
             font-family: var(--ha-font-family-code, monospace);
-            font-size: 12px;
+            font-size: var(--hue-editor-code-size, 12px);
         }
         ha-icon-button {
             --ha-icon-button-size: 32px;

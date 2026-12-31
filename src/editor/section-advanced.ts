@@ -33,7 +33,7 @@ export class EditorAdvancedSection extends EditorSection {
             ${this.renderOptionToggle('isVisible', this.text('editor.isVisible'), true, { helper: this.text('editor.isVisible.helper') })}
             ${this.renderOption('apiId', this.text('editor.apiId'), { text: {} }, { placeholder: 'living_room' })}
             ${isUseless ? this.renderNotice(this.text('editor.isVisible.useless')) : nothing}
-            <div class="guide">
+            <div class="group guide">
                 ${apiId ? this.renderApiGuide(apiId) : html`<span>${this.text('editor.apiId.helper')}</span>`}
                 <a href=${RepositoryUrl + '#api-interface'} target="_blank" rel="noopener">${this.text('editor.apiId.documentation')}</a>
             </div>
@@ -56,11 +56,7 @@ export class EditorAdvancedSection extends EditorSection {
 
     public static override styles: CSSResultGroup = [EditorSection.styles, EditorSummary.Styles, css`
         .guide {
-            display: grid;
             gap: 4px;
-            padding: 8px;
-            border-radius: 8px;
-            background: var(--secondary-background-color);
             font-size: var(--ha-font-size-s, 12px);
             line-height: 1.4;
         }

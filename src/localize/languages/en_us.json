@@ -185,7 +185,7 @@
   "editor.theme.helper": "Only for this card and its Hue Screen",
   "editor.title": "Title",
   "editor.yaml.copy": "Copy the whole configuration",
-  "editor.yaml.documentation": "All options on GitHub",
+  "editor.yaml.documentation": "Complete documentation",
   "editor.yaml.invalid": "The form shows the last valid configuration. A change in the form replaces this code.",
   "editor.yaml.notOptions": "Write the options as name: value.",
   "effects.candle": "Candle",
@@ -199,5 +199,6 @@
   "scenes.preset.naturalLight": "Natural light",
   "scenes.preset.nightLight": "Nightlight",
   "scenes.preset.read": "Read",
-  "scenes.preset.relax": "Relax"
+  "scenes.preset.relax": "Relax",
+  "editor.show": "show:"
 }

@@ -12,19 +12,19 @@ class ActionsTester {
     public constructor(public readonly section: SectionTester<EditorInteractionsSection>) { }
 
     private getSelectors() {
-        return this.section.findAll<HTMLElement & { label: string, value: unknown }>('ha-selector');
+        return this.section.findAll<HTMLElement & { label: string, placeholder: string, value: unknown }>('ha-selector');
     }
 
     public get labels() {
-        return this.getSelectors().map(s => s.label);
+        return this.getSelectors().map(s => s.label ?? s.placeholder);
     }
 
     public getValue(label: string) {
-        return this.getSelectors().find(s => s.label === label)!.value;
+        return this.getSelectors().find(s => (s.label ?? s.placeholder) === label)!.value;
     }
 
     public async set(label: string, value: unknown) {
-        this.getSelectors().find(s => s.label === label)!.dispatchEvent(new CustomEvent('value-changed', { detail: { value } }));
+        this.getSelectors().find(s => (s.label ?? s.placeholder) === label)!.dispatchEvent(new CustomEvent('value-changed', { detail: { value } }));
         await this.section.update();
         return this.section.changes[this.section.changes.length - 1];
     }

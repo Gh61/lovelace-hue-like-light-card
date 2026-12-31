@@ -82,10 +82,34 @@ describe('HueLikeLightCardEditor', () => {
         expect([isSummaryVisible(lights), isSummaryVisible(card)]).toEqual([true, false]);
         expect(card.querySelector('.content')).not.toBeNull();
         expect(lights.querySelector('.content')).toBe(lightsContent);
-        expect(card.scrollIntoView).toHaveBeenCalledTimes(1);
+        expect(card.scrollIntoView).toHaveBeenCalled();
 
         await setExpanded(editor, card, false);
         expect([lights.expanded, card.expanded]).toEqual([false, false]);
+    });
+
+    it('should close the other section by its header, so that it is animated', async () => {
+        const { editor } = await create({ entity: 'light.test' });
+        const [lights, card] = getPanels(editor);
+        const header = document.createElement('div');
+        header.id = 'summary';
+        header.onclick = jest.fn();
+        lights.attachShadow({ mode: 'open' }).appendChild(header);
+        await setExpanded(editor, card, true);
+        expect(header.onclick).toHaveBeenCalledTimes(1);
+    });
+
+    it('should create the content of the sections in advance, except the code', async () => {
+        jest.useFakeTimers();
+        try {
+            const { editor } = await create({ entity: 'light.test' });
+            jest.runOnlyPendingTimers();
+            await editor.updateComplete;
+            expect(getPanels(editor).map(panel => !!panel.querySelector('.content'))).toEqual([true, true, true, true, true, true, false]);
+        }
+        finally {
+            jest.useRealTimers();
+        }
     });
 
     it('should keep the code open together with another section', async () => {
