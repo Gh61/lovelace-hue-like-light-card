@@ -88,6 +88,24 @@ describe('HueLikeLightCardEditor', () => {
         expect([lights.expanded, card.expanded]).toEqual([false, false]);
     });
 
+    it('should keep the code open together with another section', async () => {
+        const { editor } = await create({ entity: 'light.test' });
+        const panels = getPanels(editor);
+        const code = panels[panels.length - 1];
+        await setExpanded(editor, code, true);
+        await setExpanded(editor, panels[1], true);
+        expect(panels.filter(panel => panel.expanded)).toEqual([panels[1], code]);
+    });
+
+    it('should show invalid code in the header', async () => {
+        const { editor } = await create({ entity: 'light.test' });
+        const code = getPanels(editor).pop()!;
+        await setExpanded(editor, code, true);
+        code.querySelector('.content')!.dispatchEvent(new CustomEvent('code-validity', { detail: { isValid: false } }));
+        await editor.updateComplete;
+        expect(code.querySelector('.summary')!.textContent!.trim()).toBe('Invalid YAML');
+    });
+
     it('should draw the sections again when another card is loaded', async () => {
         const { editor, changes } = await create({ entity: 'light.test' });
         const section = editor.renderRoot.querySelector<EditorSection>('.content')!;

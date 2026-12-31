@@ -22,6 +22,7 @@ import { EditorHueScreenSection } from './section-hue-screen';
 import { EditorInteractionsSection } from './section-interactions';
 import { EditorLightsSection } from './section-lights';
 import { EditorStyleSection } from './section-style';
+import { EditorYamlSection, ICodeValidityEventDetail } from './section-yaml';
 
 declare global {
     interface HASSDomEvents {
@@ -37,7 +38,11 @@ interface SectionInfo {
     color: string;
     elementName: string;
     getSummary: Func2<HomeAssistant, EditorConfig, SummaryPart[]>;
+    /** Can be open together with another section. */
+    isIndependent?: boolean;
 }
+
+const YamlSectionId = 'yaml';
 
 /** The colors go through the gradient of the version printed to the console (`VersionNotifier`). */
 const Sections: SectionInfo[] = [
@@ -88,6 +93,15 @@ const Sections: SectionInfo[] = [
         color: '#FF2E21',
         elementName: EditorAdvancedSection.ElementName,
         getSummary: EditorAdvancedSection.getSummary
+    },
+    {
+        id: YamlSectionId,
+        titleKey: 'editor.section.yaml',
+        icon: 'mdi:code-braces',
+        color: '#FF8B00',
+        elementName: EditorYamlSection.ElementName,
+        getSummary: EditorYamlSection.getSummary,
+        isIndependent: true
     }
 ];
 
@@ -104,17 +118,23 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
     @state()
     private _config?: EditorConfig;
 
-    /** Only one section is open at a time. */
+    /** Only one section is open at a time, except the independent ones. */
     @state()
-    private _openSection: string | null = Sections[0].id;
+    private _openSections: ReadonlySet<string> = new Set([Sections[0].id]);
 
     /** Known already at the start of the animation, so that the header changes its height together with the content. */
     @state()
-    private _sectionWithoutSummary: string | null = Sections[0].id;
+    private _sectionsWithoutSummary: ReadonlySet<string> = this._openSections;
 
     /** The content of a section is created when it is opened for the first time and then it stays. */
     @state()
-    private _createdSections: ReadonlySet<string> = new Set([Sections[0].id]);
+    private _createdSections: ReadonlySet<string> = this._openSections;
+
+    @state()
+    private _isCodeInvalid = false;
+
+    /** The section that should be scrolled to after the update. */
+    private _justOpened?: string;
 
     private _stopWatchingFeatures?: Action;
 
@@ -139,23 +159,22 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
 
         if (ev.detail.expanded) {
             this._createdSections = new Set([...this._createdSections, id]);
-            this._sectionWithoutSummary = id;
         }
-        else if (this._sectionWithoutSummary === id) {
-            this._sectionWithoutSummary = null;
-        }
+        this._sectionsWithoutSummary = HueLikeLightCardEditor.toggleSection(this._sectionsWithoutSummary, id, ev.detail.expanded);
     }
 
     private onSectionChanged(ev: CustomEvent<{ expanded: boolean }>, id: string): void {
         if (ev.target !== ev.currentTarget)
             return;
 
-        if (ev.detail.expanded) {
-            this._openSection = id;
-        }
-        else if (this._openSection === id) {
-            this._openSection = null;
-        }
+        this._openSections = HueLikeLightCardEditor.toggleSection(this._openSections, id, ev.detail.expanded);
+        this._justOpened = ev.detail.expanded ? id : undefined;
+    }
+
+    private static toggleSection(sections: ReadonlySet<string>, id: string, isOpen: boolean): ReadonlySet<string> {
+        const isIndependent = (sectionId: string) => !!Sections.find(s => s.id === sectionId)?.isIndependent;
+        const others = [...sections].filter(other => other !== id && (!isOpen || isIndependent(id) || isIndependent(other)));
+        return new Set(isOpen ? [...others, id] : others);
     }
 
     public override connectedCallback(): void {
@@ -176,8 +195,9 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
         super.updated(changedProps);
 
         // a longer section above the opened one could have been closed
-        if (changedProps.has('_openSection') && changedProps.get('_openSection') !== undefined && this._openSection) {
-            this.renderRoot.querySelector(`#${this._openSection}`)?.scrollIntoView({ block: 'nearest' });
+        if (this._justOpened) {
+            this.renderRoot.querySelector(`#${this._justOpened}`)?.scrollIntoView({ block: 'nearest' });
+            this._justOpened = undefined;
         }
     }
 
@@ -189,20 +209,21 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
     }
 
     private renderSection(section: SectionInfo, config: EditorConfig) {
-        const isOpen = this._openSection === section.id;
+        const isCodeInvalid = section.id === YamlSectionId && this._isCodeInvalid;
+        const summary = isCodeInvalid ? [{ warning: localize(this.hass, 'editor.summary.invalidCode') }] : section.getSummary(this.hass, config);
         const tag = unsafeStatic(section.elementName);
 
         return html`<ha-expansion-panel
             outlined
             id=${section.id}
             .header=${localize(this.hass, section.titleKey)}
-            .expanded=${isOpen}
+            .expanded=${this._openSections.has(section.id)}
             @expanded-will-change=${(ev: CustomEvent) => this.onSectionWillChange(ev, section.id)}
             @expanded-changed=${(ev: CustomEvent) => this.onSectionChanged(ev, section.id)}
         >
             <span slot="leading-icon" class="icon" style=${styleMap({ color: section.color })}><ha-icon icon=${section.icon}></ha-icon></span>
-            <span slot="secondary" class=${classMap({ 'summary': true, 'hidden': this._sectionWithoutSummary === section.id })}>
-                ${EditorSummary.render(this.hass, section.getSummary(this.hass, config))}
+            <span slot="secondary" class=${classMap({ 'summary': true, 'hidden': this._sectionsWithoutSummary.has(section.id) })}>
+                ${EditorSummary.render(this.hass, summary)}
             </span>
             ${this._createdSections.has(section.id)
         ? html`<${tag}
@@ -210,6 +231,7 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
                     .hass=${this.hass}
                     .config=${config}
                     @editor-change=${(ev: CustomEvent<IEditorChangeEventDetail>) => this.changeConfig(ev.detail.config)}
+                    @code-validity=${(ev: CustomEvent<ICodeValidityEventDetail>) => this._isCodeInvalid = !ev.detail.isValid}
                 ></${tag}>`
         : nothing}
         </ha-expansion-panel>`;
