@@ -1,5 +1,5 @@
 import { HomeAssistant } from './ha/types';
-import { LovelaceCard } from './ha/panels/lovelace/types';
+import { LovelaceCard, LovelaceCardEditor } from './ha/panels/lovelace/types';
 import { LovelaceCardConfig } from './ha/data/lovelace/config/card';
 import { css, html, nothing, unsafeCSS, PropertyValues } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
@@ -27,6 +27,7 @@ import { ICardApi } from './types/types-api';
 import { ElementHeight } from './core/element-height';
 import { BackgroundTransition } from './core/background-transition';
 import { LiveUpdateSession } from './core/live-update-session';
+import { HueLikeLightCardEditor } from './editor/card-editor';
 
 // Show version info in console
 VersionNotifier.toConsole();
@@ -209,6 +210,13 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
      */
     public static getStubConfig(hass: HomeAssistant, entities: string[], entitiesFallback: string[]): LovelaceCardConfig {
         return CardPicker.getStubConfig(hass, [...entities, ...entitiesFallback]);
+    }
+
+    /**
+     * Visual editor of the card shown in the HA dialog for editing a card.
+     */
+    public static getConfigElement(): LovelaceCardEditor {
+        return document.createElement(HueLikeLightCardEditor.ElementName) as HueLikeLightCardEditor;
     }
 
     /**

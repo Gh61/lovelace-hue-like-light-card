@@ -69,12 +69,9 @@ The state of a scene entity is the time of its last activation through Home Assi
 
 ### Visual card editor
 
-Goal: `HueLikeLightCard.getConfigElement()` returns an editor element (`hue-like-light-card-editor` + `Consts.ElementPostfix`) that renders HA's `<ha-form>` with a schema; `getStubConfig()` already provides the default config (`CardPicker`). Start with the entity selection (`entities`, `entity`, `area`, `floor`, `label`) and the title/icon, grow the schema later.
+Goal: every option of the card can be set in the edit dialog of Home Assistant. `HueLikeLightCard.getConfigElement()` returns the editor (`src/editor/card-editor.ts`), the card itself knows nothing else about it.
 
-What is prepared in `src/ha/` (`components/ha-form/types.ts`, `data/selector.ts`, `panels/lovelace/types.ts`, `panels/lovelace/editor/structs/{base-card-struct,action-struct}.ts`, `common/structs/{handle-errors,is-icon}.ts`): `HaFormSchema` / selector types for the schema (`{ name: "entities", selector: { entity: { domain: ["light", "switch"], multiple: true } } }`), the `LovelaceCardEditor` / `LovelaceCardConstructor` interfaces, `baseLovelaceCardConfig` + `superstruct` for validating the incoming config (`assert(config, struct)`), `handleStructError` for user-friendly validation messages, `fireEvent` for the `config-changed` event.
-
-Still needed in our code:
-- `interface ConfigChangedEvent { config; error?; guiModeAvailable? }` + `HASSDomEvents["config-changed"]` declaration (HA defines it in `hui-element-editor.ts`, a full component - not copied).
-- `<ha-form>` (and the selectors it renders, e.g. `ha-selector-entity`) are HA runtime elements loaded lazily by the dashboard editor. Other cards force-load them before rendering: `const helpers = await window.loadCardHelpers(); helpers.createCardElement({ type: "entities", entities: [] }).constructor.getConfigElement();` - isolate this HA-internals hack with the HA version comment (guidelines §6).
-- The card's config parsing (`HueLikeLightCardConfig`) must stay the single source of truth; the editor only edits the raw YAML object (`HueLikeLightCardConfigInterface`) and the preview re-parses it. Mind the camelCase option names - HA's `computeLabel` needs our own labels (localization keys `editor.*`).
-- Tests: schema, struct validation; browser test of the editor dialog on the testing dashboard.
+- Sections: Lights, Card, Style and colors, Hue Screen, Interactions, Advanced, YAML code. Each one is an element derived from `EditorSection` and an item of the list in `card-editor.ts`.
+- The editor changes only what the user changes: defaults are not written, unknown options and invalid values stay in the config until they are replaced.
+- What the card accepts is decided by `HueLikeLightCardConfig`, the parsers in `option-parsers.ts` follow it and let it check the value where possible.
+- Only what can be used is offered (Mushroom slider, Scene Presets, card-mod).
