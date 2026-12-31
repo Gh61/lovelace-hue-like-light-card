@@ -224,12 +224,11 @@ export class SceneData {
     }
 
     /**
-     * @returns icon from config or from entity settings or passed defaultIcon.
+     * @returns icon from config (empty text for no icon) or from entity settings or passed defaultIcon.
      */
     public getIcon(defaultIcon: string | null = null): string | null {
         this.ensureHass();
 
-        // if config has empty icon defined - return empty
         if (this._config.icon != null)
             return this._config.icon;
 

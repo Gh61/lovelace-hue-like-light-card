@@ -1125,7 +1125,7 @@ If you want to hide scenes completely, you can set the option to empty list <cod
     <td>no</td>
     <td>1.1.0</td>
     <td><i>Icon of scene</i> or <code>'mdi:palette'</code></td>
-    <td>Icon on scene-button</td>
+    <td>Icon on scene-button, empty text for no icon</td>
   </tr>
   <tr>
     <td><code>color</code></td>

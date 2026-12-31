@@ -48,6 +48,8 @@ describe('Editor - Hue Screen', () => {
             await tester.setField('editor.icon', undefined);
             expect(await tester.setField('editor.scenes.color', 'warm')).toEqual({ type, scenes: [{ entity: a, color: 'warm' }, { entity: b, x: 1 }] });
             expect(await tester.setField('editor.scenes.color', undefined)).toEqual({ type, scenes: [a, { entity: b, x: 1 }] });
+            expect(await tester.toggle('editor.scenes.noIcon')).toEqual({ type, scenes: [{ entity: a, icon: '' }, { entity: b, x: 1 }] });
+            expect(await tester.toggle('editor.scenes.noIcon')).toEqual({ type, scenes: [a, { entity: b, x: 1 }] });
         });
 
         it('should refuse an activation that is not an action', async () => {

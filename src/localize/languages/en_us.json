@@ -121,6 +121,7 @@
   "editor.scenes.auto": "Automatic",
   "editor.scenes.auto.helper": "Scenes from the areas of the lights",
   "editor.scenes.color": "Color",
+  "editor.scenes.noIcon": "No icon",
   "editor.scenes.none": "None",
   "editor.scenes.none.helper": "No Home Assistant scenes are shown",
   "editor.scenes.own": "Own list",
@@ -133,6 +134,7 @@
   "editor.section.lights": "Lights",
   "editor.section.style": "Style and colors",
   "editor.section.yaml": "YAML code",
+  "editor.show": "show:",
   "editor.showSwitch": "Show switch",
   "editor.slider": "Slider",
   "editor.slider.default": "Default",
@@ -199,6 +201,5 @@
   "scenes.preset.naturalLight": "Natural light",
   "scenes.preset.nightLight": "Nightlight",
   "scenes.preset.read": "Read",
-  "scenes.preset.relax": "Relax",
-  "editor.show": "show:"
+  "scenes.preset.relax": "Relax"
 }

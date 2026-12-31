@@ -56,7 +56,12 @@ export class EditorSceneList extends EditorItemList {
 
     protected override renderDetails(item: EditorItemConfig, setValue: Action2<string, unknown>) {
         return html`
-            ${this.renderTitleAndIcon(item, setValue, 'mdi:palette')}
+            ${this.renderTitleAndIcon(item, setValue, Consts.DefaultSceneIcon)}
+            ${this.renderToggle({
+        label: this.text('editor.scenes.noIcon'),
+        checked: item.icon === '',
+        onChange: checked => setValue('icon', checked ? '' : undefined)
+    })}
             ${EditorColor.render(this.hass, {
         label: this.text('editor.scenes.color'),
         value: typeof item.color === 'string' ? item.color : undefined,
