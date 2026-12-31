@@ -36,20 +36,32 @@ function parseEntity(...domains: [string, ...string[]]): OptionParser<string | u
     });
 }
 
+/**
+ * @returns whether the card can use the color (without the special values like `warm`).
+ */
+export function isColor(color: string): boolean {
+    // the card draws unknown names and variables as black
+    if (!CSS.supports('color', color) || color.includes('var('))
+        return false;
+
+    // the card doesn't know all the notations of CSS
+    if (/^(#|rgb)/.test(color)) {
+        try {
+            new Color(color);
+        }
+        catch {
+            return false;
+        }
+    }
+    return true;
+}
+
 function parseColor(...specialValues: string[]): OptionParser<string | undefined> {
     return optional(value => {
         const color = parseText(value);
-        if (specialValues.includes(color))
-            return color;
-
-        // the card draws unknown names and variables as black
-        if (!CSS.supports('color', color) || color.includes('var('))
+        if (!specialValues.includes(color) && !isColor(color))
             throw new Error(`'${color}' is not a color.`);
 
-        // the card doesn't know all the notations of CSS
-        if (/^(#|rgb)/.test(color)) {
-            new Color(color);
-        }
         return color;
     });
 }

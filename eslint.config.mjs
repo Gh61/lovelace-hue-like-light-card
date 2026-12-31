@@ -39,6 +39,8 @@ export default [{
                 "_containers",
                 "_args",
                 "_isMouseDown",
+                "_isWatching",
+                "_loadedCallbacks",
                 "_wrapper",
                 "_lastHash",
                 "_isHistoryOverriden",

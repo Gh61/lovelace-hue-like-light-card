@@ -2,12 +2,34 @@ import { LovelaceCardConfig } from '../src/ha/data/lovelace/config/card';
 import { HomeAssistant } from '../src/ha/types';
 import { EditorConfig } from '../src/editor/editor-config';
 import { EditorSection, IEditorChangeEventDetail } from '../src/editor/editor-section';
-import { LocalizeKey } from '../src/editor/editor-section';
+import { LocalizeKey } from '../src/editor/editor-element';
 import { localize } from '../src/localize/localize';
 import { hassMockup } from './mockup-hass-states';
 
 // jsdom has no CSS.supports - only what the tests need
 window.CSS = { ...window.CSS, supports: (_: string, value: string) => /^#[0-9a-f]{3,8}$|^rgb\(|^var\(|^(red|orange)$/.test(value) } as typeof CSS;
+
+// and no canvas, which is used for the names of colors
+HTMLCanvasElement.prototype.getContext = () => null;
+
+/** Texts of Home Assistant are the last parts of their keys. */
+export const editorHass = { ...hassMockup, language: 'en', services: {}, areas: {}, floors: {}, localize: (key: string) => key.split('.').pop() } as unknown as HomeAssistant;
+
+/** The text is only JSON. */
+export class HaYamlEditorMockup extends HTMLElement {
+    public readonly values: unknown[] = [];
+    /** Text written by the user. */
+    public text?: string;
+
+    public get yaml() {
+        return this.text ?? JSON.stringify(this.values[this.values.length - 1]);
+    }
+
+    public setValue(value: unknown) {
+        this.values.push(value);
+    }
+}
+customElements.define('ha-yaml-editor', HaYamlEditorMockup);
 
 type HaInput = HTMLElement & { label: string, value: unknown, placeholder: string, disabled: boolean };
 
@@ -20,7 +42,7 @@ export class SectionTester<T extends EditorSection> {
     public static async create<T extends EditorSection>(elementName: string, config: Record<string, unknown>, hass: Partial<HomeAssistant> = {}): Promise<SectionTester<T>> {
         const section = document.createElement(elementName) as T;
         const tester = new SectionTester(section);
-        section.hass = { ...hassMockup, language: 'en', ...hass } as HomeAssistant;
+        section.hass = { ...editorHass, ...hass };
         section.config = new EditorConfig(config as LovelaceCardConfig);
         section.addEventListener('editor-change', ev => {
             const changed = (ev as CustomEvent<IEditorChangeEventDetail>).detail.config;
@@ -36,6 +58,12 @@ export class SectionTester<T extends EditorSection> {
         return this.section.renderRoot as ShadowRoot;
     }
 
+    /** Finds the elements also inside of the other elements of the editor. */
+    public findAll<E extends Element = HTMLElement>(selector: string, root: ParentNode = this.root): E[] {
+        const inner = [...root.querySelectorAll('*')].flatMap(e => e.shadowRoot ? this.findAll<E>(selector, e.shadowRoot) : []);
+        return [...root.querySelectorAll<E>(selector), ...inner];
+    }
+
     /** Waits also for the automatic content. */
     public async update() {
         await this.section.updateComplete;
@@ -45,7 +73,7 @@ export class SectionTester<T extends EditorSection> {
 
     public findField(label: LocalizeKey): HaInput | undefined {
         const text = localize('en', label);
-        return [...this.root.querySelectorAll<HaInput>('ha-selector')].find(e => e.label === text);
+        return this.findAll<HaInput>('ha-selector').find(e => e.label === text);
     }
 
     public getField(label: LocalizeKey): HaInput {
@@ -57,7 +85,7 @@ export class SectionTester<T extends EditorSection> {
 
     public findToggle(label: LocalizeKey): HTMLInputElement | undefined {
         const text = localize('en', label);
-        return [...this.root.querySelectorAll<HTMLInputElement>('ha-switch')].find(e => e.title === text || e.childNodes[1]?.textContent === text || e.textContent?.startsWith(text));
+        return this.findAll<HTMLInputElement>('ha-switch').find(e => e.title === text || e.childNodes[1]?.textContent === text || e.textContent?.startsWith(text));
     }
 
     /** Changes the value by the input of Home Assistant. */

@@ -6,6 +6,7 @@ import { Consts } from '../types/consts';
 import { KnownIconSize, SliderType } from '../types/types-config';
 import { AutoContent } from './auto-content';
 import { EditorConfig } from './editor-config';
+import { EditorFeatures } from './editor-features';
 import { EditorSection } from './editor-section';
 import { EditorSummary, SummaryPart } from './editor-summary';
 
@@ -15,8 +16,6 @@ import { EditorSummary, SummaryPart } from './editor-summary';
 @customElement(EditorCardSection.ElementName)
 export class EditorCardSection extends EditorSection {
     public static readonly ElementName = 'hue-editor-card' + Consts.ElementPostfix;
-
-    private static readonly MushroomSliderName = 'mushroom-slider';
 
     private readonly _autoContent = new AutoContent(() => this.requestUpdate());
 
@@ -51,12 +50,6 @@ export class EditorCardSection extends EditorSection {
             default:
                 return localize(hass, 'editor.summary.iconSize', '%s', String(iconSize));
         }
-    }
-
-    public override connectedCallback(): void {
-        super.connectedCallback();
-        // Mushroom can be loaded later than this card
-        customElements.whenDefined(EditorCardSection.MushroomSliderName).then(() => this.requestUpdate());
     }
 
     protected override willUpdate(changedProps: PropertyValues): void {
@@ -135,7 +128,7 @@ export class EditorCardSection extends EditorSection {
     }
 
     private renderSlider() {
-        const hasMushroom = !!customElements.get(EditorCardSection.MushroomSliderName);
+        const hasMushroom = EditorFeatures.hasMushroom();
         const slider = this.config.get('slider') || SliderType.Default;
         const isUnavailable = slider === SliderType.Mushroom && !hasMushroom;
 

@@ -1,10 +1,10 @@
 import { LovelaceCardConfig } from '../src/ha/data/lovelace/config/card';
-import { HomeAssistant } from '../src/ha/types';
 import { HueLikeLightCard } from '../src/hue-like-light-card';
+import { EditorSection } from '../src/editor/editor-section';
+import { OptionParsers } from '../src/editor/option-parsers';
 import { HueLikeLightCardEditor } from '../src/editor/card-editor';
 import './mockup-ha-elements';
-import './mockup-editor';
-import { hassMockup } from './mockup-hass-states';
+import { editorHass } from './mockup-editor';
 
 const type = 'custom:test';
 
@@ -12,14 +12,32 @@ const create = async (config: Record<string, unknown>) => {
     const editor = HueLikeLightCard.getConfigElement() as HueLikeLightCardEditor;
     const changes: LovelaceCardConfig[] = [];
     editor.addEventListener('config-changed', ev => changes.push((ev as unknown as { detail: { config: LovelaceCardConfig } }).detail.config));
-    editor.hass = { ...hassMockup, language: 'en' } as HomeAssistant;
+    editor.hass = editorHass;
     editor.setConfig({ type, ...config });
     document.body.appendChild(editor);
     await editor.updateComplete;
     return { editor, changes };
 };
 
+type Panel = HTMLElement & { expanded: boolean };
+
+const setExpanded = async (editor: HueLikeLightCardEditor, panel: Element, expanded: boolean) => {
+    for (const name of ['expanded-will-change', 'expanded-changed']) {
+        panel.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { expanded } }));
+    }
+    await editor.updateComplete;
+};
+
+const getPanels = (editor: HueLikeLightCardEditor) => {
+    const panels = [...editor.renderRoot.querySelectorAll<Panel>('ha-expansion-panel')];
+    panels.forEach(panel => panel.scrollIntoView = jest.fn());
+    return panels;
+};
+
 describe('HueLikeLightCardEditor', () => {
+    // deprecated options
+    beforeEach(() => jest.spyOn(console, 'warn').mockImplementation(() => undefined));
+
     it('should send the change to Home Assistant as a new config', async () => {
         const { editor, changes } = await create({ entity: 'light.test', unknown: 1 });
         const config = { type, entity: 'light.test' };
@@ -30,33 +48,53 @@ describe('HueLikeLightCardEditor', () => {
     });
 
     it('should not fail and not change the config for any content', async () => {
-        for (const config of [{}, { entity: 5, entities: [null, 5, {}], slider: [], scenes: {}, tap_action: 'x', title: {} }]) {
+        const values = [null, 0, 5, '', 'x', true, [], {}, [null, 5, {}, 'x', [[]]], { action: 'x', entity: 5 }, { a: { b: [] } }];
+        const configs = values.map(value => Object.fromEntries(Object.keys(OptionParsers).map(option => [option, value])));
+        for (const config of [{}, ...configs]) {
             const { editor, changes } = await create(config);
-            expect(editor.renderRoot.querySelector('ha-expansion-panel')).not.toBeNull();
+            for (const panel of getPanels(editor)) {
+                await setExpanded(editor, panel, true);
+                const section = panel.querySelector<EditorSection>('.content')!;
+                expect(await section.updateComplete).toBe(true);
+                expect(section.renderRoot.childElementCount).toBeGreaterThan(0);
+            }
             expect(changes).toHaveLength(0);
+            editor.remove();
         }
     });
 
-    it('should show the summary only in a collapsed section and keep its content', async () => {
+    it('should have only one section open and keep the content of the others', async () => {
         const { editor } = await create({ entity: 'light.test' });
-        const panel = editor.renderRoot.querySelector('ha-expansion-panel')!;
-        const content = panel.lastElementChild;
-        const summary = panel.querySelector('.summary')!;
-        const setExpanded = async (expanded: boolean, target: Element = panel) => {
-            for (const name of ['expanded-will-change', 'expanded-changed']) {
-                target.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { expanded } }));
-            }
-            await editor.updateComplete;
-        };
-        expect(summary.classList.contains('hidden')).toBe(true);
+        const [lights, card] = getPanels(editor);
+        const isSummaryVisible = (panel: Element) => !panel.querySelector('.summary')!.classList.contains('hidden');
+        const lightsContent = lights.querySelector('.content');
+        expect(lights.expanded).toBe(true);
+        expect(isSummaryVisible(lights)).toBe(false);
+        expect(card.querySelector('.content')).toBeNull();
+        expect(card.querySelector('.summary')!.textContent!.trim()).toBe('Automatic title, description and icon');
 
         // a panel inside of the section
-        await setExpanded(false, content!);
-        expect(summary.classList.contains('hidden')).toBe(true);
+        await setExpanded(editor, lightsContent!, false);
+        expect(lights.expanded).toBe(true);
 
-        await setExpanded(false);
-        expect(summary.classList.contains('hidden')).toBe(false);
-        expect(summary.textContent!.trim()).toBe('Automatic title, description and icon');
-        expect(panel.lastElementChild).toBe(content);
+        await setExpanded(editor, card, true);
+        expect([lights.expanded, card.expanded]).toEqual([false, true]);
+        expect([isSummaryVisible(lights), isSummaryVisible(card)]).toEqual([true, false]);
+        expect(card.querySelector('.content')).not.toBeNull();
+        expect(lights.querySelector('.content')).toBe(lightsContent);
+        expect(card.scrollIntoView).toHaveBeenCalledTimes(1);
+
+        await setExpanded(editor, card, false);
+        expect([lights.expanded, card.expanded]).toEqual([false, false]);
+    });
+
+    it('should draw the sections again when another card is loaded', async () => {
+        const { editor, changes } = await create({ entity: 'light.test' });
+        const section = editor.renderRoot.querySelector<EditorSection>('.content')!;
+        const config = section.config;
+        customElements.define('mushroom-slider', class extends HTMLElement { });
+        await new Promise(resolve => setTimeout(resolve));
+        expect(section.config).not.toBe(config);
+        expect(changes).toHaveLength(0);
     });
 });

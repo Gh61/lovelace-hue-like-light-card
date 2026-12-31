@@ -30,4 +30,8 @@ describe('EditorSummary', () => {
         expect(summary.querySelector<HTMLElement>('.color')!.style.background).toBe('red');
         expect(summary.querySelector('.color')!.getAttribute('aria-label')).toBe('red');
     });
+
+    it('should mark a warning', () => {
+        expect(renderSummary({ warning: 'No lights' }).querySelector('.warning')!.textContent).toBe('No lights');
+    });
 });

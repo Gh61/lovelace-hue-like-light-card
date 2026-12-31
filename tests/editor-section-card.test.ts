@@ -95,6 +95,7 @@ describe('Editor - Card', () => {
         expect(tester.root.querySelector('ha-alert')).not.toBeNull();
 
         customElements.define('mushroom-slider', class extends HTMLElement { });
+        tester.section.config = new EditorConfig(tester.section.config.plain);
         await tester.update();
         expect(getOptions()).toEqual(['default', 'mushroom', 'none']);
         expect(tester.getField('editor.slider').value).toBe('mushroom');

@@ -9,11 +9,14 @@ import { LovelaceCardEditor } from '../ha/panels/lovelace/types';
 import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
 import { Consts } from '../types/consts';
-import { Func2 } from '../types/functions';
+import { Action, Func2 } from '../types/functions';
 import { EditorConfig } from './editor-config';
-import { IEditorChangeEventDetail, LocalizeKey } from './editor-section';
+import { LocalizeKey } from './editor-element';
+import { EditorFeatures } from './editor-features';
+import { IEditorChangeEventDetail } from './editor-section';
 import { EditorSummary, SummaryPart } from './editor-summary';
 import { EditorCardSection } from './section-card';
+import { EditorLightsSection } from './section-lights';
 
 declare global {
     interface HASSDomEvents {
@@ -33,6 +36,14 @@ interface SectionInfo {
 
 /** The colors go through the gradient of the version printed to the console (`VersionNotifier`). */
 const Sections: SectionInfo[] = [
+    {
+        id: 'lights',
+        titleKey: 'editor.section.lights',
+        icon: 'mdi:lightbulb-group',
+        color: '#0046FF',
+        elementName: EditorLightsSection.ElementName,
+        getSummary: EditorLightsSection.getSummary
+    },
     {
         id: 'card',
         titleKey: 'editor.section.card',
@@ -67,6 +78,8 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
     /** The content of a section is created when it is opened for the first time and then it stays. */
     @state()
     private _createdSections: ReadonlySet<string> = new Set([Sections[0].id]);
+
+    private _stopWatchingFeatures?: Action;
 
     /** Must not throw - HA would replace the editor by its code editor. */
     public setConfig(config: LovelaceCardConfig): void {
@@ -105,6 +118,20 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
         else if (this._openSection === id) {
             this._openSection = null;
         }
+    }
+
+    public override connectedCallback(): void {
+        super.connectedCallback();
+        this._stopWatchingFeatures = EditorFeatures.onLoaded(() => {
+            // a new object, so that also the sections are drawn again
+            this._config = this._config && new EditorConfig(this._config.plain);
+        });
+    }
+
+    public override disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this._stopWatchingFeatures?.();
+        this._stopWatchingFeatures = undefined;
     }
 
     protected override updated(changedProps: PropertyValues): void {
@@ -156,7 +183,7 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
             gap: 6px;
         }
         ha-expansion-panel {
-            --expansion-panel-summary-padding: 0 8px;
+            --expansion-panel-summary-padding: 2px 8px;
             --expansion-panel-content-padding: 0;
             min-width: 0;
         }

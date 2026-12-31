@@ -11,6 +11,7 @@ export type CardOption = keyof HueLikeLightCardConfigInterface;
 export class EditorConfig {
     private readonly _values: Partial<ParsedOptions> = {};
     private readonly _invalidOptions = new Set<CardOption>();
+    private readonly _resolved = new Map<string, unknown>();
 
     public constructor(public readonly plain: LovelaceCardConfig) {
         for (const key of Object.keys(plain)) {
@@ -43,6 +44,17 @@ export class EditorConfig {
      */
     public isInvalid(option: CardOption): boolean {
         return this._invalidOptions.has(option);
+    }
+
+    /**
+     * Remembers a value created from the config by the classes of the card, which write a warning to the console every time
+     * a deprecated option is read.
+     */
+    public resolveOnce<T>(key: string, resolve: () => T): T {
+        if (!this._resolved.has(key)) {
+            this._resolved.set(key, resolve());
+        }
+        return this._resolved.get(key) as T;
     }
 
     /**
