@@ -74,4 +74,6 @@ Goal: every option of the card can be set in the edit dialog of Home Assistant. 
 - Sections: Lights, Card, Style and colors, Hue Screen, Interactions, Advanced, YAML code. Each one is an element derived from `EditorSection` and an item of the list in `card-editor.ts`.
 - The editor changes only what the user changes: defaults are not written, unknown options and invalid values stay in the config until they are replaced.
 - What the card accepts is decided by `HueLikeLightCardConfig`, the parsers in `option-parsers.ts` follow it and let it check the value where possible.
-- Only what can be used is offered (Mushroom slider, Scene Presets, card-mod).
+- Only what can be used is offered (Mushroom slider, Scene Presets, card-mod). A set Mushroom slider or Scene Presets that can't be used, unknown options and invalid values are listed in the section YAML code (`EditorProblems`).
+- Deprecated options are shown in the fields that replace them and can be replaced by one button (`EditorDeprecated`).
+- The section Hue Screen opens the real Hue Screen over the edit dialog, the preview shows only the card.

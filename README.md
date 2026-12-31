@@ -20,7 +20,7 @@ entity: light.livingroom_color
 ```
 Where **livingroom_color** is the [entity](https://www.home-assistant.io/getting-started/concepts-terminology/#devices--entities) id of some existing **light**.
 
-You can also add the card from the list of cards in the dashboard editor.
+You can also add the card from the list of cards in the dashboard editor. All options can be set there in the visual editor, or as YAML *(since version 2.1.0)*.
 
 For more options see [Configuration](#configuration) or let yourself inspire in [Examples of configuration](#examples-of-configuration)
 
@@ -1375,5 +1375,3 @@ type: custom:hue-like-light-card
 entity: light.office
 description: false
 ```
-## Coming soon features
-- ui editor?
