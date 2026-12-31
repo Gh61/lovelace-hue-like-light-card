@@ -23,6 +23,7 @@
   "editor.apiId.anywhere": "From anywhere else, open this link. It shows the view with this card and the Hue Screen over it:",
   "editor.apiId.characters": "Use only letters without accents, digits, - and _",
   "editor.apiId.documentation": "API Documentation",
+  "editor.apiId.duplicate": "Another card on this view has the same ID. Only the Hue Screen of the first one opens, so give each card its own ID.",
   "editor.apiId.helper": "Give the card an ID and you can open its Hue Screen from another card, a link or a script. The link to use will be shown here.",
   "editor.apiId.sameView": "To open the Hue Screen of this card from another card on the same view, give that card the action Navigate with this path:",
   "editor.area": "Area",

@@ -1,5 +1,6 @@
-import { css, CSSResultGroup, html, nothing } from 'lit';
+import { css, CSSResultGroup, html, nothing, PropertyValues } from 'lit';
 import { customElement } from 'lit/decorators.js';
+import { HueApiProvider } from '../core/api-provider';
 import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
 import { Consts } from '../types/consts';
@@ -25,6 +26,20 @@ export class EditorAdvancedSection extends EditorSection {
         ], localize(hass, 'editor.summary.nothingSet'));
     }
 
+    /** ID of the card before the changes, the edited card on the dashboard uses it. */
+    private _savedApiId?: string;
+
+    protected override willUpdate(changedProps: PropertyValues): void {
+        super.willUpdate(changedProps);
+        if (!this.hasUpdated) {
+            this._savedApiId = this.config.get('apiId');
+        }
+    }
+
+    private isUsedElsewhere(apiId: string): boolean {
+        return HueApiProvider.getCardCount(apiId) > (apiId === this._savedApiId ? 1 : 0);
+    }
+
     protected override render() {
         const apiId = this.config.get('apiId');
         const isUseless = this.config.get('isVisible') === false && !apiId;
@@ -32,6 +47,7 @@ export class EditorAdvancedSection extends EditorSection {
         return html`
             ${this.renderOptionToggle('isVisible', this.text('editor.isVisible'), true, { helper: this.text('editor.isVisible.helper') })}
             ${this.renderOption('apiId', this.text('editor.apiId'), { text: {} }, { placeholder: 'living_room' })}
+            ${apiId && this.isUsedElsewhere(apiId) ? this.renderNotice(this.text('editor.apiId.duplicate')) : nothing}
             ${isUseless ? this.renderNotice(this.text('editor.isVisible.useless')) : nothing}
             <div class="group guide">
                 ${apiId ? this.renderApiGuide(apiId) : html`<span>${this.text('editor.apiId.helper')}</span>`}

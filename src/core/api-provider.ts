@@ -15,7 +15,8 @@ const log = new ConsoleLogger('HueApiProvider');
  * prefixed with '#' + Consts.ApiProviderName +  ':'.
  */
 export class HueApiProvider {
-    private static readonly _registeredCards: Record<string, HueLikeLightCard> = {};
+    /** Cards on the page by their ID - the API uses the first one, the others replace it when it is removed. */
+    private static readonly _registeredCards: Record<string, HueLikeLightCard[] | undefined> = {};
     private static readonly _wrapper: IApiWrapper = {
         version: Consts.Version + (Consts.Dev ? ' TEST' : '')
     };
@@ -24,29 +25,39 @@ export class HueApiProvider {
      * Will register given card under given API id.
      * @param apiId Id of the card, to identify it in the API
      * @param card The card instance itself
+     * @returns Action to unregister the card.
      */
     public static registerCard(apiId: string, card: HueLikeLightCard) : Action {
-        const existingCard = HueApiProvider._registeredCards[apiId];
-        if (existingCard && existingCard.isConnected) {
-            throw new Error(`Card with ID '${apiId}' already registered!`);
+        const cards = HueApiProvider._registeredCards[apiId] ?? [];
+        if (cards.length) {
+            log.warn(`There are more cards with ID '${apiId}', the API uses the first one.`);
         }
 
-        HueApiProvider._registeredCards[apiId] = card;
+        HueApiProvider._registeredCards[apiId] = [...cards, card];
         HueApiProvider.registerRouterMethods(apiId);
 
         log.debug(`Registered '${apiId}'`);
         HueApiProvider.publishWrapper();
 
-        return () => HueApiProvider.unregisterCard(apiId);
+        return () => HueApiProvider.unregisterCard(apiId, card);
     }
 
     /**
-     * Will unregister card with given API id.
-     * @param apiId Id of the card, to identify it in the API
+     * @returns number of cards on the page registered under given API id.
      */
-    public static unregisterCard(apiId: string) {
-        delete HueApiProvider._registeredCards[apiId];
-        HueApiProvider.unregisterRouterMethods(apiId);
+    public static getCardCount(apiId: string): number {
+        return HueApiProvider._registeredCards[apiId]?.length ?? 0;
+    }
+
+    private static unregisterCard(apiId: string, card: HueLikeLightCard) {
+        const cards = HueApiProvider._registeredCards[apiId]?.filter(c => c !== card);
+        if (cards?.length) {
+            HueApiProvider._registeredCards[apiId] = cards;
+        }
+        else {
+            delete HueApiProvider._registeredCards[apiId];
+            HueApiProvider.unregisterRouterMethods(apiId);
+        }
 
         log.debug(`Unregistered '${apiId}'`);
     }
@@ -114,6 +125,9 @@ export class HueApiProvider {
             window.addEventListener('hashchange', HueApiProvider.onLocationChanged);
             window.addEventListener('popstate', HueApiProvider.onLocationChanged);
             window.addEventListener('pushstate', HueApiProvider.onLocationChanged);
+            // in the edit mode, the popstate listener of HA is called first and removes `edit=1` from the URL together with the hash
+            // (hui-root.ts, _handleUrlChanged, HA 2026.12.3)
+            window.addEventListener('beforereplacestate', HueApiProvider.onLocationChanged);
             window.addEventListener('replacestate', HueApiProvider.onLocationChanged);
             log.debug('Registered for hash changes');
 
@@ -130,7 +144,7 @@ export class HueApiProvider {
     }
 
     private static openHueScreen(apiId: string) {
-        const card = HueApiProvider._registeredCards[apiId];
+        const card = HueApiProvider._registeredCards[apiId]?.[0];
         if (!card) {
             throw new Error(`[HueApiProvider] Card with API ID ${apiId} not found`);
         }

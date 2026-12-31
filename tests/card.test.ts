@@ -441,6 +441,12 @@ describe('Card', () => {
     });
 
     describe('API registration', () => {
+        // HA registers its listener before the first card
+        let isEditMode = false;
+        const onPopState = () => isEditMode && history.replaceState(null, '', location.pathname);
+        beforeAll(() => window.addEventListener('popstate', onPopState));
+        afterAll(() => window.removeEventListener('popstate', onPopState));
+
         const createCard = () => {
             const card = new HueLikeLightCard();
             card.setConfig({
@@ -483,6 +489,52 @@ describe('Card', () => {
 
             dashboard.remove();
             expect(getApi()).toBeUndefined();
+        });
+
+        it('should use the first card with the same ID and then the next one', async () => {
+            const consoleWarn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+            const cards = [createCard(), createCard(), createCard()];
+            const opened = cards.map(card => {
+                const openHueScreen = jest.fn();
+                card.api = () => ({ openHueScreen });
+                document.body.appendChild(card);
+                return openHueScreen;
+            });
+            await Promise.all(cards.map(card => card.updateComplete));
+            expect(consoleWarn).toHaveBeenCalledTimes(2);
+
+            getApi()!();
+            expect(opened.map(o => o.mock.calls.length)).toEqual([1, 0, 0]);
+
+            cards[1].remove();
+            getApi()!();
+            expect(opened.map(o => o.mock.calls.length)).toEqual([2, 0, 0]);
+
+            cards[0].remove();
+            getApi()!();
+            expect(opened.map(o => o.mock.calls.length)).toEqual([2, 0, 1]);
+
+            cards[2].remove();
+            expect(getApi()).toBeUndefined();
+            consoleWarn.mockRestore();
+        });
+
+        it('should be called by the URL also when HA removes the hash in the edit mode', async () => {
+            const card = createCard();
+            const openHueScreen = jest.fn();
+            card.api = () => ({ openHueScreen });
+            document.body.appendChild(card);
+            await card.updateComplete;
+
+            isEditMode = true;
+            location.hash = `#${Consts.ApiProviderName}:room_openHueScreen`;
+            window.dispatchEvent(new PopStateEvent('popstate'));
+            await new Promise(resolve => setTimeout(resolve, 20));
+
+            expect(openHueScreen).toHaveBeenCalledTimes(1);
+            expect(location.hash).toBe('');
+            isEditMode = false;
+            card.remove();
         });
 
         it('should register a card in the edited dashboard and in a popup', async () => {

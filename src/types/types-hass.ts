@@ -23,6 +23,7 @@ export class HassCustomCardInfo {
 
 interface HassWindowEventMap extends WindowEventMap {
     'pushstate': Event,
+    'beforereplacestate': Event,
     'replacestate': Event
 }
 

@@ -1,3 +1,4 @@
+import { HueApiProvider } from '../src/core/api-provider';
 import { EditorConfig } from '../src/editor/editor-config';
 import { EditorCopy } from '../src/editor/editor-copy';
 import { EditorAdvancedSection } from '../src/editor/section-advanced';
@@ -27,6 +28,21 @@ describe('Editor - Advanced', () => {
         expect(tester.findAll('.warning')).toHaveLength(1);
         expect(await tester.setField('editor.apiId', '')).toEqual({ type });
         expect(tester.findAll(EditorCopy.ElementName)).toHaveLength(0);
+    });
+
+    it('should warn about an ID used by another card', async () => {
+        const cardCount = jest.spyOn(HueApiProvider, 'getCardCount').mockImplementation(id => id === 'free' ? 0 : 1);
+        const tester = await create({ apiId: 'room' });
+        expect(tester.findAll('ha-alert')).toHaveLength(0); // only the edited card itself
+        await tester.setField('editor.apiId', 'other');
+        expect(tester.findAll('ha-alert')).toHaveLength(1);
+        await tester.setField('editor.apiId', 'free');
+        expect(tester.findAll('ha-alert')).toHaveLength(0);
+
+        cardCount.mockReturnValue(2);
+        await tester.setField('editor.apiId', 'room');
+        expect(tester.findAll('ha-alert')).toHaveLength(1);
+        cardCount.mockRestore();
     });
 
     it('should describe what is set', () => {

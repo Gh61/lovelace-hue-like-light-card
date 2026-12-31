@@ -1036,7 +1036,7 @@ on_tap_action:
 ## API interface
 *Since version 1.7.0*
 
-You can enable the API functions of certain card by passing the `apiId` identifier in the settings. The identifier can be any string you want (although there could be issues with special characters).
+You can enable the API functions of certain card by passing the `apiId` identifier in the settings. The identifier can be any string you want (although there could be issues with special characters). Give each card its own identifier - when more cards on the page have the same one, the API uses only the first one.
 ```yaml
 type: custom:hue-like-light-card
 ...
