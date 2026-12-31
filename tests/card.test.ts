@@ -110,6 +110,28 @@ describe('Card', () => {
         card.remove();
     });
 
+    // an unhandled rejection fails the test
+    it('should show an error of the asynchronous initialization', async () => {
+        const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+        const card = new HueLikeLightCard();
+        card.hass = { ...hassMockup, themes: { default_theme: 'default', themes: {} }, callWS: () => Promise.resolve([]) } as unknown as HomeAssistant;
+        card.setConfig({ type: 'custom:' + Consts.CardElementName, label: 'wrong' });
+        document.body.appendChild(card);
+        await new Promise(resolve => setTimeout(resolve, 10));
+
+        expect(card.renderRoot.querySelector<HTMLElement>('ha-alert')!.title).toContain('label \'wrong\'');
+        expect(consoleError).toHaveBeenCalled();
+
+        consoleError.mockRestore();
+        card.remove();
+    });
+
+    it('should throw an error of a wrong config to HA', () => {
+        const card = new HueLikeLightCard();
+        expect(() => card.setConfig({ type: 'custom:' + Consts.CardElementName })).toThrow('needs to be set');
+    });
+
     describe('theme', () => {
         const themes = { default_theme: 'default', themes: {} };
         const hass = { ...hassMockup, themes } as unknown as HomeAssistant;

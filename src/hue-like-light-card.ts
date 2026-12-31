@@ -5,6 +5,7 @@ import { css, html, nothing, unsafeCSS, PropertyValues } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { customElement } from 'lit/decorators.js';
 import { ActionHandler } from './core/action-handler';
+import { ConsoleLogger } from './core/console-logger';
 import { CardPicker } from './core/card-picker';
 import { Background } from './core/colors/background';
 import { AreaLightController } from './core/area-light-controller';
@@ -28,6 +29,8 @@ import { ElementHeight } from './core/element-height';
 import { BackgroundTransition } from './core/background-transition';
 import { LiveUpdateSession } from './core/live-update-session';
 import { HueLikeLightCardEditor } from './editor/card-editor';
+
+const log = new ConsoleLogger('HueLikeLightCard');
 
 // Show version info in console
 VersionNotifier.toConsole();
@@ -84,27 +87,29 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         return this._hass;
     }
 
+    /** The card shows the error. HA gets it only from a synchronous action, nobody would catch it from an asynchronous one. */
     private catchErrors(action: Action | AsyncAction) {
-        const catchRoutine = (e: unknown) => {
+        const showError = (e: unknown) => {
             this._error = new ErrorInfo(e);
             this.requestUpdate(); // render error
-
-            // rethrow
-            throw e;
         };
 
         try {
             this._error = undefined;
 
             if (action.constructor.name === 'AsyncFunction') {
-                (action as AsyncAction)().catch(catchRoutine);
+                (action as AsyncAction)().catch(e => {
+                    showError(e);
+                    log.error('The card can\'t be initialized.', e);
+                });
             }
             else {
                 action();
             }
         }
         catch (e) {
-            catchRoutine(e);
+            showError(e);
+            throw e;
         }
     }
 
