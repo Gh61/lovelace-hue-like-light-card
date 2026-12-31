@@ -17,6 +17,7 @@ import { IEditorChangeEventDetail } from './editor-section';
 import { EditorSummary, SummaryPart } from './editor-summary';
 import { EditorCardSection } from './section-card';
 import { EditorHueScreenSection } from './section-hue-screen';
+import { EditorInteractionsSection } from './section-interactions';
 import { EditorLightsSection } from './section-lights';
 import { EditorStyleSection } from './section-style';
 
@@ -69,6 +70,14 @@ const Sections: SectionInfo[] = [
         color: '#FF00F3',
         elementName: EditorHueScreenSection.ElementName,
         getSummary: EditorHueScreenSection.getSummary
+    },
+    {
+        id: 'interactions',
+        titleKey: 'editor.section.interactions',
+        icon: 'mdi:gesture-tap',
+        color: '#FF0072',
+        elementName: EditorInteractionsSection.ElementName,
+        getSummary: EditorInteractionsSection.getSummary
     }
 ];
 
