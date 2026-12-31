@@ -11,6 +11,15 @@ export class Consts {
     public static readonly CardName = 'Hue-Like Light Card' + (Consts.Dev ? ' [TEST]' : '');
     public static readonly CardDescription = 'Hue-like way to control your lights' + (Consts.Dev ? ' [TEST]' : '');
 
+    /** Gradient of the version printed to the console, the icons of the editor sections go through it too. */
+    public static readonly VersionColors = [
+        new Color('#0046FF'),
+        new Color('#9E00FF'),
+        new Color('#FF00F3'),
+        new Color('#FF0032'),
+        new Color('#FF8B00')
+    ];
+
     public static readonly HueBorderRadius = 10;
     public static readonly HueShadow = '0px 2px 3px rgba(0,0,0,0.4)';
     public static readonly LightColor = new Color('#fff');

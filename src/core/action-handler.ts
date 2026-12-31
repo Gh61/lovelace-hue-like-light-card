@@ -5,14 +5,14 @@ import { SceneData } from '../types/types-config';
 import { CardGesture } from '../types/card-actions';
 import { handleAction } from '../ha/panels/lovelace/common/handle-action';
 import { AreaLightController } from './area-light-controller';
-import { HueLikeLightCard } from '../hue-like-light-card';
 
 export class ActionHandler {
     private _config: HueLikeLightCardConfig;
     private _ctrl: AreaLightController;
-    private _owner: HueLikeLightCard;
+    private _owner: HTMLElement;
 
-    public constructor(config: HueLikeLightCardConfig, ctrl: AreaLightController, element: HueLikeLightCard) {
+    /** @param element Sends the events to Home Assistant. */
+    public constructor(config: HueLikeLightCardConfig, ctrl: AreaLightController, element: HTMLElement) {
         this._config = config;
         this._ctrl = ctrl;
         this._owner = element;

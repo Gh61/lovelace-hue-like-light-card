@@ -3,6 +3,7 @@ import { html, unsafeStatic } from 'lit/static-html.js';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { styleMap } from 'lit-html/directives/style-map.js';
+import { ColorGradient } from '../core/colors/color-gradient';
 import { fireEvent } from '../ha/common/dom/fire_event';
 import { LovelaceCardConfig } from '../ha/data/lovelace/config/card';
 import { LovelaceCardEditor } from '../ha/panels/lovelace/types';
@@ -35,7 +36,6 @@ interface SectionInfo {
     id: string;
     titleKey: LocalizeKey;
     icon: string;
-    color: string;
     elementName: string;
     getSummary: Func2<HomeAssistant, EditorConfig, SummaryPart[]>;
     /** Can be open together with another section. */
@@ -44,13 +44,11 @@ interface SectionInfo {
 
 const YamlSectionId = 'yaml';
 
-/** The colors go through the gradient of the version printed to the console (`VersionNotifier`). */
 const Sections: SectionInfo[] = [
     {
         id: 'lights',
         titleKey: 'editor.section.lights',
         icon: 'mdi:lightbulb-group',
-        color: '#0046FF',
         elementName: EditorLightsSection.ElementName,
         getSummary: EditorLightsSection.getSummary
     },
@@ -58,7 +56,6 @@ const Sections: SectionInfo[] = [
         id: 'card',
         titleKey: 'editor.section.card',
         icon: 'mdi:card-outline',
-        color: '#6917FF',
         elementName: EditorCardSection.ElementName,
         getSummary: EditorCardSection.getSummary
     },
@@ -66,7 +63,6 @@ const Sections: SectionInfo[] = [
         id: 'style',
         titleKey: 'editor.section.style',
         icon: 'mdi:palette',
-        color: '#BE00FB',
         elementName: EditorStyleSection.ElementName,
         getSummary: EditorStyleSection.getSummary
     },
@@ -74,7 +70,6 @@ const Sections: SectionInfo[] = [
         id: 'hue-screen',
         titleKey: 'editor.section.hueScreen',
         icon: 'mdi:cellphone',
-        color: '#FF00F3',
         elementName: EditorHueScreenSection.ElementName,
         getSummary: EditorHueScreenSection.getSummary
     },
@@ -82,7 +77,6 @@ const Sections: SectionInfo[] = [
         id: 'interactions',
         titleKey: 'editor.section.interactions',
         icon: 'mdi:gesture-tap',
-        color: '#FF0072',
         elementName: EditorInteractionsSection.ElementName,
         getSummary: EditorInteractionsSection.getSummary
     },
@@ -90,7 +84,6 @@ const Sections: SectionInfo[] = [
         id: 'advanced',
         titleKey: 'editor.section.advanced',
         icon: 'mdi:cog',
-        color: '#FF2E21',
         elementName: EditorAdvancedSection.ElementName,
         getSummary: EditorAdvancedSection.getSummary
     },
@@ -98,12 +91,14 @@ const Sections: SectionInfo[] = [
         id: YamlSectionId,
         titleKey: 'editor.section.yaml',
         icon: 'mdi:code-braces',
-        color: '#FF8B00',
         elementName: EditorYamlSection.ElementName,
         getSummary: EditorYamlSection.getSummary,
         isIndependent: true
     }
 ];
+
+/** Colors of the section icons. */
+const SectionColors = new ColorGradient(Consts.VersionColors).getColors(Sections.length);
 
 /**
  * Visual editor of the card, shown by Home Assistant in the dialog for editing the card.
@@ -272,7 +267,7 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
             @expanded-will-change=${(ev: CustomEvent) => this.onSectionWillChange(ev, section.id)}
             @expanded-changed=${(ev: CustomEvent) => this.onSectionChanged(ev, section.id)}
         >
-            <span slot="leading-icon" class="icon" style=${styleMap({ color: section.color })}><ha-icon icon=${section.icon}></ha-icon></span>
+            <span slot="leading-icon" class="icon" style=${styleMap({ color: SectionColors[Sections.indexOf(section)].toString() })}><ha-icon icon=${section.icon}></ha-icon></span>
             <span slot="secondary" class=${classMap({ 'summary': true, 'hidden': this._sectionsWithoutSummary.has(section.id) })}>
                 ${EditorSummary.render(this.hass, summary)}
             </span>

@@ -321,6 +321,20 @@ export class Color {
     }
 
     /**
+     * @returns Color between this one and the other one.
+     * @param ratio 0 = this color, 1 = the other one.
+     */
+    public mix(other: Color, ratio: number): Color {
+        const mixValue = (from: number, to: number) => from + (to - from) * ratio;
+        return new Color(
+            Math.round(mixValue(this.getRed(), other.getRed())),
+            Math.round(mixValue(this.getGreen(), other.getGreen())),
+            Math.round(mixValue(this.getBlue(), other.getBlue())),
+            mixValue(this.getOpacity(), other.getOpacity())
+        );
+    }
+
+    /**
      * Averages the colors in linear RGB - the way light mixes (averaging sRGB values directly gives too dark colors).
      * @param colors At least one color, opacity is ignored.
      */

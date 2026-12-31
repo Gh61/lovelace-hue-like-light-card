@@ -6,14 +6,12 @@ import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
 import { Consts } from '../types/consts';
 import { Action1 } from '../types/functions';
-import { HueStyle } from '../types/hue-style';
+import { HueStyle, HueStyleParts } from '../types/hue-style';
 import { HueStylePart, HueStyleValue } from '../types/types-config';
 import { CardOption, EditorConfig } from './editor-config';
 import { EditorSection, IEditorChangeEventDetail } from './editor-section';
 
 type HueStyleMode = 'same' | 'hue' | 'theme' | 'custom';
-
-const StyleParts: HueStylePart[] = ['borders', 'colors', 'controls', 'offShadow'];
 
 /**
  * Field for the `hueStyle` and `hueScreenStyle` options.
@@ -57,7 +55,7 @@ export class EditorHueStyle extends EditorSection {
             return localize(hass, `editor.summary.hueStyle.${mode}`);
 
         const style = EditorHueStyle.getStyle(config, option);
-        const themeParts = StyleParts.filter(part => !style[part]).map(part => localize(hass, `editor.hueStyle.${part}`).toLowerCase());
+        const themeParts = HueStyleParts.filter(part => !style[part]).map(part => localize(hass, `editor.hueStyle.${part}`).toLowerCase());
         return localize(hass, 'editor.summary.hueStyle.custom', '%s', themeParts.join(', '));
     }
 
@@ -66,8 +64,8 @@ export class EditorHueStyle extends EditorSection {
             return 'same';
 
         const style = EditorHueStyle.getStyle(config, option);
-        const count = StyleParts.filter(part => style[part]).length;
-        return count === StyleParts.length ? 'hue' : count === 0 ? 'theme' : 'custom';
+        const count = HueStyleParts.filter(part => style[part]).length;
+        return count === HueStyleParts.length ? 'hue' : count === 0 ? 'theme' : 'custom';
     }
 
     protected override willUpdate(changedProps: PropertyValues<this>): void {
@@ -88,15 +86,15 @@ export class EditorHueStyle extends EditorSection {
         this._isCustom = true;
 
         const style = EditorHueStyle.getStyle(this.config, this.option);
-        const parts = StyleParts.filter(p => p === part ? isOn : style[p]);
-        if (parts.length === 0 || parts.length === StyleParts.length) {
+        const parts = HueStyleParts.filter(p => p === part ? isOn : style[p]);
+        if (parts.length === 0 || parts.length === HueStyleParts.length) {
             this.setStyle(parts.length > 0);
         }
         else if (Array.isArray(this.config.get(this.option))) {
             this.setStyle(parts);
         }
         else {
-            this.setStyle(Object.fromEntries(StyleParts.filter(p => !parts.includes(p)).map(p => [p, false])));
+            this.setStyle(Object.fromEntries(HueStyleParts.filter(p => !parts.includes(p)).map(p => [p, false])));
         }
     }
 
@@ -120,7 +118,7 @@ export class EditorHueStyle extends EditorSection {
         onChange: value => this.setMode(value as HueStyleMode)
     })}
             ${mode === 'custom' ? html`<div class="group"><div class="columns toggles">
-                ${StyleParts.map(part => this.renderToggle({
+                ${HueStyleParts.map(part => this.renderToggle({
         label: this.text(`editor.hueStyle.${part}`),
         helper: this.text(`editor.hueStyle.${part}.helper`),
         checked: style[part],

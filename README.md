@@ -1210,7 +1210,7 @@ Scenes Detected: [`'scene.kitchen_lit'`, `'scene.sink_lit'`, `'scene.daylight'`,
 Automatically detected scenes can be ordered with `sceneOrder` option. Possible values are:
 - `default` 
   - order of scenes depends on order of (first area) light entities.
-  - scenes inside areas have default order from Home assistant (alphabetically by scene id).
+  - scenes inside areas are in the order provided by Home Assistant.
 - `name-asc`
   - all scenes (across all areas) are ordered alphabetically by name **a -> z**
 - `name-desc`
@@ -1218,7 +1218,7 @@ Automatically detected scenes can be ordered with `sceneOrder` option. Possible 
 
 This order is **not applied**, when scenes are configured **manually**.
 
-Note, that scenes are listed in two rows populated like this:
+Scenes fill the rows by columns. By default, there are two rows (see option `sceneRows`), populated like this:
 ```
 | 1 | 3 | 5 |
 ---------------------

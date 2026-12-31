@@ -1,31 +1,10 @@
-import { Color } from './core/colors/color';
+import { ColorGradient } from './core/colors/color-gradient';
 import { Consts } from './types/consts';
 
 export class VersionNotifier {
     public static toConsole() {
-        const stopColors = [
-            new Color('#0046FF'),
-            new Color('#9E00FF'),
-            new Color('#FF00F3'),
-            new Color('#FF0032'),
-            new Color('#FF8B00')
-        ];
-
         const textInfo = VersionNotifier.getText();
-        const consoleColors = new Array<Color>();
-        const segmentSteps = Math.floor(textInfo.colorCount / (stopColors.length - 1));
-
-        for (let i = 0; i < stopColors.length - 1; i++) {
-            const color1 = stopColors[i];
-            const color2 = stopColors[i + 1];
-
-            const segmentGradient = VersionNotifier.generateGradientArray(color1, color2, segmentSteps);
-            consoleColors.push(...segmentGradient);
-        }
-
-        while (consoleColors.length < textInfo.colorCount) {
-            consoleColors.push(stopColors[stopColors.length - 1]);
-        }
+        const consoleColors = new ColorGradient(Consts.VersionColors).getColors(textInfo.colorCount);
 
         /* eslint no-console: 0 */
         console.info(
@@ -47,22 +26,5 @@ export class VersionNotifier {
             result,
             colorCount
         };
-    }
-
-    private static generateGradientArray(color1: Color, color2: Color, steps: number): Color[] {
-        const gradientArray = [];
-        for (let i = 0; i < steps; i++) {
-            const factor = i / steps;
-            gradientArray.push(VersionNotifier.interpolateColor(color1, color2, factor));
-        }
-        return gradientArray;
-    }
-
-    private static interpolateColor(color1: Color, color2: Color, factor: number): Color {
-        const red = Math.round(color1.getRed() + factor * (color2.getRed() - color1.getRed()));
-        const green = Math.round(color1.getGreen() + factor * (color2.getGreen() - color1.getGreen()));
-        const blue = Math.round(color1.getBlue() + factor * (color2.getBlue() - color1.getBlue()));
-
-        return new Color(red, green, blue);
     }
 }

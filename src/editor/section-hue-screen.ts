@@ -7,7 +7,6 @@ import { ConsoleLogger } from '../core/console-logger';
 import { HueDialog } from '../controls/dialog';
 import { HASSDomEvent } from '../ha/common/dom/fire_event';
 import { HomeAssistant } from '../ha/types';
-import { HueLikeLightCard } from '../hue-like-light-card';
 import { localize } from '../localize/localize';
 import { HueLikeLightCardConfig } from '../types/config';
 import { Consts } from '../types/consts';
@@ -167,8 +166,7 @@ export class EditorHueScreenSection extends EditorSection {
 
             this._ctrl = new AreaLightController(this.hass, config.getEntities().getIdList(), config.getDefaultColor(), config.groupEntity, config.getOriginalEntityIds());
             this._ctrl.hass = this.hass;
-            // the card is used there only as the element that sends the events
-            new ActionHandler(config, this._ctrl, this as unknown as HueLikeLightCard).openHueScreen();
+            new ActionHandler(config, this._ctrl, this).openHueScreen();
         }
         catch (error) {
             log.error('The Hue Screen can\'t be opened from the editor.', error);
