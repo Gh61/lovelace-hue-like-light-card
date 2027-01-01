@@ -1158,7 +1158,7 @@ If you want to hide scenes completely, you can set the option to empty list <cod
   </tr>
   <tr>
     <td colspan="6">
-      <i>** Data always have <code>entity_id</code> parameter filled with <code>entity</code> name. You can change this value, when another value is supplied with this name.</i>
+      <i>** Data always have <code>entity_id</code> parameter filled with <code>entity</code> identifier. You can change this by passing another value as the <code>entity_id</code> parameter.</i>
     </td>
   </tr>
 </table>
@@ -1251,8 +1251,10 @@ sceneProvider:
 *The order of scenes in [Hue Screen](#hue-screen) depends on the order of providers passed.*
 
 ### Custom scene activation
-A scene can be activated by any Home Assistant action, set it in `activation` and its parameters in `activationData`.
+A scene can be activated by any Home Assistant action, set it in `activation` and its parameters in `activationData`.\*\*
 The available parameters are described in the documentation of the action, how they are written in YAML is in the [Home Assistant documentation](https://www.home-assistant.io/docs/automation/action/#action-options).
+
+*\*\* The `entity_id` parameter is always filled with the `entity` of the scene, unless you set another value for it in `activationData`.*
 
 **Example:** dynamic scene of the Hue integration
 ```yaml
