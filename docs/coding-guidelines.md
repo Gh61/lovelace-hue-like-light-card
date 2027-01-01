@@ -34,6 +34,7 @@ Rules marked **[lint]** are enforced by ESLint/TypeScript; the rest are checked 
 - Single-statement guard `if`s may omit braces (`if (!hass)\n    return;`); multi-line bodies use braces
 - `===` / `!==`; `== null` / `!= null` is allowed for "null or undefined" checks **[lint]**
 - Type assertions: `value as Type`, never `<Type>value` **[lint]**
+- Ternary operators only for short conditions and short results - otherwise use `if` with an early `return` (also in `render` methods)
 - Comments: `// text` (with a space) for regular comments; `//code()` (no space) only for commented-out code
 - Regions: `//#region Name` ... `//#endregion` to group larger classes
 - Run `npm run lintfix` before finishing
@@ -105,7 +106,7 @@ A new **static** `_field` must be added to the `no-underscore-dangle` allow-list
 | Need | Use |
 |---|---|
 | Colors, conversions, luminance, foreground | `core/colors/color.ts` (`Color`), `color-extended.ts`, `color-resolvers.ts` |
-| Gradients / tile background | `core/colors/background.ts` |
+| Gradients / tile background | `core/colors/background.ts`, colors along a gradient: `color-gradient.ts` |
 | Smooth change of a background with a gradient | `core/background-transition.ts` (`BackgroundTransition`) |
 | Switch / slider templates, background & shadow calculation, icon size | `core/view-utils.ts` (`ViewUtils`) |
 | State of any entity as a text, its button next to the switch | `ViewUtils.getEntityStateText`, `ViewUtils.createInfoEntity` |

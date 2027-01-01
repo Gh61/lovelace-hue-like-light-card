@@ -9,7 +9,7 @@ export class LocationStateTracker {
     private static _isHistoryOverriden = false;
 
     /**
-     * Overrides window.history pushState and replaceState methods, so they fire respective event on window object.
+     * Overrides window.history pushState and replaceState methods, so they fire respective event on window object, replaceState also one before the change.
      * _Pun intended_ xD
      */
     public static overrideHistory(): void {
@@ -24,6 +24,7 @@ export class LocationStateTracker {
         };
 
         window.history.replaceState = function (...args) {
+            window.dispatchEvent(new Event('beforereplacestate')); // the old URL is still there
             replaceState.apply(window.history, args);
             window.dispatchEvent(new Event('replacestate'));
         };

@@ -229,6 +229,25 @@ describe('Config init', () => {
         expect(config.icon).toBe('mdi:lamp');
     });
 
+    it.each([false, true])('should tell when the loading of the scenes ends (failed: %s)', async isFailed => {
+        const { hass } = createHass();
+        const getArea = jest.spyOn(HassWsClient.prototype, 'getArea').mockImplementation(async () => {
+            if (isFailed)
+                throw new Error('WS failure');
+            return 'living_room';
+        });
+        const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+        const config = new HueLikeLightCardConfig({ entity: 'light.living_1' });
+        await config.init(hass);
+        expect(config.scenes).toHaveLength(0);
+        await config.scenesLoaded;
+        expect(config.scenes).toHaveLength(isFailed ? 0 : 2);
+
+        getArea.mockRestore();
+        consoleError.mockRestore();
+    });
+
     it('should sort group scenes by sceneOrder', async () => {
         const { config } = await initConfig({ floor: 'Ground Floor', sceneOrder: SceneOrder.NameAsc });
 

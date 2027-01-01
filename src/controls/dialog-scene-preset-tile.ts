@@ -1,5 +1,6 @@
 import { PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { Consts } from '../types/consts';
 import { nameof } from '../types/extensions';
 import { PresetConfig, PresetData, PresetTargets } from '../types/types-hue-preset';
 import { HueDialogSceneTile } from './dialog-scene-tile';
@@ -58,7 +59,7 @@ export class HueDialogScenePresetTile extends HueDialogSceneTile {
     }
 
     protected override getTileIcon(): string | null {
-        return 'mdi:palette';
+        return Consts.DefaultSceneIcon;
     }
 
     protected override getTileAccentColor() {

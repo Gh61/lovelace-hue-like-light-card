@@ -51,7 +51,7 @@ describe('HueDialog.showDialog', () => {
     const createParams = () => {
         const registered = new Set<string>();
         const params = {
-            config: { getEntities: () => ({}), liveUpdate: true, ensurePresetsLoaded: () => Promise.resolve() },
+            config: { getEntities: () => ({}), liveUpdate: true, scenesLoaded: Promise.resolve(), ensurePresetsLoaded: () => Promise.resolve() },
             lightController: {
                 registerOnPropertyChanged: (id: string) => registered.add(id),
                 unregisterOnPropertyChanged: (id: string) => registered.delete(id)
@@ -128,16 +128,17 @@ describe('HueDialog.showDialog', () => {
         expect(updateStyles).toHaveBeenLastCalledWith(true);
     });
 
-    it('should update when the presets are loaded after it was shown', async () => {
+    it.each(['scenesLoaded', 'ensurePresetsLoaded'])('should update when the scenes or presets are loaded after it was shown (%s)', async name => {
         const dialog = new HueDialog();
         const { params } = createParams();
-        let presetsLoaded: () => void = () => undefined;
-        const loading = new Promise<void>(resolve => presetsLoaded = resolve);
-        params.config.ensurePresetsLoaded = () => loading;
+        let loaded: () => void = () => undefined;
+        const loading = new Promise<void>(resolve => loaded = resolve);
+        Object.assign(params.config, { [name]: name === 'scenesLoaded' ? loading : () => loading });
         dialog.showDialog(params);
+        await Promise.resolve(); // the other one is loaded at once
         const requestUpdate = jest.spyOn(dialog, 'requestUpdate');
 
-        presetsLoaded();
+        loaded();
         await loading;
 
         expect(requestUpdate).toHaveBeenCalledTimes(1);

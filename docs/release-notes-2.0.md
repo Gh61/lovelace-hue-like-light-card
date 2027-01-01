@@ -20,6 +20,7 @@ Existing configurations keep working, but a few things behave differently. See t
 
 ## What's new 🌟
 
+- **Visual editor** - the card can be set up in the edit dialog of Home Assistant without writing YAML. The preview shows also the Hue Screen, old options can be replaced with the new ones by one click and the whole configuration is still available as YAML.
 - **Standard Home Assistant actions** - `tap_action`, `hold_action` and the new `double_tap_action`, with all the Home Assistant actions (`navigate`, `url`, `perform-action`, ...) and the actions of the card (`hue-screen`, `turn-on`, `turn-off`, `scene`). Each of them can be different when the lights are on and off. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#actions)
 - **Hue Screen is a native Home Assistant dialog** - it can be styled with card-mod themes like the other dialogs.
 - **Hue style or theme style** - the new `hueStyle` option decides which parts of the card look like the Hue App (borders, colors, controls, shadow) and which are taken from your Home Assistant theme. With `hueStyle: false` the Hue Screen looks like the other dialogs of the theme. The Hue Screen can also have its own style with `hueScreenStyle`. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#hue-style)
@@ -31,6 +32,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - **Lights of a group** - with `expandGroups: true`, light groups (also Hue rooms and zones) are replaced by their lights. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#expanding-groups)
 - **Any value next to the switch** - with `infoEntity`, the card and the Hue Screen show the state of another entity, e.g. the power consumption or the temperature of the room.
 - **Easier adding of the card** - the list of cards shows a preview with your lights, and the card is offered also when you add a card by a light entity (Home Assistant 2026.6 or newer).
+- **Scenes without an icon** - set the `icon` of a scene to an empty text and its tile shows only the color. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#scene-parameters)
 - **Basque translation** - the texts of the card are available also in Basque.
 
 ## Fixed 🐞
@@ -59,6 +61,9 @@ Existing configurations keep working, but a few things behave differently. See t
 - `area`, `floor` and `label` can be set by a name with special characters, e.g. `Living room (upstairs)` or `Łazienka`.
 - `sceneOrder: name-asc` and `name-desc` sort the scenes by their names, before they were sorted by their entity IDs.
 - The preview of a card with `apiId` in the edit dialog has the right colors and no longer writes errors to the console.
+- More cards with the same `apiId` on one page no longer break each other, the API uses the first one.
+- The link that opens the Hue Screen (`#hue_card:...`) works also while the dashboard is edited.
+- A light detail opened right after it was closed stays open.
 
 ## Closed issues ✅
 

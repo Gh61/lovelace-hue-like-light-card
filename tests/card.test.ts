@@ -110,6 +110,44 @@ describe('Card', () => {
         card.remove();
     });
 
+    it('should show a hidden card only in the preview of a HA dialog', async () => {
+        for (const [hostName, isShown] of [['hui-view', false], ['hui-dialog-edit-card', true]] as const) {
+            const card = new HueLikeLightCard();
+            card.setConfig({ type: 'custom:' + Consts.CardElementName, entity: 'light.test', isVisible: false, scenes: [] });
+            card.hass = { ...hassMockup, themes: { default_theme: 'default', themes: {} } } as unknown as HomeAssistant;
+            const host = document.createElement(hostName);
+            host.attachShadow({ mode: 'open' }).appendChild(card);
+            document.body.appendChild(host);
+            await card.updateComplete;
+
+            expect(card.renderRoot.querySelector('ha-card.hidden-card') != null).toBe(isShown);
+            expect(card.renderRoot.querySelector('.preview-caption') != null).toBe(isShown);
+            host.remove();
+        }
+    });
+
+    // an unhandled rejection fails the test
+    it('should show an error of the asynchronous initialization', async () => {
+        const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+        const card = new HueLikeLightCard();
+        card.hass = { ...hassMockup, themes: { default_theme: 'default', themes: {} }, callWS: () => Promise.resolve([]) } as unknown as HomeAssistant;
+        card.setConfig({ type: 'custom:' + Consts.CardElementName, label: 'wrong' });
+        document.body.appendChild(card);
+        await new Promise(resolve => setTimeout(resolve, 10));
+
+        expect(card.renderRoot.querySelector<HTMLElement>('ha-alert')!.title).toContain('label \'wrong\'');
+        expect(consoleError).toHaveBeenCalled();
+
+        consoleError.mockRestore();
+        card.remove();
+    });
+
+    it('should throw an error of a wrong config to HA', () => {
+        const card = new HueLikeLightCard();
+        expect(() => card.setConfig({ type: 'custom:' + Consts.CardElementName })).toThrow('needs to be set');
+    });
+
     describe('theme', () => {
         const themes = { default_theme: 'default', themes: {} };
         const hass = { ...hassMockup, themes } as unknown as HomeAssistant;
@@ -419,6 +457,12 @@ describe('Card', () => {
     });
 
     describe('API registration', () => {
+        // HA registers its listener before the first card
+        let isEditMode = false;
+        const onPopState = () => isEditMode && history.replaceState(null, '', location.pathname);
+        beforeAll(() => window.addEventListener('popstate', onPopState));
+        afterAll(() => window.removeEventListener('popstate', onPopState));
+
         const createCard = () => {
             const card = new HueLikeLightCard();
             card.setConfig({
@@ -461,6 +505,52 @@ describe('Card', () => {
 
             dashboard.remove();
             expect(getApi()).toBeUndefined();
+        });
+
+        it('should use the first card with the same ID and then the next one', async () => {
+            const consoleWarn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+            const cards = [createCard(), createCard(), createCard()];
+            const opened = cards.map(card => {
+                const openHueScreen = jest.fn();
+                card.api = () => ({ openHueScreen });
+                document.body.appendChild(card);
+                return openHueScreen;
+            });
+            await Promise.all(cards.map(card => card.updateComplete));
+            expect(consoleWarn).toHaveBeenCalledTimes(2);
+
+            getApi()!();
+            expect(opened.map(o => o.mock.calls.length)).toEqual([1, 0, 0]);
+
+            cards[1].remove();
+            getApi()!();
+            expect(opened.map(o => o.mock.calls.length)).toEqual([2, 0, 0]);
+
+            cards[0].remove();
+            getApi()!();
+            expect(opened.map(o => o.mock.calls.length)).toEqual([2, 0, 1]);
+
+            cards[2].remove();
+            expect(getApi()).toBeUndefined();
+            consoleWarn.mockRestore();
+        });
+
+        it('should be called by the URL also when HA removes the hash in the edit mode', async () => {
+            const card = createCard();
+            const openHueScreen = jest.fn();
+            card.api = () => ({ openHueScreen });
+            document.body.appendChild(card);
+            await card.updateComplete;
+
+            isEditMode = true;
+            location.hash = `#${Consts.ApiProviderName}:room_openHueScreen`;
+            window.dispatchEvent(new PopStateEvent('popstate'));
+            await new Promise(resolve => setTimeout(resolve, 20));
+
+            expect(openHueScreen).toHaveBeenCalledTimes(1);
+            expect(location.hash).toBe('');
+            isEditMode = false;
+            card.remove();
         });
 
         it('should register a card in the edited dashboard and in a popup', async () => {

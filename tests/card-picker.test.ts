@@ -39,28 +39,28 @@ describe('CardPicker', () => {
                 'light.c': { area: 'kitchen', state: 'on' },
                 'light.d': { area: 'bedroom', state: 'on' },
                 'light.e': { deviceArea: 'bedroom', state: 'on' }
-            })).toEqual({ type, area: 'bedroom' });
+            })).toEqual({ type, area: 'bedroom', expandGroups: true });
         });
 
         it('should prefer the first of equal areas', () => {
             expect(getStubConfig({
                 'light.a': { area: 'kitchen', state: 'on' },
                 'light.b': { area: 'bedroom', state: 'on' }
-            })).toEqual({ type, area: 'kitchen' });
+            })).toEqual({ type, area: 'kitchen', expandGroups: true });
         });
 
         it('should prefer a light that is on to an area with all lights off', () => {
             expect(getStubConfig({
                 'light.a': { area: 'kitchen' },
                 'light.b': { state: 'on' }
-            })).toEqual({ type, entity: 'light.b' });
+            })).toEqual({ type, entity: 'light.b', expandGroups: true });
         });
 
         it('should use an area when all lights are off', () => {
             expect(getStubConfig({
                 'light.a': {},
                 'light.b': { area: 'kitchen' }
-            })).toEqual({ type, area: 'kitchen' });
+            })).toEqual({ type, area: 'kitchen', expandGroups: true });
         });
 
         it('should use the first light when no light is in an area', () => {
@@ -68,7 +68,7 @@ describe('CardPicker', () => {
                 'sensor.a': { state: 'on', area: 'kitchen' },
                 'light.b': {},
                 'light.c': {}
-            })).toEqual({ type, entity: 'light.b' });
+            })).toEqual({ type, entity: 'light.b', expandGroups: true });
         });
 
         it('should skip hidden lights and lights from the settings of a device', () => {
@@ -76,12 +76,12 @@ describe('CardPicker', () => {
                 'light.hidden': { state: 'on', area: 'kitchen', hidden: true },
                 'light.status_led': { state: 'on', area: 'kitchen', category: 'config' },
                 'light.regular': {}
-            })).toEqual({ type, entity: 'light.regular' });
+            })).toEqual({ type, entity: 'light.regular', expandGroups: true });
         });
 
         it('should use a light without a registry entry', () => {
             const hass = { states: { 'light.yaml': { state: 'on' } }, entities: {}, devices: {} } as unknown as HomeAssistant;
-            expect(CardPicker.getStubConfig(hass, ['light.yaml'])).toEqual({ type, entity: 'light.yaml' });
+            expect(CardPicker.getStubConfig(hass, ['light.yaml'])).toEqual({ type, entity: 'light.yaml', expandGroups: true });
         });
 
         it('should return only the type when there is no light', () => {
@@ -90,12 +90,12 @@ describe('CardPicker', () => {
 
         it('should be used by the card for unused and used entities', () => {
             const hass = createHass({ 'light.used': { state: 'on' }, 'light.unused': {} });
-            expect(HueLikeLightCard.getStubConfig(hass, ['light.unused'], ['light.used'])).toEqual({ type, entity: 'light.used' });
+            expect(HueLikeLightCard.getStubConfig(hass, ['light.unused'], ['light.used'])).toEqual({ type, entity: 'light.used', expandGroups: true });
         });
 
         it('should prefer an unused light to a used one in the same state', () => {
             const hass = createHass({ 'light.used': {}, 'light.unused': {} });
-            expect(HueLikeLightCard.getStubConfig(hass, ['light.unused'], ['light.used'])).toEqual({ type, entity: 'light.unused' });
+            expect(HueLikeLightCard.getStubConfig(hass, ['light.unused'], ['light.used'])).toEqual({ type, entity: 'light.unused', expandGroups: true });
         });
     });
 
@@ -108,7 +108,7 @@ describe('CardPicker', () => {
             })).toEqual({ type, area: 'kitchen', expandGroups: true, groupEntity: 'light.room' });
         });
 
-        it('should only expand groups with some lights of the area', () => {
+        it('should not use a group with some lights of the area as the group entity', () => {
             expect(getStubConfig({
                 'light.group': { area: 'kitchen', members: ['light.a'] },
                 'light.a': { area: 'kitchen' },
@@ -116,23 +116,23 @@ describe('CardPicker', () => {
             })).toEqual({ type, area: 'kitchen', expandGroups: true });
         });
 
-        it('should not expand a group with lights from another area', () => {
+        it('should not use a group with lights from another area next to other lights as the group entity', () => {
             expect(getStubConfig({
                 'light.zone': { area: 'kitchen', members: ['light.a', 'light.b'] },
                 'light.a': { area: 'kitchen' },
                 'light.c': { area: 'kitchen' },
                 'light.b': { area: 'bedroom' }
-            })).toEqual({ type, area: 'kitchen' });
+            })).toEqual({ type, area: 'kitchen', expandGroups: true });
         });
 
-        it('should not expand a group with all lights of the area next to a group with lights from another area', () => {
+        it('should not use a group without the lights that another group brings from another area as the group entity', () => {
             expect(getStubConfig({
                 'light.room': { area: 'kitchen', members: ['light.a', 'light.b'] },
                 'light.zone': { area: 'kitchen', members: ['light.a', 'light.c'] },
                 'light.a': { area: 'kitchen' },
                 'light.b': { area: 'kitchen' },
                 'light.c': { area: 'bedroom' }
-            })).toEqual({ type, area: 'kitchen' });
+            })).toEqual({ type, area: 'kitchen', expandGroups: true });
         });
 
         it('should use a group with a nested group as the group entity', () => {
@@ -144,8 +144,8 @@ describe('CardPicker', () => {
             })).toEqual({ type, area: 'kitchen', expandGroups: true, groupEntity: 'light.room' });
         });
 
-        it('should not expand a group without any available light', () => {
-            expect(getStubConfig({ 'light.room': { area: 'kitchen', members: ['light.removed'] } })).toEqual({ type, area: 'kitchen' });
+        it('should not use a group without any available light as the group entity', () => {
+            expect(getStubConfig({ 'light.room': { area: 'kitchen', members: ['light.removed'] } })).toEqual({ type, area: 'kitchen', expandGroups: true });
         });
 
         it('should expand a group whose lights have no area', () => {
@@ -171,7 +171,7 @@ describe('CardPicker', () => {
                 'light.c': { area: 'bedroom' },
                 'light.d': { area: 'bedroom' },
                 'light.e': { area: 'bedroom' }
-            })).toEqual({ type, area: 'bedroom' });
+            })).toEqual({ type, area: 'bedroom', expandGroups: true });
         });
 
         it('should replace a group without an area by its lights', () => {
@@ -182,7 +182,7 @@ describe('CardPicker', () => {
 
     describe('getEntitySuggestion', () => {
         it('should offer the card for a light', () => {
-            expect(CardPicker.getEntitySuggestion(createHass({ 'light.a': {} }), 'light.a')).toEqual({ config: { type, entity: 'light.a' } });
+            expect(CardPicker.getEntitySuggestion(createHass({ 'light.a': {} }), 'light.a')).toEqual({ config: { type, entity: 'light.a', expandGroups: true } });
         });
 
         it.each(['switch.a', 'sensor.light', 'lightx.a'])('should not offer the card for %s', entityId => {

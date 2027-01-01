@@ -20,7 +20,7 @@ entity: light.livingroom_color
 ```
 Where **livingroom_color** is the [entity](https://www.home-assistant.io/getting-started/concepts-terminology/#devices--entities) id of some existing **light**.
 
-You can also add the card from the list of cards in the dashboard editor.
+You can also add the card from the list of cards in the dashboard editor. The options of a new or existing card can be set in the visual editor, or as YAML *(since version 2.0.0)*.
 
 For more options see [Configuration](#configuration) or let yourself inspire in [Examples of configuration](#examples-of-configuration)
 
@@ -1036,7 +1036,7 @@ on_tap_action:
 ## API interface
 *Since version 1.7.0*
 
-You can enable the API functions of certain card by passing the `apiId` identifier in the settings. The identifier can be any string you want (although there could be issues with special characters).
+You can enable the API functions of certain card by passing the `apiId` identifier in the settings. The identifier can be any string you want (although there could be issues with special characters). Give each card its own identifier - when more cards on the page have the same one, the API uses only the first one.
 ```yaml
 type: custom:hue-like-light-card
 ...
@@ -1125,7 +1125,7 @@ If you want to hide scenes completely, you can set the option to empty list <cod
     <td>no</td>
     <td>1.1.0</td>
     <td><i>Icon of scene</i> or <code>'mdi:palette'</code></td>
-    <td>Icon on scene-button</td>
+    <td>Icon on scene-button, empty text for no icon</td>
   </tr>
   <tr>
     <td><code>color</code></td>
@@ -1149,7 +1149,7 @@ If you want to hide scenes completely, you can set the option to empty list <cod
     <td>no</td>
     <td>1.2.0</td>
     <td>-</td>
-    <td>Data for <code>activation</code> service.**</td>
+    <td>Data for <code>activation</code> service.** <a href="#custom-scene-activation">Example</a></td>
   </tr>
   <tr>
     <td colspan="6">
@@ -1158,7 +1158,7 @@ If you want to hide scenes completely, you can set the option to empty list <cod
   </tr>
   <tr>
     <td colspan="6">
-      <i>** Data always have <code>entity_id</code> parameter filled with <code>entity</code> name. You can change this value, when another value is supplied with this name.</i>
+      <i>** Data always have <code>entity_id</code> parameter filled with <code>entity</code> identifier. You can change this by passing another value as the <code>entity_id</code> parameter.</i>
     </td>
   </tr>
 </table>
@@ -1210,7 +1210,7 @@ Scenes Detected: [`'scene.kitchen_lit'`, `'scene.sink_lit'`, `'scene.daylight'`,
 Automatically detected scenes can be ordered with `sceneOrder` option. Possible values are:
 - `default` 
   - order of scenes depends on order of (first area) light entities.
-  - scenes inside areas have default order from Home assistant (alphabetically by scene id).
+  - scenes inside areas are in the order provided by Home Assistant.
 - `name-asc`
   - all scenes (across all areas) are ordered alphabetically by name **a -> z**
 - `name-desc`
@@ -1218,7 +1218,7 @@ Automatically detected scenes can be ordered with `sceneOrder` option. Possible 
 
 This order is **not applied**, when scenes are configured **manually**.
 
-Note, that scenes are listed in two rows populated like this:
+Scenes fill the rows by columns. By default, there are two rows (see option `sceneRows`), populated like this:
 ```
 | 1 | 3 | 5 |
 ---------------------
@@ -1250,7 +1250,13 @@ sceneProvider:
 
 *The order of scenes in [Hue Screen](#hue-screen) depends on the order of providers passed.*
 
-### Custom activation example (Hue dynamic scene)
+### Custom scene activation
+A scene can be activated by any Home Assistant action, set it in `activation` and its parameters in `activationData`.\*\*
+The available parameters are described in the documentation of the action, how they are written in YAML is in the [Home Assistant documentation](https://www.home-assistant.io/docs/automation/action/#action-options).
+
+*\*\* The `entity_id` parameter is always filled with the `entity` of the scene, unless you set another value for it in `activationData`.*
+
+**Example:** dynamic scene of the Hue integration
 ```yaml
 type: custom:hue-like-light-card
 ...
@@ -1375,5 +1381,3 @@ type: custom:hue-like-light-card
 entity: light.office
 description: false
 ```
-## Coming soon features
-- ui editor?

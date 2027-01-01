@@ -5,17 +5,20 @@ import { SceneData } from '../types/types-config';
 import { CardGesture } from '../types/card-actions';
 import { handleAction } from '../ha/panels/lovelace/common/handle-action';
 import { AreaLightController } from './area-light-controller';
-import { HueLikeLightCard } from '../hue-like-light-card';
 
 export class ActionHandler {
     private _config: HueLikeLightCardConfig;
     private _ctrl: AreaLightController;
-    private _owner: HueLikeLightCard;
+    private _owner: HTMLElement;
 
-    public constructor(config: HueLikeLightCardConfig, ctrl: AreaLightController, element: HueLikeLightCard) {
+    public readonly hueScreenParams: HueDialogParams;
+
+    /** @param element Sends the events to Home Assistant. */
+    public constructor(config: HueLikeLightCardConfig, ctrl: AreaLightController, element: HTMLElement) {
         this._config = config;
         this._ctrl = ctrl;
         this._owner = element;
+        this.hueScreenParams = { config, lightController: ctrl, actionHandler: this };
     }
 
     public showMoreInfo(entityId: string): void {
@@ -24,15 +27,10 @@ export class ActionHandler {
 
     /** Opens the Hue screen through the HA dialog manager (history, stacking and card-mod work like for HA dialogs). */
     public openHueScreen(): void {
-        const params: HueDialogParams = {
-            config: this._config,
-            lightController: this._ctrl,
-            actionHandler: this
-        };
         fireEvent(this._owner, 'show-dialog', {
             dialogTag: HueDialog.ElementName as keyof HTMLElementTagNameMap, // HA types the tag against the global tag map
             dialogImport: () => Promise.resolve(), // the element is part of this bundle
-            dialogParams: params
+            dialogParams: this.hueScreenParams
         });
     }
 

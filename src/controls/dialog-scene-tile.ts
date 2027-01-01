@@ -21,6 +21,7 @@ export abstract class HueDialogSceneTile extends HueDialogTile {
 
     protected abstract getTileTitle(): string | undefined;
     protected abstract getTilePicture(): string | undefined;
+    /** @returns null for a tile without icon. */
     protected abstract getTileIcon(): string | null;
     protected abstract getTileAccentColor(): Promise<Color | undefined>;
     protected abstract activateTile(): void;
@@ -89,6 +90,7 @@ export abstract class HueDialogSceneTile extends HueDialogTile {
         }
 
         const picture = this.getTilePicture();
+        const icon = this.getTileIcon();
 
         /* eslint-disable @/indent */
         return html`
@@ -101,7 +103,7 @@ export abstract class HueDialogSceneTile extends HueDialogTile {
                     </div>`
                 : html`
                     <div class='color'>
-                        <ha-icon icon="${this.getTileIcon() || 'mdi:palette'}"></ha-icon>
+                        ${icon ? html`<ha-icon icon="${icon}"></ha-icon>` : nothing}
                     </div>`
             }
             </div>

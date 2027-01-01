@@ -11,6 +11,15 @@ export class Consts {
     public static readonly CardName = 'Hue-Like Light Card' + (Consts.Dev ? ' [TEST]' : '');
     public static readonly CardDescription = 'Hue-like way to control your lights' + (Consts.Dev ? ' [TEST]' : '');
 
+    /** Gradient of the version printed to the console, the icons of the editor sections go through it too. */
+    public static readonly VersionColors = [
+        new Color('#0046FF'),
+        new Color('#9E00FF'),
+        new Color('#FF00F3'),
+        new Color('#FF0032'),
+        new Color('#FF8B00')
+    ];
+
     public static readonly HueBorderRadius = 10;
     public static readonly HueShadow = '0px 2px 3px rgba(0,0,0,0.4)';
     public static readonly LightColor = new Color('#fff');
@@ -33,6 +42,7 @@ export class Consts {
     public static readonly ControlShadow = '0px 1px 4px rgba(0,0,0,0.6)'; // keeps the white thumb visible on a white light
     public static readonly DialogFgLightColor = new Color('#aaa');
     public static readonly DialogOffColor = '#363636';
+    public static readonly DefaultSceneIcon = 'mdi:palette';
     public static readonly DefaultSceneRows = 2;
     public static readonly DefaultLightRows = 1;
     public static readonly MaxTileRows = 3; // of scenes and lights in the Hue screen

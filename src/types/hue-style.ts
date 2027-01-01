@@ -3,7 +3,7 @@ import { HueLikeLightCardConfigInterface, HueStylePart } from './types-config';
 
 const log = new ConsoleLogger('HueStyle');
 
-const HueStyleParts: HueStylePart[] = ['borders', 'colors', 'controls', 'offShadow'];
+export const HueStyleParts: HueStylePart[] = ['borders', 'colors', 'controls', 'offShadow'];
 
 type HueStyleOption = 'hueStyle' | 'hueScreenStyle';
 

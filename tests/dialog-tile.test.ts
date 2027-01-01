@@ -30,13 +30,13 @@ describe('HueDialogTile actions', () => {
         return tile;
     };
 
-    const createSceneTile = () => {
+    const createSceneTile = (icon?: string) => {
         const tile = document.createElement(HueDialogSceneHATile.ElementName) as HueDialogSceneHATile;
         tile.cardTitle = 'Card';
         tile.hass = {
             states: { [sceneId]: { entity_id: sceneId, attributes: { friendly_name: 'Card Test scene' } } }
         } as unknown as HomeAssistant;
-        tile.sceneConfig = new SceneConfig(sceneId);
+        tile.sceneConfig = Object.assign(new SceneConfig(sceneId), { icon });
         return tile;
     };
 
@@ -113,6 +113,15 @@ describe('HueDialogTile actions', () => {
             expect(activateTile).toHaveBeenCalledTimes(1);
             expect(activated).toHaveBeenCalledTimes(1);
             expect(showMoreInfo).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            [undefined, 'mdi:palette'],
+            ['mdi:sofa', 'mdi:sofa'],
+            ['', undefined]
+        ])('should show the icon %p as %p', async (icon, expected) => {
+            const { tile } = await attach(createSceneTile(icon), tileArea);
+            expect(tile.renderRoot.querySelector('ha-icon')?.getAttribute('icon')).toBe(expected);
         });
 
         it('should open more-info of the scene on hold', async () => {

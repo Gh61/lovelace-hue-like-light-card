@@ -1,6 +1,6 @@
 # Extras - after the main 2.0 work
 
-Designed features that are not part of the main 2.0 work. The features for 2.1 are done after the 2.0 release, the others at the very end of the [2.0 milestone](progress.md) if there is time, otherwise after the release too. Remove an item once it is done (and record it as any other change, see [coding guidelines §1](coding-guidelines.md#1-principles)).
+Designed features that are not part of the main 2.0 work. They are done at the very end of the [2.0 milestone](progress.md) if there is time, otherwise as new features after the 2.0 release. Remove an item once it is done (and record it as any other change, see [coding guidelines §1](coding-guidelines.md#1-principles)).
 
 ## Active and dynamic scenes in the Hue screen
 
@@ -64,17 +64,3 @@ The state of a scene entity is the time of its last activation through Home Assi
 
 - The states and the tap belong to the shared base `HueDialogSceneTile`; Hue scenes and Scene Presets only provide the state and the way to activate, start and stop.
 - Comparing the lights with stored colors of the scenes is not a way to go: lights report rounded values, similar scenes can't be told apart and a dynamic scene keeps changing the colors.
-
-## Version 2.1
-
-### Visual card editor
-
-Goal: `HueLikeLightCard.getConfigElement()` returns an editor element (`hue-like-light-card-editor` + `Consts.ElementPostfix`) that renders HA's `<ha-form>` with a schema; `getStubConfig()` already provides the default config (`CardPicker`). Start with the entity selection (`entities`, `entity`, `area`, `floor`, `label`) and the title/icon, grow the schema later.
-
-What is prepared in `src/ha/` (`components/ha-form/types.ts`, `data/selector.ts`, `panels/lovelace/types.ts`, `panels/lovelace/editor/structs/{base-card-struct,action-struct}.ts`, `common/structs/{handle-errors,is-icon}.ts`): `HaFormSchema` / selector types for the schema (`{ name: "entities", selector: { entity: { domain: ["light", "switch"], multiple: true } } }`), the `LovelaceCardEditor` / `LovelaceCardConstructor` interfaces, `baseLovelaceCardConfig` + `superstruct` for validating the incoming config (`assert(config, struct)`), `handleStructError` for user-friendly validation messages, `fireEvent` for the `config-changed` event.
-
-Still needed in our code:
-- `interface ConfigChangedEvent { config; error?; guiModeAvailable? }` + `HASSDomEvents["config-changed"]` declaration (HA defines it in `hui-element-editor.ts`, a full component - not copied).
-- `<ha-form>` (and the selectors it renders, e.g. `ha-selector-entity`) are HA runtime elements loaded lazily by the dashboard editor. Other cards force-load them before rendering: `const helpers = await window.loadCardHelpers(); helpers.createCardElement({ type: "entities", entities: [] }).constructor.getConfigElement();` - isolate this HA-internals hack with the HA version comment (guidelines §6).
-- The card's config parsing (`HueLikeLightCardConfig`) must stay the single source of truth; the editor only edits the raw YAML object (`HueLikeLightCardConfigInterface`) and the preview re-parses it. Mind the camelCase option names - HA's `computeLabel` needs our own labels (localization keys `editor.*`).
-- Tests: schema, struct validation; browser test of the editor dialog on the testing dashboard.

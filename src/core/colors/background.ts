@@ -85,16 +85,7 @@ export class Background {
         if (otherColors.length !== this._colors.length)
             throw new Error(`Cannot mix backgrounds with ${this._colors.length} and ${otherColors.length} colors.`);
 
-        const mixValue = (from: number, to: number) => from + (to - from) * ratio;
-        const mixed = this._colors.map((from, i) => {
-            const to = otherColors[i];
-            return new Color(
-                Math.round(mixValue(from.getRed(), to.getRed())),
-                Math.round(mixValue(from.getGreen(), to.getGreen())),
-                Math.round(mixValue(from.getBlue(), to.getBlue())),
-                mixValue(from.getOpacity(), to.getOpacity())
-            );
-        });
+        const mixed = this._colors.map((color, i) => color.mix(otherColors[i], ratio));
 
         // the constructor would sort the mixed colors
         const result = new Background([this._colors[0]]);
