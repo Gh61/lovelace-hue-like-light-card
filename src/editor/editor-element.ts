@@ -144,11 +144,11 @@ export abstract class EditorElement extends LitElement {
         </div>`;
     }
 
-    /** Choice from a few values in one row. */
+    /** Choice from a few values in one row - the whole row of buttons is under the label when it doesn't fit next to it. */
     protected renderChoice(choice: EditorChoice): TemplateResult {
         return html`<div class="choice">
+            <span>${choice.label}</span>
             ${this.renderField({
-        label: choice.label,
         selector: { button_toggle: { options: choice.options } },
         value: choice.value,
         onChange: value => choice.onChange(value as string)
@@ -268,10 +268,17 @@ export abstract class EditorElement extends LitElement {
             border: none;
             border-top: 1px solid var(--divider-color);
         }
-        /* on a narrow screen, HA stretches the group over the rest of the row and its buttons are at the start
-           (ha-selector-button-toggle.ts, HA 2026.12, no issue found) - its elements inherit the alignment */
+        /* the label isn't given to HA - on a narrow screen it would wrap the single buttons next to the label
+           and keep them at the start (ha-selector-button-toggle.ts, HA 2026.12, no issue found),
+           can be removed when HA puts the whole group under the label */
         .choice {
-            text-align: end;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px 8px;
+        }
+        .choice ha-selector {
+            margin-inline-start: auto;
         }
         /* a group inside of another one has the other background */
         .group {
