@@ -222,6 +222,10 @@ export class HueLightDetail extends IdLitElement {
         const wasVisible = this.classList.contains('visible');
 
         this.classList.remove('visible');
+        if (this._hideTimeout) {
+            clearTimeout(this._hideTimeout); // hidden again, only the last timer can be stopped by show
+            this._hideTimeout = null;
+        }
         if (instant) {
             this.style.display = 'none';
         }

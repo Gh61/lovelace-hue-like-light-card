@@ -1,6 +1,6 @@
 import { HueLightDetail } from '../src/controls/light-detail';
 import { AreaLightController } from '../src/core/area-light-controller';
-import { Action } from '../src/types/functions';
+import { Action, noop } from '../src/types/functions';
 import './mockup-ha-elements';
 
 describe('HueLightDetail', () => {
@@ -31,5 +31,24 @@ describe('HueLightDetail', () => {
         changeLight();
 
         expect(applyState).toHaveBeenCalledWith(light, true);
+    });
+
+    it('should stay shown when it was hidden twice before', () => {
+        jest.useFakeTimers();
+        const { detail } = createDetail();
+        detail['updateColorPickerSize'] = noop; // nothing is rendered
+        detail.show();
+        jest.advanceTimersByTime(300);
+
+        detail.hide();
+        detail.hide();
+        detail.show();
+        jest.advanceTimersByTime(1000);
+        expect(detail.style.display).toBe('');
+
+        detail.hide();
+        jest.advanceTimersByTime(300);
+        expect(detail.style.display).toBe('none');
+        jest.useRealTimers();
     });
 });
