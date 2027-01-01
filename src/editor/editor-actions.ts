@@ -106,7 +106,7 @@ export class EditorActions {
         const ownName = EditorActions.OwnNames.find(own => own === name);
         const haName = name === 'call-service' ? 'perform-action' : name;
         return ownName
-            ? localize(hass, `editor.action.${ownName}`)
+            ? localize(hass, `editor.action.type.${ownName}`)
             : hass.localize(`ui.panel.lovelace.editor.action-editor.actions.${haName as 'none'}`) || name;
     }
 

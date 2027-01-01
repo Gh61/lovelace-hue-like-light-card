@@ -261,9 +261,9 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
     private renderDeprecated(config: EditorConfig) {
         const options = EditorDeprecated.getOptions(config);
         return options.length ? html`<ha-alert alert-type="info">
-            ${localize(this.hass, 'editor.deprecated', '%s', options.join(', '))}
+            ${localize(this.hass, 'editor.notice.deprecated', '%s', options.join(', '))}
             <ha-button class="replace" appearance="plain" @click=${() => this.changeConfig(EditorDeprecated.replace(config))}>
-                ${localize(this.hass, 'editor.deprecated.replace')}
+                ${localize(this.hass, 'editor.notice.deprecated.replace')}
             </ha-button>
         </ha-alert>` : nothing;
     }

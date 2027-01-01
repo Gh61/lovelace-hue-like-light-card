@@ -33,7 +33,7 @@ export class EditorSceneList extends EditorItemList {
     protected override readonly canRepeat = true; // e.g. with another activation
 
     protected override get addLabel() {
-        return this.text('editor.scenes.add');
+        return this.text('editor.option.scenes.add');
     }
 
     protected override onItemOpened(item: EditorItemConfig): void {
@@ -64,14 +64,14 @@ export class EditorSceneList extends EditorItemList {
                 ${this.renderSceneIcon(item, setValue)}
             </div>
             ${EditorColor.render(this.hass, {
-        label: this.text('editor.scenes.color'),
+        label: this.text('editor.sceneItem.color'),
         value: typeof item.color === 'string' ? item.color : undefined,
-        default: { label: this.text('editor.automatic'), icon: 'mdi:auto-fix' },
+        default: { label: this.text('editor.common.automatic'), icon: 'mdi:auto-fix' },
         specials: [EditorColor.getWarmColor(this.hass), EditorColor.getColdColor(this.hass)],
         onChange: color => setValue('color', color)
     })}
             ${EditorExpander.render({
-        label: this.text('editor.scenes.activation'),
+        label: this.text('editor.sceneItem.activation'),
         isOpen: this._isActivationOpen,
         content: this.renderActivation(item, setValue),
         onToggle: isOpen => this._isActivationOpen = isOpen
@@ -88,11 +88,11 @@ export class EditorSceneList extends EditorItemList {
 
         return html`<div>
             ${this.renderWithShowSwitch(this.renderIcon(item, setValue, field), {
-        title: this.text('editor.scenes.icon.show'),
+        title: this.text('editor.sceneItem.icon.show'),
         checked: !isHidden,
         onChange: () => setValue('icon', isHidden ? undefined : '')
     })}
-            <span class="helper">${this.text('editor.scenes.icon.helper')}</span>
+            <span class="helper">${this.text('editor.sceneItem.icon.helper')}</span>
         </div>`;
     }
 
@@ -100,12 +100,12 @@ export class EditorSceneList extends EditorItemList {
         return html`
             ${this.renderAction(item, value => this.setActivation(item, value, setValue))}
             ${this.renderYaml({
-        label: this.text('editor.scenes.activationData'),
-        helper: this.text('editor.scenes.activationData.helper'),
+        label: this.text('editor.sceneItem.activationData'),
+        helper: this.text('editor.sceneItem.activationData.helper'),
         value: item.activationData,
         onChange: value => setValue('activationData', value)
     })}
-            ${this.renderDocumentation('custom-scene-activation', this.text('editor.scenes.activation.documentation'))}
+            ${this.renderDocumentation('custom-scene-activation', this.text('editor.sceneItem.activation.documentation'))}
         `;
     }
 
@@ -117,13 +117,13 @@ export class EditorSceneList extends EditorItemList {
         return html`
             ${this.renderActionEditorLoader(EditorSceneList.ActionPickerName)}
             ${this.renderField({
-        label: this.text('editor.scenes.activation.action'),
+        label: this.text('editor.sceneItem.activation.action'),
         selector: { text: {} },
         placeholder: EditorSceneList.DefaultActivation,
         value: this._refusedActivation ?? item.activation,
         onChange
     })}
-            ${this._refusedActivation ? html`<span class="helper warning">${this.text('editor.scenes.activation.refused')}</span>` : nothing}
+            ${this._refusedActivation ? html`<span class="helper warning">${this.text('editor.sceneItem.activation.refused')}</span>` : nothing}
         `;
     }
 
@@ -137,8 +137,8 @@ export class EditorSceneList extends EditorItemList {
         return html`<ha-service-picker
             show-service-id
             .hass=${this.hass}
-            .label=${this.text('editor.scenes.activation.action')}
-            .placeholder=${this.text('editor.defaultValue', EditorSceneList.DefaultActivation)}
+            .label=${this.text('editor.sceneItem.activation.action')}
+            .placeholder=${this.text('editor.common.defaultValue', EditorSceneList.DefaultActivation)}
             .value=${item.activation}
             @value-changed=${onValueChanged}
         ></ha-service-picker>`;

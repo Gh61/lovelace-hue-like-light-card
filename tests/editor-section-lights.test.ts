@@ -72,34 +72,34 @@ const createList = async (config: Record<string, unknown>) => new ListTester(awa
 describe('Editor - Lights', () => {
     it('should show the area set by its name and not change it', async () => {
         const tester = await create({ area: 'Living room' });
-        expect(tester.getField('editor.area').value).toBe('living_room');
+        expect(tester.getField('editor.option.area').value).toBe('living_room');
         expect(tester.changes).toHaveLength(0);
-        expect(await tester.setField('editor.floor', 'first')).toEqual({ type, area: 'Living room', floor: 'first' });
-        expect(await tester.setField('editor.area', undefined)).toEqual({ type, floor: 'first' });
+        expect(await tester.setField('editor.option.floor', 'first')).toEqual({ type, area: 'Living room', floor: 'first' });
+        expect(await tester.setField('editor.option.area', undefined)).toEqual({ type, floor: 'first' });
     });
 
     it('should warn when there are no lights', async () => {
         const tester = await create({ entities: [] });
         expect(tester.root.querySelector('ha-alert')).not.toBeNull();
-        await tester.setField('editor.label', 'x');
+        await tester.setField('editor.option.label', 'x');
         expect(tester.root.querySelector('ha-alert')).toBeNull();
     });
 
     it('should show the real state of the toggles', async () => {
         const tester = await create({ entity: a });
-        expect(tester.findToggle('editor.expandGroups')!.checked).toBe(false);
-        expect(await tester.toggle('editor.expandGroups')).toEqual({ type, entity: a, expandGroups: true });
-        expect(await tester.toggle('editor.expandGroups')).toEqual({ type, entity: a });
+        expect(tester.findToggle('editor.option.expandGroups')!.checked).toBe(false);
+        expect(await tester.toggle('editor.option.expandGroups')).toEqual({ type, entity: a, expandGroups: true });
+        expect(await tester.toggle('editor.option.expandGroups')).toEqual({ type, entity: a });
     });
 
     it('should hide the settings of a hidden switch only when they are not set', async () => {
         const tester = await create({ entity: a, groupEntity: 'light.group' });
-        expect(tester.findField('editor.switchOnScene')).toBeDefined();
-        await tester.toggle('editor.showSwitch');
-        expect(tester.findField('editor.switchOnScene')).toBeUndefined();
-        expect(tester.getField('editor.groupEntity').value).toBe('light.group');
-        expect(await tester.setField('editor.groupEntity', undefined)).toEqual({ type, entity: a, showSwitch: false });
-        expect(tester.findField('editor.groupEntity')).toBeUndefined();
+        expect(tester.findField('editor.option.switchOnScene')).toBeDefined();
+        await tester.toggle('editor.option.showSwitch');
+        expect(tester.findField('editor.option.switchOnScene')).toBeUndefined();
+        expect(tester.getField('editor.option.groupEntity').value).toBe('light.group');
+        expect(await tester.setField('editor.option.groupEntity', undefined)).toEqual({ type, entity: a, showSwitch: false });
+        expect(tester.findField('editor.option.groupEntity')).toBeUndefined();
     });
 
     describe('list', () => {

@@ -138,7 +138,7 @@ export abstract class EditorElement extends LitElement {
         return html`<div class="with-show">
             ${field}
             <div class="show">
-                <span class="helper">${this.text('editor.show')}</span>
+                <span class="helper">${this.text('editor.common.show')}</span>
                 <ha-switch .checked=${show.checked} .title=${show.title} @change=${show.onChange}></ha-switch>
             </div>
         </div>`;

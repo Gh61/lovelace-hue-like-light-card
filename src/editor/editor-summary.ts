@@ -58,10 +58,10 @@ export class EditorSummary {
         const text = localize(hass, labelKey);
         switch (color) {
             case ColorExtended.ThemeColor:
-                return `${text}: ${localize(hass, 'editor.color.theme').toLowerCase()}`;
+                return `${text}: ${localize(hass, 'editor.summary.color.theme')}`;
             case 'warm':
             case 'cold':
-                return `${text}: ${localize(hass, `editor.color.${color}`).toLowerCase()}`;
+                return `${text}: ${localize(hass, `editor.summary.color.${color}`)}`;
             default:
                 return { text, color };
         }

@@ -7,7 +7,6 @@ import { Consts } from '../types/consts';
 import { SceneOrder, SceneProvider } from '../types/types-config';
 import { EditorColor } from './editor-color';
 import { EditorConfig } from './editor-config';
-import { LocalizeKey } from './editor-element';
 import { EditorExpander } from './editor-expander';
 import { EditorFeatures } from './editor-features';
 import { EditorHueStyle } from './editor-hue-style';
@@ -19,12 +18,15 @@ import { EditorSummary, SummaryPart } from './editor-summary';
 
 type ScenesMode = 'auto' | 'own' | 'none';
 
-const Providers: Record<string, SceneProvider[]> = {
+type ProvidersName = 'ha' | 'presets' | 'both' | 'presetsFirst';
+
+const Providers: Record<ProvidersName, SceneProvider[]> = {
     ha: [SceneProvider.HaScenes],
     presets: [SceneProvider.ScenePresets],
     both: [SceneProvider.HaScenes, SceneProvider.ScenePresets],
     presetsFirst: [SceneProvider.ScenePresets, SceneProvider.HaScenes]
 };
+const ProvidersNames = Object.keys(Providers) as ProvidersName[];
 
 /**
  * Scenes and look of the Hue Screen.
@@ -49,7 +51,7 @@ export class EditorHueScreenSection extends EditorSection {
 
         return EditorSummary.create([
             providers.includes(SceneProvider.HaScenes) && EditorHueScreenSection.getScenesSummary(hass, config),
-            hasPresets && localize(hass, 'editor.sceneProvider.presets'),
+            hasPresets && localize(hass, 'editor.option.sceneProvider.value.presets'),
             ...EditorHueScreenSection.getLookSummary(hass, config)
         ]);
     }
@@ -115,10 +117,10 @@ export class EditorHueScreenSection extends EditorSection {
         this.setOption('scenes', scenes.length ? scenes : undefined);
     }
 
-    private setProviders(key: string): void {
-        const providers = Providers[key];
+    private setProviders(name: ProvidersName): void {
+        const providers = Providers[name];
         const isList = providers.length > 1 || Array.isArray(this.config.plain.sceneProvider);
-        this.setOption('sceneProvider', key === 'ha' ? undefined : isList ? providers : providers[0]);
+        this.setOption('sceneProvider', name === 'ha' ? undefined : isList ? providers : providers[0]);
     }
 
     protected override render() {
@@ -135,15 +137,15 @@ export class EditorHueScreenSection extends EditorSection {
             if (!providers.includes(SceneProvider.ScenePresets))
                 return nothing;
 
-            return this.renderUnavailable('sceneProvider', this.text('editor.sceneProvider.unavailable'));
+            return this.renderUnavailable('sceneProvider', this.text('editor.option.sceneProvider.unavailable'));
         }
 
         return this.renderSelect({
-            label: this.text('editor.sceneProvider'),
-            options: Object.keys(Providers).map(key => ({ value: key, label: this.text(`editor.sceneProvider.${key}` as LocalizeKey) })),
-            value: Object.keys(Providers).find(key => Providers[key].join() === providers.join()) ?? 'ha',
+            label: this.text('editor.option.sceneProvider'),
+            options: ProvidersNames.map(name => ({ value: name, label: this.text(`editor.option.sceneProvider.value.${name}`) })),
+            value: ProvidersNames.find(name => Providers[name].join() === providers.join()) ?? 'ha',
             defaultValue: 'ha',
-            onChange: value => this.setProviders(value ?? 'ha')
+            onChange: value => this.setProviders((value ?? 'ha') as ProvidersName)
         });
     }
 
@@ -156,16 +158,16 @@ export class EditorHueScreenSection extends EditorSection {
         return html`
             <div>
                 ${this.renderChoice({
-        label: this.text('editor.scenes'),
-        options: modes.map(value => ({ value, label: this.text(`editor.scenes.${value}`) })),
+        label: this.text('editor.option.scenes'),
+        options: modes.map(value => ({ value, label: this.text(`editor.option.scenes.value.${value}`) })),
         value: mode,
         onChange: value => this.setScenesMode(value as ScenesMode)
     })}
-                <span class="helper">${this.text(isEmpty ? 'editor.scenes.own.empty' : `editor.scenes.${mode}.helper`)}</span>
+                <span class="helper">${this.text(isEmpty ? 'editor.option.scenes.empty' : `editor.option.scenes.value.${mode}.helper`)}</span>
             </div>
             ${mode === 'auto' ? this.renderSelect({
-        label: this.text('editor.sceneOrder'),
-        options: Object.values(SceneOrder).map(value => ({ value, label: this.text(`editor.sceneOrder.${value}`) })),
+        label: this.text('editor.option.sceneOrder'),
+        options: Object.values(SceneOrder).map(value => ({ value, label: this.text(`editor.option.sceneOrder.value.${value}`) })),
         value: this.config.get('sceneOrder') || SceneOrder.Default,
         defaultValue: SceneOrder.Default,
         onChange: value => this.setOption('sceneOrder', value)
@@ -182,7 +184,7 @@ export class EditorHueScreenSection extends EditorSection {
         const summary = EditorSummary.create(EditorHueScreenSection.getLookSummary(this.hass, this.config));
 
         return EditorExpander.render({
-            label: this.text('editor.lookAndLayout'),
+            label: this.text('editor.heading.lookAndLayout'),
             summary: EditorSummary.render(this.hass, summary),
             isOpen: this._isLookOpen,
             content: this.renderLookContent(),
@@ -197,8 +199,8 @@ export class EditorHueScreenSection extends EditorSection {
         return html`
             ${EditorHueStyle.render(this.hass, this.config, 'hueScreenStyle', config => this.changeConfig(config))}
             ${EditorColor.render(this.hass, {
-        label: this.text('editor.hueScreenBgColor'),
-        default: hasHueColors ? { label: this.text('editor.hueScreenBgColor.default'), display_color: Consts.DialogBgColor } : themeColor,
+        label: this.text('editor.option.hueScreenBgColor'),
+        default: hasHueColors ? { label: this.text('editor.option.hueScreenBgColor.default'), display_color: Consts.DialogBgColor } : themeColor,
         specials: [themeColor],
         value: this.config.get('hueScreenBgColor'),
         onChange: color => this.setOption('hueScreenBgColor', color)
@@ -213,8 +215,8 @@ export class EditorHueScreenSection extends EditorSection {
     private renderRows(option: 'sceneRows' | 'lightRows', defaultRows: number) {
         const rows = Array.from({ length: Consts.MaxTileRows }, (_, i) => i + 1);
         return this.renderSelect({
-            label: this.text(`editor.${option}`),
-            options: rows.map(count => ({ value: String(count), label: count === defaultRows ? this.text('editor.defaultValue', String(count)) : String(count) })),
+            label: this.text(`editor.option.${option}`),
+            options: rows.map(count => ({ value: String(count), label: count === defaultRows ? this.text('editor.common.defaultValue', String(count)) : String(count) })),
             value: String(this.config.get(option) ?? defaultRows),
             defaultValue: String(defaultRows),
             onChange: value => this.setOption(option, value && Number(value))

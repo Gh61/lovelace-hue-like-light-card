@@ -128,9 +128,9 @@ export class EditorAction extends EditorElement {
 
         switch (action.action) {
             case 'scene':
-                return this.renderDataField(action, 'scene', { label: this.text('editor.action.scene'), selector: { entity: { filter: { domain: 'scene' } } } });
+                return this.renderDataField(action, 'scene', { label: this.text('editor.action.field.scene'), selector: { entity: { filter: { domain: 'scene' } } } });
             case 'more-info':
-                return this.renderDataField(action, 'entity', { label: this.text('editor.action.entity'), helper: this.text('editor.action.entity.helper'), selector: { entity: {} } });
+                return this.renderDataField(action, 'entity', { label: this.text('editor.action.field.entity'), helper: this.text('editor.action.field.entity.helper'), selector: { entity: {} } });
             case 'navigate':
                 return this.renderDataField(action, 'navigation_path', { label: getHaText('navigation_path'), selector: { navigation: {} } });
             case 'url':

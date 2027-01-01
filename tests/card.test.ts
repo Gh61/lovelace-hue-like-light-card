@@ -121,7 +121,7 @@ describe('Card', () => {
             await card.updateComplete;
 
             expect(card.renderRoot.querySelector('ha-card.hidden-card') != null).toBe(isShown);
-            expect(card.renderRoot.querySelector('.preview-caption') != null).toBe(isShown);
+            expect(card.renderRoot.querySelector('.preview-caption')?.textContent).toBe(isShown ? 'Hidden on the dashboard' : undefined);
             host.remove();
         }
     });

@@ -12,9 +12,9 @@ const getSummary = (config: Record<string, unknown>) => EditorAdvancedSection.ge
 describe('Editor - Advanced', () => {
     it('should warn about a hidden card without ID', async () => {
         const tester = await create({});
-        expect(await tester.toggle('editor.isVisible')).toEqual({ type, isVisible: false });
+        expect(await tester.toggle('editor.option.isVisible')).toEqual({ type, isVisible: false });
         expect(tester.findAll('ha-alert')).toHaveLength(1);
-        await tester.setField('editor.apiId', 'room');
+        await tester.setField('editor.option.apiId', 'room');
         expect(tester.findAll('ha-alert')).toHaveLength(0);
     });
 
@@ -24,9 +24,9 @@ describe('Editor - Advanced', () => {
         expect(tester.findAll<EditorCopy>(EditorCopy.ElementName).map(e => e.code)).toEqual([hash, 'http://localhost/' + hash]);
         expect(tester.findAll('.warning')).toHaveLength(0);
 
-        await tester.setField('editor.apiId', 'můj pokoj');
+        await tester.setField('editor.option.apiId', 'můj pokoj');
         expect(tester.findAll('.warning')).toHaveLength(1);
-        expect(await tester.setField('editor.apiId', '')).toEqual({ type });
+        expect(await tester.setField('editor.option.apiId', '')).toEqual({ type });
         expect(tester.findAll(EditorCopy.ElementName)).toHaveLength(0);
     });
 
@@ -34,13 +34,13 @@ describe('Editor - Advanced', () => {
         const cardCount = jest.spyOn(HueApiProvider, 'getCardCount').mockImplementation(id => id === 'free' ? 0 : 1);
         const tester = await create({ apiId: 'room' });
         expect(tester.findAll('ha-alert')).toHaveLength(0); // only the edited card itself
-        await tester.setField('editor.apiId', 'other');
+        await tester.setField('editor.option.apiId', 'other');
         expect(tester.findAll('ha-alert')).toHaveLength(1);
-        await tester.setField('editor.apiId', 'free');
+        await tester.setField('editor.option.apiId', 'free');
         expect(tester.findAll('ha-alert')).toHaveLength(0);
 
         cardCount.mockReturnValue(2);
-        await tester.setField('editor.apiId', 'room');
+        await tester.setField('editor.option.apiId', 'room');
         expect(tester.findAll('ha-alert')).toHaveLength(1);
         cardCount.mockRestore();
     });
