@@ -661,6 +661,11 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                     '--primary-text-color',
                     contentFg.toString()
                 );
+                // titles of the sections - less distinct than the primary color
+                this.style.setProperty(
+                    '--secondary-text-color',
+                    `color-mix(in srgb, ${contentFg} 80%, transparent)`
+                );
             }
             else {
                 this.style.setProperty(
