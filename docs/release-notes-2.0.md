@@ -64,6 +64,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - More cards with the same `apiId` on one page no longer break each other, the API uses the first one.
 - The link that opens the Hue Screen (`#hue_card:...`) works also while the dashboard is edited.
 - A light detail opened right after it was closed stays open.
+- Error messages of the card are readable also with a light theme on a dark background of the dashboard.
 
 ## Closed issues ✅
 

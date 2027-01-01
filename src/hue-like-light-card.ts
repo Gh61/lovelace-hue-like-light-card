@@ -369,6 +369,14 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         position: relative;
         top: -4px;
     }
+    /* the alert is translucent - without the card, its text would lie on the background of the dashboard */
+    ha-card.error-card
+    {
+        min-height: 0;
+        overflow: hidden;
+        background: var(--ha-card-background, var(--card-background-color));
+        box-shadow: var(--ha-card-box-shadow, none);
+    }
     ha-alert{
         display:block;
         overflow:auto;
@@ -404,7 +412,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         if (!this._config || !this._ctrl)
             return;
 
-        const card = this.renderRoot.querySelector('ha-card') as HTMLElement;
+        const card = this.renderRoot.querySelector('ha-card:not(.error-card)') as HTMLElement;
 
         // Set icon size
         this.style.setProperty(
@@ -492,9 +500,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
 
     protected override render() {
         if (this._error) {
-            return html`<ha-alert alert-type="error" .title=${this._error.message}>
-                ${this._error.stack ? html`<pre>${this._error.stack}</pre>` : nothing}
-            </ha-alert>`;
+            return this.renderError(this._error.message, this._error.stack);
         }
 
         // no config, ctrl or hass
@@ -510,7 +516,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         // evaluated with every hass - the card shows up again when the entities appear
         const notFoundIds = [...this._ctrl.getNotFoundEntityIds(), ...this._config.getNotFoundSceneIds(this._hass)];
         if (notFoundIds.length) {
-            return html`<ha-alert alert-type="error" .title=${localize(this._hass, 'card.entitiesNotFound', '%s', notFoundIds.join(', '))}></ha-alert>`;
+            return this.renderError(localize(this._hass, 'card.entitiesNotFound', '%s', notFoundIds.join(', ')));
         }
 
         // real Hue Screen preview in editor
@@ -555,6 +561,13 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
                 ${showSwitch ? ViewUtils.createSwitch(this._ctrl, this.onChangeHandler, this._config.switchOnScene) : nothing}
             </div>
             ${ViewUtils.createSlider(this._ctrl, this._config, this.onChangeHandler, this._sliderSession)}
+        </ha-card>`;
+    }
+
+    /** Shown instead of the whole content of the card. */
+    private renderError(message: string, stack?: string) {
+        return html`<ha-card class="error-card">
+            <ha-alert alert-type="error" .title=${message}>${stack ? html`<pre>${stack}</pre>` : nothing}</ha-alert>
         </ha-card>`;
     }
 

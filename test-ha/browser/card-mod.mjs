@@ -43,7 +43,7 @@ check(await page.evaluate(() => !!customElements.get('card-mod')), 'card-mod is 
 await setTheme('card-mod-test');
 await page.waitForTimeout(2000);
 const cards = await findDeep(page, 'hue-like-light-card-test');
-const outlined = await cards.evaluate(list => list.filter(c => getComputedStyle(c.shadowRoot.querySelector('ha-card')).outlineColor === 'rgb(10, 100, 10)').length);
+const outlined = await cards.evaluate(list => list.filter(c => getComputedStyle(c.shadowRoot.querySelector('ha-card:not(.error-card)')).outlineColor === 'rgb(10, 100, 10)').length);
 check(outlined === await cards.evaluate(l => l.length) && outlined > 0, `theme card-mod-card styles the cards (${outlined})`);
 await tap(page, await cardPoint(page, 0, '.tap-area'));
 await page.waitForTimeout(2000);

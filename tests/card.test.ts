@@ -97,10 +97,10 @@ describe('Card', () => {
 
         expect(() => card.hass = { ...hass }).not.toThrow();
         await card.updateComplete;
-        const alert = card.renderRoot.querySelector('ha-alert') as HTMLElement & { title: string };
+        const alert = card.renderRoot.querySelector('ha-card.error-card > ha-alert') as HTMLElement & { title: string };
         expect(alert.title).toContain('light.card_wrong');
         expect(alert.title).not.toContain('light.test');
-        expect(card.renderRoot.querySelector('ha-card')).toBeNull();
+        expect(card.renderRoot.querySelector('ha-card:not(.error-card)')).toBeNull();
 
         card.hass = { ...hass, states: { ...hass.states, 'light.card_wrong': hass.states['light.test'] } };
         await card.updateComplete;
@@ -136,7 +136,7 @@ describe('Card', () => {
         document.body.appendChild(card);
         await new Promise(resolve => setTimeout(resolve, 10));
 
-        expect(card.renderRoot.querySelector<HTMLElement>('ha-alert')!.title).toContain('label \'wrong\'');
+        expect(card.renderRoot.querySelector<HTMLElement>('ha-card.error-card > ha-alert')!.title).toContain('label \'wrong\'');
         expect(consoleError).toHaveBeenCalled();
 
         consoleError.mockRestore();

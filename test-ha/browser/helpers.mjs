@@ -59,10 +59,10 @@ export function findDeep(page, tag) {
     }, tag);
 }
 
-/** Number of rendered cards of the dev build (with their `ha-card` present). */
+/** Number of rendered cards of the dev build (with their `ha-card` present, not showing an error). */
 export async function countCards(page) {
     const cards = await findDeep(page, CardTag);
-    return cards.evaluate(list => list.filter(c => c.shadowRoot?.querySelector('ha-card')).length);
+    return cards.evaluate(list => list.filter(c => c.shadowRoot?.querySelector('ha-card:not(.error-card)')).length);
 }
 
 /** Texts of HA "Configuration error" cards on the page. */
