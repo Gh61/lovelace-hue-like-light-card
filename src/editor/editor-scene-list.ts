@@ -95,7 +95,7 @@ export class EditorSceneList extends EditorItemList {
     }
 
     private renderActivation(item: EditorItemConfig, setValue: Action2<string, unknown>) {
-        return html`<div class="activation">
+        return html`
             ${this.renderField({
         label: this.text('editor.scenes.activation.action'),
         selector: { text: {} },
@@ -111,12 +111,11 @@ export class EditorSceneList extends EditorItemList {
         onChange: value => setValue('activationData', value)
     })}
             ${this.renderDocumentation('custom-scene-activation', this.text('editor.scenes.activation.documentation'))}
-        </div>`;
+        `;
     }
 
     public static override styles: CSSResultGroup = [EditorItemList.styles, css`
-        .details,
-        .activation {
+        .details {
             display: grid;
             gap: 8px;
         }

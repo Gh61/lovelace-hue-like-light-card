@@ -31,9 +31,9 @@ export class EditorSummary {
             display: inline-block;
             width: 10px;
             height: 10px;
-            border: 1px solid var(--outline-color);
+            border: 1px solid var(--outline-color, transparent);
             border-radius: 50%;
-            vertical-align: -2.5px;
+            vertical-align: -2px;
         }
         .warning {
             color: var(--warning-color);

@@ -190,7 +190,9 @@ export class EditorYamlSection extends EditorSection {
             text-align: right;
         }
         ha-yaml-editor {
-            --mdc-shape-small: 0; /* its rounded corners would be under the first line */
+            /* no rounded corners under the first line - of the editor and of its toolbar (HA 2026.12) */
+            --mdc-shape-small: 0;
+            --ha-border-radius-sm: 0;
         }
         ha-alert code {
             font-family: var(--ha-font-family-code, monospace);

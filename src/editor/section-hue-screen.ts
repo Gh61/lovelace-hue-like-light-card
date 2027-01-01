@@ -194,7 +194,7 @@ export class EditorHueScreenSection extends EditorSection {
         const hasHueColors = EditorHueStyle.getStyle(this.config, 'hueScreenStyle').colors;
         const themeColor = EditorColor.getThemeColor(this.hass);
 
-        return html`<div class="group">
+        return html`
             ${EditorHueStyle.render(this.hass, this.config, 'hueScreenStyle', config => this.changeConfig(config))}
             ${EditorColor.render(this.hass, {
         label: this.text('editor.hueScreenBgColor'),
@@ -207,7 +207,7 @@ export class EditorHueScreenSection extends EditorSection {
                 ${this.renderRows('sceneRows', Consts.DefaultSceneRows)}
                 ${this.renderRows('lightRows', Consts.DefaultLightRows)}
             </div>
-        </div>`;
+        `;
     }
 
     private renderRows(option: 'sceneRows' | 'lightRows', defaultRows: number) {

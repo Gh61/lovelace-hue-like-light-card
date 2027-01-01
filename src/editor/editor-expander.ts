@@ -43,7 +43,9 @@ export class EditorExpander extends LitElement {
                 <span class="label">${label}</span>
                 ${isOpen ? nothing : html`<slot name="summary"></slot>`}
             </button>
-            <div class=${classMap({ 'content': true, 'open': isOpen })}><div><slot></slot></div></div>
+            <div class=${classMap({ 'content': true, 'open': isOpen })}>
+                <div class="clip"><div class="items"><slot></slot></div></div>
+            </div>
         `;
     }
 
@@ -51,6 +53,12 @@ export class EditorExpander extends LitElement {
         :host {
             display: block;
             min-width: 0;
+            border-radius: 8px;
+            background: var(--hue-editor-group-background, var(--secondary-background-color));
+        }
+        /* a group inside of the content has the other background */
+        ::slotted(*) {
+            --hue-editor-group-background: var(--card-background-color);
         }
         button {
             display: flex;
@@ -58,7 +66,7 @@ export class EditorExpander extends LitElement {
             gap: 8px;
             width: 100%;
             min-height: 36px;
-            padding: 0;
+            padding: 0 8px;
             border: none;
             background: none;
             color: inherit;
@@ -93,9 +101,15 @@ export class EditorExpander extends LitElement {
             grid-template-rows: 1fr;
             visibility: visible;
         }
-        .content > div {
+        .clip {
             min-height: 0;
             overflow: hidden;
+        }
+        .items {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
+            padding: 0 8px 8px;
         }
     `;
 }
