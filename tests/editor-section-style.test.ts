@@ -42,6 +42,19 @@ describe('Editor - Style and colors', () => {
             const config = await tester.toggle('editor.hueStyle.colors');
             expect(Object.entries(config)).toEqual([['type', type], ['hueStyle', { borders: false, colors: false }], ['title', 'T']]);
         });
+
+        it('should cross out where the Hue colors are replaced by own colors', async () => {
+            const getHelper = async (config: Record<string, unknown>) => {
+                const tester = await create({ hueStyle: { controls: false }, ...config });
+                const helper = tester.findToggle('editor.hueStyle.colors')!.querySelector('.helper')!;
+                return [helper.textContent, ...[...helper.querySelectorAll('s')].map(s => s.textContent)];
+            };
+            const all = 'For lights off, Hue Screen background, tiles';
+            expect(await getHelper({})).toEqual([all]);
+            expect(await getHelper({ offColor: 'red' })).toEqual([all, 'lights off']);
+            expect(await getHelper({ offColor: 'red', hueScreenBgColor: 'red' })).toEqual([all, 'lights off', 'Hue Screen background']);
+            expect(await getHelper({ hueScreenStyle: true })).toEqual(['For lights off']);
+        });
     });
 
     describe('colors', () => {

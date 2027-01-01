@@ -1,4 +1,4 @@
-import { css, html, nothing, PropertyValues } from 'lit';
+import { html, nothing, PropertyValues } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
@@ -100,17 +100,12 @@ export class EditorCardSection extends EditorSection {
             ? this.text('editor.description.hidden')
             : this._autoContent.description ?? this.text('editor.automatic');
 
-        return html`<div class="description">
-            ${this.renderOption('description', this.text('editor.description'), { text: {} }, { placeholder, disabled: isHidden })}
-            <div class="show">
-                <span class="helper">${this.text('editor.show')}</span>
-                <ha-switch
-                    .checked=${!isHidden}
-                    .title=${this.text('editor.description.show')}
-                    @change=${() => this.setOption('description', isHidden ? undefined : false)}
-                ></ha-switch>
-            </div>
-        </div>`;
+        const field = this.renderOption('description', this.text('editor.description'), { text: {} }, { placeholder, disabled: isHidden });
+        return this.renderWithShowSwitch(field, {
+            title: this.text('editor.description.show'),
+            checked: !isHidden,
+            onChange: () => this.setOption('description', isHidden ? undefined : false)
+        });
     }
 
     private renderIconSize() {
@@ -158,23 +153,4 @@ export class EditorCardSection extends EditorSection {
             </div>
         `;
     }
-
-    public static override styles = [
-        EditorSection.styles,
-        css`
-        .description {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .description ha-selector {
-            flex: 1;
-        }
-        .show {
-            display: grid;
-            gap: 2px;
-            justify-items: center;
-        }
-        `
-    ];
 }

@@ -1,7 +1,10 @@
 import { HomeAssistant } from '../src/ha/types';
 import { HueDialogLightTile } from '../src/controls/dialog-light-tile';
+import { HueColorTempPicker } from '../src/controls/color-temp-picker';
+import { HueLightDetail } from '../src/controls/light-detail';
 import { HueScreenPreview } from '../src/controls/hue-screen-preview';
 import { LovelaceCardConfig } from '../src/ha/data/lovelace/config/card';
+import { Action, noop } from '../src/types/functions';
 import { HueLikeLightCard } from '../src/hue-like-light-card';
 import { EditorSection } from '../src/editor/editor-section';
 import { OptionParsers } from '../src/editor/option-parsers';
@@ -52,6 +55,7 @@ describe('HueLikeLightCardEditor', () => {
     });
 
     it('should show the Hue Screen in the preview while its section is open', async () => {
+        jest.spyOn(HueColorTempPicker.prototype as unknown as { drawWheel: Action }, 'drawWheel').mockImplementation(noop); // no canvas in jsdom
         const createCard = (config: Record<string, unknown>, hostName = 'hui-dialog-edit-card') => {
             const card = new HueLikeLightCard();
             card.setConfig({ type, scenes: [], ...config });
@@ -80,14 +84,34 @@ describe('HueLikeLightCardEditor', () => {
         await loading.updateComplete;
         expect(loading.renderRoot.querySelector('.preview-caption + div')).not.toBeNull();
 
+        const getCaption = async (config: Record<string, unknown>) => {
+            const card = createCard({ entity: 'light.test', ...config });
+            EditorState.set({ type, scenes: [], entity: 'light.test', ...config }, true);
+            await card.updateComplete;
+            return card.renderRoot.querySelector('.preview-caption')!.textContent;
+        };
+        expect(await getCaption({})).toContain('opens by tapping');
+        expect(await getCaption({ off_tap_action: { action: 'toggle' } })).toBe('Preview of the Hue Screen');
+        expect(await getCaption({ isVisible: false })).toBe('Preview of the Hue Screen');
+
         await previews[0]!.updateComplete;
         const root = previews[0]!.renderRoot;
         expect(root.querySelector('ha-dialog, ha-icon-button')).toBeNull();
         expect(root.querySelector('.surface > .hue-heading ha-switch')).not.toBeNull();
         const light = root.querySelector<HueDialogLightTile>(HueDialogLightTile.ElementName)!;
         await light.updateComplete;
+        const historyLength = window.history.length;
+        const detail = root.querySelector<HueLightDetail>(HueLightDetail.ElementName)!;
+        await detail.updateComplete;
         light['tileClicked']();
+        await previews[0]!.updateComplete;
+        expect(light.isSelected).toBe(true);
+        expect(detail.style.display).toBe('');
+        detail.classList.add('visible'); // the animation starts later
+        detail.hide();
+        await previews[0]!.updateComplete;
         expect(light.isSelected).toBe(false);
+        expect(window.history).toHaveLength(historyLength);
 
         // moved in the page
         const preview = previews[0]!;
@@ -99,6 +123,7 @@ describe('HueLikeLightCardEditor', () => {
         document.body.appendChild(host);
         await preview.updateComplete;
         expect(isRegistered()).toBe(true);
+        expect(preview.renderRoot.querySelectorAll(HueLightDetail.ElementName)).toHaveLength(1);
 
         editor.remove();
         expect(await getPreviews()).toEqual([null, null, null]);

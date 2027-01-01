@@ -33,7 +33,7 @@ export class EditorSummary {
             height: 10px;
             border: 1px solid var(--outline-color);
             border-radius: 50%;
-            vertical-align: -1px;
+            vertical-align: -2.5px;
         }
         .warning {
             color: var(--warning-color);

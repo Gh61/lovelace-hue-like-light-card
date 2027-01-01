@@ -271,7 +271,6 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
     private renderSection(section: SectionInfo, config: EditorConfig) {
         const isCodeInvalid = section.id === YamlSectionId && this._isCodeInvalid;
         const summary = isCodeInvalid ? [{ warning: localize(this.hass, 'editor.summary.invalidCode') }] : section.getSummary(this.hass, config);
-        const tag = unsafeStatic(section.elementName);
 
         return html`<ha-expansion-panel
             outlined
@@ -285,16 +284,19 @@ export class HueLikeLightCardEditor extends LitElement implements LovelaceCardEd
             <span slot="secondary" class=${classMap({ 'summary': true, 'hidden': this._sectionsWithoutSummary.has(section.id) })}>
                 ${EditorSummary.render(this.hass, summary)}
             </span>
-            ${this._createdSections.has(section.id)
-        ? html`<${tag}
-                    class="content"
-                    .hass=${this.hass}
-                    .config=${config}
-                    @editor-change=${(ev: CustomEvent<IEditorChangeEventDetail>) => this.changeConfig(ev.detail.config)}
-                    @code-validity=${(ev: CustomEvent<ICodeValidityEventDetail>) => this._isCodeInvalid = !ev.detail.isValid}
-                ></${tag}>`
-        : nothing}
+            ${this._createdSections.has(section.id) ? this.renderSectionContent(section, config) : nothing}
         </ha-expansion-panel>`;
+    }
+
+    private renderSectionContent(section: SectionInfo, config: EditorConfig) {
+        const tag = unsafeStatic(section.elementName);
+        return html`<${tag}
+            class="content"
+            .hass=${this.hass}
+            .config=${config}
+            @editor-change=${(ev: CustomEvent<IEditorChangeEventDetail>) => this.changeConfig(ev.detail.config)}
+            @code-validity=${(ev: CustomEvent<ICodeValidityEventDetail>) => this._isCodeInvalid = !ev.detail.isValid}
+        ></${tag}>`;
     }
 
     public static override styles = [EditorSummary.Styles, css`

@@ -31,6 +31,15 @@ describe('Editor - YAML code', () => {
         expect(editor.values).toHaveLength(1);
     });
 
+    it('should have the first line number as wide as those of the code', async () => {
+        const { tester, editor, write } = await create({ title: 'T' });
+        const getDigits = () => tester.findAll('.type')[0].style.getPropertyValue('--hue-editor-line-digits');
+        expect(getDigits()).toBe('1');
+        editor.text = 'title: T' + '\n'.repeat(9);
+        await write({ title: 'T' });
+        expect(getDigits()).toBe('2');
+    });
+
     it('should show a change made in the form', async () => {
         const { tester, editor } = await create({ title: 'T' });
         tester.section.config = new EditorConfig({ type, title: 'Form' });

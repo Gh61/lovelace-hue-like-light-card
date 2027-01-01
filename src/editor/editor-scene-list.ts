@@ -5,6 +5,8 @@ import { ColorResolver } from '../core/colors/color-resolvers';
 import { Consts } from '../types/consts';
 import { Action2 } from '../types/functions';
 import { EditorColor } from './editor-color';
+import { EditorField } from './editor-element';
+import { EditorExpander } from './editor-expander';
 import { EditorItemConfig } from './editor-item';
 import { EditorItemList } from './editor-item-list';
 import { isColor } from './option-parsers';
@@ -23,9 +25,8 @@ export class EditorSceneList extends EditorItemList {
     @state()
     private _refusedActivation?: string;
 
-    /** Until the user opens or closes it, it is open when something is set. */
     @state()
-    private _isActivationOpen?: boolean;
+    private _isActivationOpen = false;
 
     protected override readonly domains = EditorSceneList.Domains;
 
@@ -33,9 +34,9 @@ export class EditorSceneList extends EditorItemList {
         return this.text('editor.scenes.add');
     }
 
-    protected override onItemOpened(): void {
+    protected override onItemOpened(item: EditorItemConfig): void {
         this._refusedActivation = undefined;
-        this._isActivationOpen = undefined;
+        this._isActivationOpen = item.activation != null || item.activationData != null;
     }
 
     private setActivation(item: EditorItemConfig, value: unknown, setValue: Action2<string, unknown>): void {
@@ -56,12 +57,10 @@ export class EditorSceneList extends EditorItemList {
 
     protected override renderDetails(item: EditorItemConfig, setValue: Action2<string, unknown>) {
         return html`
-            ${this.renderTitleAndIcon(item, setValue, Consts.DefaultSceneIcon)}
-            ${this.renderToggle({
-        label: this.text('editor.scenes.noIcon'),
-        checked: item.icon === '',
-        onChange: checked => setValue('icon', checked ? '' : undefined)
-    })}
+            <div class="columns">
+                ${this.renderTitle(item, setValue)}
+                ${this.renderSceneIcon(item, setValue)}
+            </div>
             ${EditorColor.render(this.hass, {
         label: this.text('editor.scenes.color'),
         value: typeof item.color === 'string' ? item.color : undefined,
@@ -69,37 +68,57 @@ export class EditorSceneList extends EditorItemList {
         specials: [EditorColor.getWarmColor(this.hass), EditorColor.getColdColor(this.hass)],
         onChange: color => setValue('color', color)
     })}
-            <details
-                ?open=${this._isActivationOpen ?? (item.activation != null || item.activationData != null)}
-                @toggle=${(ev: Event) => this._isActivationOpen = (ev.currentTarget as HTMLDetailsElement).open}
-            >
-                <summary>${this.text('editor.scenes.activation')}</summary>
-                ${this.renderField({
+            ${EditorExpander.render({
+        label: this.text('editor.scenes.activation'),
+        isOpen: this._isActivationOpen,
+        content: this.renderActivation(item, setValue),
+        onToggle: isOpen => this._isActivationOpen = isOpen
+    })}
+        `;
+    }
+
+    private renderSceneIcon(item: EditorItemConfig, setValue: Action2<string, unknown>) {
+        const isHidden = item.icon === '';
+        let field: Partial<EditorField> = { selector: { icon: { placeholder: Consts.DefaultSceneIcon } } };
+        if (isHidden) {
+            field = { disabled: true, context: undefined }; // the field would show the icon of the entity from the context
+        }
+
+        return html`<div>
+            ${this.renderWithShowSwitch(this.renderIcon(item, setValue, field), {
+        title: this.text('editor.scenes.icon.show'),
+        checked: !isHidden,
+        onChange: () => setValue('icon', isHidden ? undefined : '')
+    })}
+            <span class="helper">${this.text('editor.scenes.icon.helper')}</span>
+        </div>`;
+    }
+
+    private renderActivation(item: EditorItemConfig, setValue: Action2<string, unknown>) {
+        return html`<div class="activation">
+            ${this.renderField({
         label: this.text('editor.scenes.activation.action'),
         selector: { text: {} },
         placeholder: EditorSceneList.DefaultActivation,
         value: this._refusedActivation ?? item.activation,
         onChange: value => this.setActivation(item, value, setValue)
     })}
-                ${this._refusedActivation ? html`<span class="helper warning">${this.text('editor.scenes.activation.refused')}</span>` : nothing}
-                ${this.renderYaml({
+            ${this._refusedActivation ? html`<span class="helper warning">${this.text('editor.scenes.activation.refused')}</span>` : nothing}
+            ${this.renderYaml({
         label: this.text('editor.scenes.activationData'),
         helper: this.text('editor.scenes.activationData.helper'),
         value: item.activationData,
         onChange: value => setValue('activationData', value)
     })}
-            </details>
-        `;
+            ${this.renderDocumentation('custom-scene-activation', this.text('editor.scenes.activation.documentation'))}
+        </div>`;
     }
 
     public static override styles: CSSResultGroup = [EditorItemList.styles, css`
-        .details {
+        .details,
+        .activation {
             display: grid;
             gap: 8px;
-        }
-        summary {
-            padding: 4px 0;
-            cursor: pointer;
         }
         .dot {
             flex: none;

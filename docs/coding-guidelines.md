@@ -34,6 +34,7 @@ Rules marked **[lint]** are enforced by ESLint/TypeScript; the rest are checked 
 - Single-statement guard `if`s may omit braces (`if (!hass)\n    return;`); multi-line bodies use braces
 - `===` / `!==`; `== null` / `!= null` is allowed for "null or undefined" checks **[lint]**
 - Type assertions: `value as Type`, never `<Type>value` **[lint]**
+- Ternary operators only for short conditions and short results - otherwise use `if` with an early `return` (also in `render` methods)
 - Comments: `// text` (with a space) for regular comments; `//code()` (no space) only for commented-out code
 - Regions: `//#region Name` ... `//#endregion` to group larger classes
 - Run `npm run lintfix` before finishing

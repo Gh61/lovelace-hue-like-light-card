@@ -6,7 +6,7 @@ import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
 import { Action, Action1 } from '../types/functions';
 
-export const RepositoryUrl = 'https://github.com/Gh61/lovelace-hue-like-light-card';
+const RepositoryUrl = 'https://github.com/Gh61/lovelace-hue-like-light-card';
 
 export type LocalizeKey = Parameters<typeof localize>[1];
 
@@ -26,7 +26,7 @@ export interface EditorField {
 
 export interface EditorToggle {
     label: string;
-    helper?: string;
+    helper?: string | TemplateResult;
     checked: boolean;
     disabled?: boolean;
     /** Full description for a short label. */
@@ -50,6 +50,13 @@ export interface EditorSelect {
     defaultValue: string;
     /** Called with undefined for the default value. */
     onChange: Action1<string | undefined>;
+}
+
+/** Switch that hides something on the card, next to the field with its value. */
+export interface EditorShowSwitch {
+    title: string;
+    checked: boolean;
+    onChange: Action;
 }
 
 /** Any value written as YAML. */
@@ -127,6 +134,16 @@ export abstract class EditorElement extends LitElement {
         >${toggle.label}${toggle.helper ? html`<span class="helper">${toggle.helper}</span>` : nothing}</ha-switch>`;
     }
 
+    protected renderWithShowSwitch(field: TemplateResult, show: EditorShowSwitch): TemplateResult {
+        return html`<div class="with-show">
+            ${field}
+            <div class="show">
+                <span class="helper">${this.text('editor.show')}</span>
+                <ha-switch .checked=${show.checked} .title=${show.title} @change=${show.onChange}></ha-switch>
+            </div>
+        </div>`;
+    }
+
     /** Choice from a few values in one row. */
     protected renderChoice(choice: EditorChoice): TemplateResult {
         return this.renderField({
@@ -175,6 +192,11 @@ export abstract class EditorElement extends LitElement {
         </ha-alert>`;
     }
 
+    /** @param heading Anchor of the heading in README, without `#`. */
+    protected renderDocumentation(heading: string, text: string): TemplateResult {
+        return html`<a href=${`${RepositoryUrl}#${heading}`} target="_blank" rel="noopener">${text}</a>`;
+    }
+
     //#endregion
 
     public static override styles: CSSResultGroup = css`
@@ -190,6 +212,9 @@ export abstract class EditorElement extends LitElement {
         ha-selector {
             display: block;
             min-width: 0;
+        }
+        a {
+            color: var(--primary-color);
         }
         h3 {
             margin: 4px 0 0;
@@ -239,6 +264,19 @@ export abstract class EditorElement extends LitElement {
             font-size: var(--ha-font-size-s, 12px);
             line-height: 1.2;
             color: var(--secondary-text-color);
+        }
+        .with-show {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .with-show ha-selector {
+            flex: 1;
+        }
+        .show {
+            display: grid;
+            gap: 2px;
+            justify-items: center;
         }
         .helper {
             display: block;

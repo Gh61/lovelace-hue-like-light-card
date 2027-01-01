@@ -6,7 +6,6 @@ import { localize } from '../localize/localize';
 import { Consts } from '../types/consts';
 import { EditorConfig } from './editor-config';
 import { EditorCopy } from './editor-copy';
-import { RepositoryUrl } from './editor-element';
 import { EditorSection } from './editor-section';
 import { EditorSummary, SummaryPart } from './editor-summary';
 
@@ -51,7 +50,7 @@ export class EditorAdvancedSection extends EditorSection {
             ${isUseless ? this.renderNotice(this.text('editor.isVisible.useless')) : nothing}
             <div class="group guide">
                 ${apiId ? this.renderApiGuide(apiId) : html`<span>${this.text('editor.apiId.helper')}</span>`}
-                <a href=${RepositoryUrl + '#api-interface'} target="_blank" rel="noopener">${this.text('editor.apiId.documentation')}</a>
+                ${this.renderDocumentation('api-interface', this.text('editor.apiId.documentation'))}
             </div>
         `;
     }
@@ -75,9 +74,6 @@ export class EditorAdvancedSection extends EditorSection {
             gap: 4px;
             font-size: var(--ha-font-size-s, 12px);
             line-height: 1.4;
-        }
-        a {
-            color: var(--primary-color);
         }
     `];
 }

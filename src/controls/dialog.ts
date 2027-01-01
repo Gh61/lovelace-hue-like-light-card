@@ -121,7 +121,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         return this._selectedLights.length > 0;
     }
 
-    protected onLightSelected(ev: CustomEvent<ILightSelectedEventDetail>) {
+    private onLightSelected(ev: CustomEvent<ILightSelectedEventDetail>) {
         // only hide selector if unselected the only one last selected light
         if (ev.detail.isSelected || !this.isOnlySelectedLight(ev.detail.lightContainer!)) {
             const wasOpen = this.isLightDetailOpen;
@@ -145,7 +145,7 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             }
 
             if (!wasOpen) {
-                this._history.pushDetail();
+                this.enterDetailLevel();
             }
         }
         else {
@@ -153,14 +153,22 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
         }
     }
 
-    /** Leaves the light detail level through the history, HA calls `closeDialog` with the root state. */
     private hideLightDetail() {
         if (this.isLightDetailOpen) {
-            this._history.leaveDetail();
+            this.leaveDetailLevel();
         }
     }
 
-    private hideLightDetailInternal(instant = false) {
+    protected enterDetailLevel(): void {
+        this._history.pushDetail();
+    }
+
+    /** Goes through the history, HA calls `closeDialog` with the root state and that hides the detail. */
+    protected leaveDetailLevel(): void {
+        this._history.leaveDetail();
+    }
+
+    protected hideLightDetailInternal(instant = false) {
         this.clearSelectedLights();
         this.toggleSingleLightRow(false);
         this._lightDetailElement?.hide(instant);
@@ -570,44 +578,50 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
                     this._backdropSet = true;
                 }
 
-                if (!this._lightDetailElement) {
-                    const detailElement = new HueLightDetail();
-                    detailElement.style.position = 'absolute';
-                    detailElement.style.width = '100%';
-                    // the dialog surface has safe-area padding in the companion app (notch, home indicator),
-                    // absolute positioning ignores that padding, so we need to respect it manually
-                    detailElement.style.top = 'var(--safe-area-inset-top, 0px)';
-                    detailElement.style.zIndex = '2'; // over header
-
-                    detailElement.areaController = this._ctrl;
-                    detailElement.liveUpdate = this._config.liveUpdate;
-
-                    // action for show and hide
-                    detailElement.addEventListener('show', () => {
-                        this.toggleUnderDetailControls(true);
-                    });
-                    detailElement.addEventListener('hide', () => {
-                        this.toggleUnderDetailControls(false);
-                        this.hideLightDetail();
-                    });
-                    // when lightContainer changes from picker - only in the open detail, the hidden picker also activates
-                    // markers when they are created and merged (lights of the same color), the dialog would then think
-                    // the detail is open and the browser back to the root level would only clear the selection
-                    detailElement.addEventListener('lightcontainer-change', () => {
-                        if (this.isLightDetailOpen) {
-                            this.loadSelectedLights(detailElement);
-                        }
-                    });
-
-                    surface.prepend(detailElement);
-
-                    this._lightDetailElement = detailElement;
-                }
+                this.createLightDetail(surface);
             }
             else if (throwError) {
                 throw new Error('Cannot create backdrop and lightDetail. Surface not found.');
             }
         }
+    }
+
+    /** @param surface Element with the whole content, the detail covers it except the lights. */
+    protected createLightDetail(surface: HTMLElement): void {
+        if (this._lightDetailElement)
+            return;
+
+        const detailElement = new HueLightDetail();
+        detailElement.style.position = 'absolute';
+        detailElement.style.width = '100%';
+        // the dialog surface has safe-area padding in the companion app (notch, home indicator),
+        // absolute positioning ignores that padding, so we need to respect it manually
+        detailElement.style.top = 'var(--safe-area-inset-top, 0px)';
+        detailElement.style.zIndex = '2'; // over header
+
+        detailElement.areaController = this._ctrl;
+        detailElement.liveUpdate = this._config.liveUpdate;
+
+        // action for show and hide
+        detailElement.addEventListener('show', () => {
+            this.toggleUnderDetailControls(true);
+        });
+        detailElement.addEventListener('hide', () => {
+            this.toggleUnderDetailControls(false);
+            this.hideLightDetail();
+        });
+        // when lightContainer changes from picker - only in the open detail, the hidden picker also activates
+        // markers when they are created and merged (lights of the same color), the dialog would then think
+        // the detail is open and the browser back to the root level would only clear the selection
+        detailElement.addEventListener('lightcontainer-change', () => {
+            if (this.isLightDetailOpen) {
+                this.loadSelectedLights(detailElement);
+            }
+        });
+
+        surface.prepend(detailElement);
+
+        this._lightDetailElement = detailElement;
     }
 
     private _appliedThemes: Themes | null = null;

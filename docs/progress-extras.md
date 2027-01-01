@@ -76,4 +76,4 @@ Goal: every option of the card can be set in the edit dialog of Home Assistant, 
 - What the card accepts is decided by `HueLikeLightCardConfig`, the parsers in `option-parsers.ts` follow it and let it check the value where possible.
 - Only what can be used is offered (Mushroom slider, Scene Presets). A set Mushroom slider or Scene Presets that can't be used, unknown options and invalid values are listed in the section YAML code (`EditorProblems`).
 - Deprecated options are shown in the fields that replace them and can be replaced by one button (`EditorDeprecated`).
-- While the section Hue Screen is open, the preview shows the Hue Screen (`HueScreenPreview`, a `HueDialog` without the dialog and the light detail). The card learns about it from `EditorState`. A hidden card is dimmed in the preview.
+- While the section Hue Screen is open, the preview shows the Hue Screen (`HueScreenPreview`, a `HueDialog` without the dialog). The card learns about it from `EditorState`. A hidden card is dimmed in the preview.

@@ -1,3 +1,4 @@
+import { html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { Consts } from '../types/consts';
 import { Action2 } from '../types/functions';
@@ -19,6 +20,6 @@ export class EditorLightList extends EditorItemList {
     }
 
     protected override renderDetails(item: EditorItemConfig, setValue: Action2<string, unknown>) {
-        return this.renderTitleAndIcon(item, setValue);
+        return html`<div class="columns">${this.renderTitle(item, setValue)}${this.renderIcon(item, setValue)}</div>`;
     }
 }

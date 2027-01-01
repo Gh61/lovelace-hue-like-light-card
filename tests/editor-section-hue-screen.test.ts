@@ -1,4 +1,5 @@
 import { EditorConfig } from '../src/editor/editor-config';
+import { EditorExpander } from '../src/editor/editor-expander';
 import { EditorSceneList } from '../src/editor/editor-scene-list';
 import { EditorHueScreenSection } from '../src/editor/section-hue-screen';
 import { HomeAssistant } from '../src/ha/types';
@@ -47,8 +48,9 @@ describe('Editor - Hue Screen', () => {
             await tester.setField('editor.icon', undefined);
             expect(await tester.setField('editor.scenes.color', 'warm')).toEqual({ type, scenes: [{ entity: a, color: 'warm' }, { entity: b, x: 1 }] });
             expect(await tester.setField('editor.scenes.color', undefined)).toEqual({ type, scenes: [a, { entity: b, x: 1 }] });
-            expect(await tester.toggle('editor.scenes.noIcon')).toEqual({ type, scenes: [{ entity: a, icon: '' }, { entity: b, x: 1 }] });
-            expect(await tester.toggle('editor.scenes.noIcon')).toEqual({ type, scenes: [a, { entity: b, x: 1 }] });
+            expect(await tester.toggle('editor.scenes.icon.show')).toEqual({ type, scenes: [{ entity: a, icon: '' }, { entity: b, x: 1 }] });
+            expect(tester.getField('editor.icon').disabled).toBe(true);
+            expect(await tester.toggle('editor.scenes.icon.show')).toEqual({ type, scenes: [a, { entity: b, x: 1 }] });
         });
 
         it('should refuse an activation that is not an action', async () => {
@@ -93,7 +95,11 @@ describe('Editor - Hue Screen', () => {
 
     it('should write the look and layout', async () => {
         const tester = await create({ hueStyle: false });
-        await click(tester, '.expander');
+        const expander = tester.findAll('button[aria-expanded]')[0];
+        expect(expander.getAttribute('aria-expanded')).toBe('false');
+        await click(tester, 'button[aria-expanded]');
+        expect(expander.getAttribute('aria-expanded')).toBe('true');
+        expect(expander.querySelector('slot')).toBeNull();
         expect(tester.getField('editor.hueScreenStyle').value).toBe('same');
         expect(await tester.setField('editor.hueScreenStyle', 'hue')).toEqual({ type, hueStyle: false, hueScreenStyle: true });
         expect(await tester.setField('editor.hueScreenStyle', 'same')).toEqual({ type, hueStyle: false });
@@ -130,13 +136,22 @@ describe('Editor - Hue Screen', () => {
         expect(tester.getField('editor.scenes').value).toBe('auto');
     });
 
+    it('should open the activation only when something is set', async () => {
+        const tester = await create({ scenes: [a, { entity: b, activationData: { x: 1 } }] });
+        const isOpen = () => tester.findAll(EditorSceneList.ElementName)[0].shadowRoot!.querySelector(EditorExpander.ElementName)!.shadowRoot!.querySelector('.open') != null;
+        await click(tester, 'ha-icon-button[title=Edit]');
+        expect(isOpen()).toBe(false);
+        await click(tester, 'ha-icon-button[title=Edit]');
+        expect(isOpen()).toBe(true);
+    });
+
     it('should keep the activation open while it is edited', async () => {
         const tester = await create({ scenes: [{ entity: a, activation: 'script.x' }] });
         await click(tester, 'ha-icon-button[title=Edit]');
-        const details = tester.findAll<HTMLDetailsElement>('details')[0];
-        expect(details.open).toBe(true);
-        details.dispatchEvent(new Event('toggle'));
+        const expander = tester.findAll(EditorSceneList.ElementName)[0].shadowRoot!.querySelector(EditorExpander.ElementName)!;
+        const isOpen = () => expander.shadowRoot!.querySelector('.open') != null;
+        expect(isOpen()).toBe(true);
         await tester.setField('editor.scenes.activation.action', '');
-        expect(details.open).toBe(true);
+        expect(isOpen()).toBe(true);
     });
 });

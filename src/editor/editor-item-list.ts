@@ -1,7 +1,7 @@
 import { css, CSSResultGroup, html, nothing, PropertyValues, TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { Action, Action1, Action2 } from '../types/functions';
-import { EditorElement } from './editor-element';
+import { EditorElement, EditorField } from './editor-element';
 import { EditorItem, EditorItemConfig } from './editor-item';
 import { EditorSummary } from './editor-summary';
 
@@ -35,7 +35,7 @@ export abstract class EditorItemList extends EditorElement {
     protected renderBadge?(item: EditorItemConfig): TemplateResult | typeof nothing;
 
     /** Called when the settings of another item are shown. */
-    protected onItemOpened?(): void;
+    protected onItemOpened?(item: EditorItemConfig): void;
 
     /** The list can be changed also elsewhere, e.g. in the YAML code. */
     protected override willUpdate(changedProps: PropertyValues<this>): void {
@@ -52,7 +52,7 @@ export abstract class EditorItemList extends EditorElement {
         const isOpen = this._openIndex === index;
         this._openIndex = isOpen ? null : index;
         this._openEntity = item.entity;
-        this.onItemOpened?.();
+        this.onItemOpened?.(item);
     }
 
     private changeItems(change: Action1<unknown[]>): void {
@@ -88,23 +88,25 @@ export abstract class EditorItemList extends EditorElement {
         });
     }
 
-    protected renderTitleAndIcon(item: EditorItemConfig, setValue: Action2<string, unknown>, defaultIcon?: string): TemplateResult {
-        return html`<div class="columns">
-            ${this.renderField({
-        label: this.text('editor.title'),
-        selector: { text: {} },
-        placeholder: EditorSummary.getEntityName(this.hass, item.entity),
-        value: item.title,
-        onChange: value => setValue('title', value)
-    })}
-            ${this.renderField({
-        label: this.text('editor.icon'),
-        selector: { icon: { placeholder: defaultIcon } },
-        context: { icon_entity: item.entity },
-        value: item.icon,
-        onChange: value => setValue('icon', value)
-    })}
-        </div>`;
+    protected renderTitle(item: EditorItemConfig, setValue: Action2<string, unknown>): TemplateResult {
+        return this.renderField({
+            label: this.text('editor.title'),
+            selector: { text: {} },
+            placeholder: EditorSummary.getEntityName(this.hass, item.entity),
+            value: item.title,
+            onChange: value => setValue('title', value)
+        });
+    }
+
+    protected renderIcon(item: EditorItemConfig, setValue: Action2<string, unknown>, field: Partial<EditorField> = {}): TemplateResult {
+        return this.renderField({
+            label: this.text('editor.icon'),
+            selector: { icon: {} },
+            context: { icon_entity: item.entity },
+            value: item.icon,
+            onChange: value => setValue('icon', value),
+            ...field
+        });
     }
 
     protected override render() {
@@ -137,13 +139,21 @@ export abstract class EditorItemList extends EditorElement {
                     <div>${name}</div>
                     ${id !== name ? html`<div class="helper">${id}</div>` : nothing}
                 </div>
-                ${item ? this.renderButton(this.text(isOpen ? 'editor.closeItem' : 'editor.editItem'), isOpen ? 'mdi:chevron-up' : 'mdi:pencil', () => this.toggleItem(item, index)) : nothing}
+                ${item ? this.renderEditButton(item, index, isOpen) : nothing}
                 ${this.renderButton(this.text('editor.remove'), 'mdi:close', () => this.removeItem(index))}
             </div>
-            ${item && isOpen
-        ? html`<div class="details">${this.renderDetails(item, (key, value) => this.changeItems(items => items[index] = EditorItem.with(item, key, value)))}</div>`
-        : nothing}
+            ${item && isOpen ? this.renderOpenItem(item, index) : nothing}
         </div>`;
+    }
+
+    private renderOpenItem(item: EditorItemConfig, index: number) {
+        const setValue = (key: string, value: unknown) => this.changeItems(items => items[index] = EditorItem.with(item, key, value));
+        return html`<div class="details">${this.renderDetails(item, setValue)}</div>`;
+    }
+
+    private renderEditButton(item: EditorItemConfig, index: number, isOpen: boolean) {
+        const label = this.text(isOpen ? 'editor.closeItem' : 'editor.editItem');
+        return this.renderButton(label, isOpen ? 'mdi:chevron-up' : 'mdi:pencil', () => this.toggleItem(item, index));
     }
 
     private renderButton(label: string, icon: string, onClick: Action) {

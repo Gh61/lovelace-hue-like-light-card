@@ -1,12 +1,12 @@
 import { css, CSSResultGroup, html, nothing, PropertyValues } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
+import { styleMap } from 'lit-html/directives/style-map.js';
 import { LovelaceCardConfig } from '../ha/data/lovelace/config/card';
 import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
 import { Consts } from '../types/consts';
 import { EditorConfig } from './editor-config';
 import { EditorCopy } from './editor-copy';
-import { RepositoryUrl } from './editor-element';
 import { EditorProblem, EditorProblems } from './editor-problems';
 import { EditorSection } from './editor-section';
 import { SummaryPart } from './editor-summary';
@@ -37,6 +37,10 @@ export class EditorYamlSection extends EditorSection {
     @state()
     private _hasType = false;
 
+    /** Digits of the last line number, the line numbers of the editor are as wide as this one. */
+    @state()
+    private _lineDigits = 1;
+
     /** Config of the shown code, to find out changes made elsewhere. */
     private _shownConfig = '';
 
@@ -56,6 +60,11 @@ export class EditorYamlSection extends EditorSection {
     /** The order of the options isn't important, card-mod puts its option always to the end. */
     private static serialize(options: Record<string, unknown>): string {
         return JSON.stringify(Object.keys(options).sort().map(key => [key, options[key]]));
+    }
+
+    private updateLineDigits(): void {
+        const lineCount = this._editor.yaml.split('\n').length;
+        this._lineDigits = String(lineCount).length;
     }
 
     private setError(error: string | undefined): void {
@@ -78,11 +87,13 @@ export class EditorYamlSection extends EditorSection {
             this._hasType = false;
             this.setError(undefined);
             this._editor.setValue(options);
+            this.updateLineDigits();
         }
     }
 
     private onCodeChanged(ev: CustomEvent<{ value: unknown, isValid: boolean, errorMsg?: string }>): void {
         ev.stopPropagation();
+        this.updateLineDigits();
         const isEmpty = !this._editor.yaml.replace(/^\s*#.*$/gm, '').trim(); // for HA only comments are an error
         const { isValid, errorMsg } = ev.detail;
         const value = isEmpty ? {} : ev.detail.value;
@@ -116,7 +127,10 @@ export class EditorYamlSection extends EditorSection {
 
         return html`
             <div class="code">
-                <div class="type">${EditorCopy.render(this.hass, typeLine, () => `${typeLine}\n${this._editor.yaml}`, coloredLine)}</div>
+                <div class="type" style=${styleMap({ '--hue-editor-line-digits': this._lineDigits })}>
+                    <span class="gutter" aria-hidden="true"><span>0</span></span>
+                    ${EditorCopy.render(this.hass, typeLine, () => `${typeLine}\n${this._editor.yaml}`, coloredLine)}
+                </div>
                 <ha-yaml-editor
                     in-dialog
                     disable-fullscreen
@@ -129,7 +143,7 @@ export class EditorYamlSection extends EditorSection {
             ${this._error ? html`<ha-alert alert-type="error">${this._error}<br>${this.text('editor.yaml.invalid')}</ha-alert>` : nothing}
             ${problems.length ? this.renderProblems(problems) : nothing}
             <div class="footer">
-                <a href=${RepositoryUrl + '#configuration'} target="_blank" rel="noopener">${this.text('editor.yaml.documentation')}</a>
+                ${this.renderDocumentation('configuration', this.text('editor.yaml.documentation'))}
                 <span class="helper">${Consts.Version}</span>
             </div>
         `;
@@ -148,9 +162,32 @@ export class EditorYamlSection extends EditorSection {
             border-radius: 8px;
         }
         .type {
-            padding: 2px 4px 2px 56px; /* behind the line numbers of the editor */
+            display: flex;
             --hue-editor-code-size: 14px;
             background: var(--code-editor-background-color, var(--card-background-color));
+        }
+        .type > :last-child {
+            flex: 1;
+            padding: 2px 4px 2px 6px;
+        }
+        /* continues the line numbers of the editor, their sizes and colors are from HA 2026.12 */
+        .gutter {
+            display: flex;
+            align-items: center;
+            padding-right: 30px;
+            border-right: 1px solid var(--secondary-text-color);
+            background: var(--code-editor-gutter-color, var(--secondary-background-color));
+            color: var(--secondary-text-color);
+            font-family: var(--ha-font-family-code, monospace);
+            font-size: var(--hue-editor-code-size);
+            user-select: none;
+        }
+        .gutter > span {
+            box-sizing: border-box;
+            width: calc(var(--hue-editor-line-digits, 1) * 1ch + 8px);
+            min-width: 20px;
+            padding: 0 3px 0 5px;
+            text-align: right;
         }
         ha-yaml-editor {
             --mdc-shape-small: 0; /* its rounded corners would be under the first line */
@@ -163,9 +200,6 @@ export class EditorYamlSection extends EditorSection {
             display: flex;
             align-items: baseline;
             justify-content: space-between;
-        }
-        a {
-            color: var(--primary-color);
         }
     `];
 }

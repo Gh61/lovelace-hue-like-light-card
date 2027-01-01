@@ -1149,7 +1149,7 @@ If you want to hide scenes completely, you can set the option to empty list <cod
     <td>no</td>
     <td>1.2.0</td>
     <td>-</td>
-    <td>Data for <code>activation</code> service.**</td>
+    <td>Data for <code>activation</code> service.** <a href="#custom-scene-activation">Example</a></td>
   </tr>
   <tr>
     <td colspan="6">
@@ -1250,7 +1250,11 @@ sceneProvider:
 
 *The order of scenes in [Hue Screen](#hue-screen) depends on the order of providers passed.*
 
-### Custom activation example (Hue dynamic scene)
+### Custom scene activation
+A scene can be activated by any Home Assistant action, set it in `activation` and its parameters in `activationData`.
+The available parameters are described in the documentation of the action, how they are written in YAML is in the [Home Assistant documentation](https://www.home-assistant.io/docs/automation/action/#action-options).
+
+**Example:** dynamic scene of the Hue integration
 ```yaml
 type: custom:hue-like-light-card
 ...

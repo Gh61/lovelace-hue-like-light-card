@@ -5,11 +5,10 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { ElementHeight } from '../core/element-height';
 import { Consts } from '../types/consts';
 import { HueDialog, HueDialogParams } from './dialog';
-import { HueDialogLightTile, ILightSelectedEventDetail } from './dialog-light-tile';
 
 /**
  * The Hue screen drawn on the page instead of in a dialog, for the preview in the visual editor.
- * The controls work, only the light detail can't be opened.
+ * The light detail has no level in the browser history, it belongs to the dialog of the editor.
  */
 @customElement(HueScreenPreview.ElementName)
 export class HueScreenPreview extends HueDialog {
@@ -65,14 +64,18 @@ export class HueScreenPreview extends HueDialog {
 
         this.show(this._params);
         this.updateComplete.then(() => {
-            if (this.isConnected) {
+            const surface = this.renderRoot.querySelector<HTMLElement>('.surface');
+            if (this.isConnected && surface) {
+                this.createLightDetail(surface);
                 this.updateStylesInner(true);
             }
         });
     }
 
-    protected override onLightSelected(ev: CustomEvent<ILightSelectedEventDetail>): void {
-        (ev.detail.tileElement as HueDialogLightTile).isSelected = false;
+    protected override enterDetailLevel(): void { }
+
+    protected override leaveDetailLevel(): void {
+        this.hideLightDetailInternal();
     }
 
     protected override renderCloseButton(): unknown {
@@ -90,6 +93,9 @@ export class HueScreenPreview extends HueDialog {
     /* the color of the card around the preview, the dialog isn't inside of the card */
     :host {
         --hue-default-text-color: initial;
+        /* the preview isn't at the edge of the screen */
+        --safe-area-inset-top: 0px;
+        --safe-area-inset-bottom: 0px;
     }
     /* same as the surface of ha-dialog */
     .surface {

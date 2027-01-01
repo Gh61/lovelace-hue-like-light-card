@@ -498,8 +498,14 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
         }
 
         // no config, ctrl or hass
-        if (!this._config || !this._ctrl || !this._sliderSession || !this._hass)
-            return this._hass && this.isHueScreenEdited() ? this.renderHueScreenPreview(this._hass, HueScreenPreview.renderPlaceholder()) : nothing;
+        if (!this._config || !this._ctrl || !this._sliderSession || !this._hass) {
+            // Hue Screen preview placeholder in editor
+            if (this._hass && this.isHueScreenEdited()) {
+                return this.renderHueScreenPreview(this._hass, HueScreenPreview.renderPlaceholder());
+            }
+
+            return nothing;
+        }
 
         // evaluated with every hass - the card shows up again when the entities appear
         const notFoundIds = [...this._ctrl.getNotFoundEntityIds(), ...this._config.getNotFoundSceneIds(this._hass)];
@@ -507,6 +513,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             return html`<ha-alert alert-type="error" .title=${localize(this._hass, 'card.entitiesNotFound', '%s', notFoundIds.join(', '))}></ha-alert>`;
         }
 
+        // real Hue Screen preview in editor
         if (this.isHueScreenEdited()) {
             const tag = unsafeStatic(HueScreenPreview.ElementName);
             return this.renderHueScreenPreview(this._hass, staticHtml`<${tag} .params=${this._actionHandler!.hueScreenParams}></${tag}>`);
@@ -552,7 +559,10 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
     }
 
     private renderHueScreenPreview(hass: HomeAssistant, content: unknown) {
-        return html`${this.renderPreviewCaption(localize(hass, 'card.hueScreenPreview'))}${content}`;
+        const config = this._config;
+        const isOpenedByTap = !!config?.isVisible && [true, false].every(isOn => config.actions.getAction('tap', isOn).action === 'hue-screen');
+        const caption = localize(hass, isOpenedByTap ? 'card.hueScreenPreview.tap' : 'card.hueScreenPreview');
+        return html`${this.renderPreviewCaption(caption)}${content}`;
     }
 
     /** Text above the preview in a dialog of HA. */

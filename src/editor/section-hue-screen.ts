@@ -1,4 +1,4 @@
-import { css, CSSResultGroup, nothing, PropertyValues } from 'lit';
+import { CSSResultGroup, nothing, PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { HomeAssistant } from '../ha/types';
@@ -8,6 +8,7 @@ import { SceneOrder, SceneProvider } from '../types/types-config';
 import { EditorColor } from './editor-color';
 import { EditorConfig } from './editor-config';
 import { LocalizeKey } from './editor-element';
+import { EditorExpander } from './editor-expander';
 import { EditorFeatures } from './editor-features';
 import { EditorHueStyle } from './editor-hue-style';
 import { EditorItem } from './editor-item';
@@ -131,9 +132,10 @@ export class EditorHueScreenSection extends EditorSection {
     private renderProviders() {
         const providers = EditorHueScreenSection.getProviders(this.config);
         if (!EditorFeatures.hasScenePresets(this.hass)) {
-            return providers.includes(SceneProvider.ScenePresets)
-                ? this.renderUnavailable('sceneProvider', this.text('editor.sceneProvider.unavailable'))
-                : nothing;
+            if (!providers.includes(SceneProvider.ScenePresets))
+                return nothing;
+
+            return this.renderUnavailable('sceneProvider', this.text('editor.sceneProvider.unavailable'));
         }
 
         return this.renderSelect({
@@ -179,14 +181,13 @@ export class EditorHueScreenSection extends EditorSection {
     private renderLook() {
         const summary = EditorSummary.create(EditorHueScreenSection.getLookSummary(this.hass, this.config));
 
-        return html`
-            <button class="expander" aria-expanded=${this._isLookOpen} @click=${() => this._isLookOpen = !this._isLookOpen}>
-                <ha-icon icon="mdi:chevron-double-down"></ha-icon>
-                <span>${this.text('editor.lookAndLayout')}</span>
-                ${this._isLookOpen ? nothing : html`<span class="helper">${EditorSummary.render(this.hass, summary)}</span>`}
-            </button>
-            ${this._isLookOpen ? this.renderLookContent() : nothing}
-        `;
+        return EditorExpander.render({
+            label: this.text('editor.lookAndLayout'),
+            summary: EditorSummary.render(this.hass, summary),
+            isOpen: this._isLookOpen,
+            content: this.renderLookContent(),
+            onToggle: isOpen => this._isLookOpen = isOpen
+        });
     }
 
     private renderLookContent() {
@@ -220,32 +221,5 @@ export class EditorHueScreenSection extends EditorSection {
         });
     }
 
-    public static override styles: CSSResultGroup = [EditorSection.styles, EditorSummary.Styles, css`
-        .expander {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-height: 36px;
-            padding: 0;
-            border: none;
-            background: none;
-            color: inherit;
-            font: inherit;
-            font-weight: var(--ha-font-weight-medium, 500);
-            text-align: start;
-            cursor: pointer;
-        }
-        .expander > span:first-of-type {
-            white-space: nowrap;
-        }
-        .expander .helper {
-            font-weight: var(--ha-font-weight-normal, 400);
-        }
-        .expander ha-icon {
-            transition: transform 0.3s;
-        }
-        .expander[aria-expanded=true] ha-icon {
-            transform: rotate(180deg);
-        }
-    `];
+    public static override styles: CSSResultGroup = [EditorSection.styles, EditorSummary.Styles];
 }
