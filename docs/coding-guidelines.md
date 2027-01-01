@@ -148,6 +148,23 @@ A new or changed YAML option touches, together:
 
 - `localize(hassOrLanguage, 'key', search?, replace?)`; the key type comes from `en_us.json`
 - Keys: flat dotted names (`dialog.lights`, `card.description.someLightsAreOn`), files kept alphabetically sorted, 2-space indent, final newline
+- A key is named by the place and purpose of the text, never by its wording. Groups of `editor.*`:
+
+  | Group | Texts |
+  |---|---|
+  | `section`, `heading` | titles of the sections, headings inside them |
+  | `option.<option>` | label of a YAML option; `.helper`, `.value.<value>` for the choices offered for it, other texts of the option next to them (`.unavailable`) |
+  | `hueStylePart`, `sceneItem`, `item` | parts of the Hue style, settings of one scene, texts of any item in a list |
+  | `action`, `gesture`, `color`, `textTemplate`, `yaml` | texts of one shared control (`action.type.*` names of actions, `action.field.*` their fields) |
+  | `notice`, `problem` | notices that don't belong to a single option, problems found in the YAML |
+  | `summary` | summaries of the collapsed sections |
+  | `common` | general words used at more places with the same meaning |
+
+- A label has no suffix, so a key can be a text and also a prefix of other keys (`editor.option.theme`, `editor.option.theme.helper`)
+- Segments are camelCase; a segment that is a value from the config is written as in the config (`turn-on`, `double_tap`)
+- One key is used at more places only when the meaning is the same, not just the English text
+- A key composed in the code has to be checked by TypeScript (a template literal with a union type), never cast
+- A sentence is one text with `%s` for the value - don't join it from pieces (a `label: value` pair or a list of names is fine) and don't change the case of a translated text
 - A new key is added to **`en_us.json` only** during development. English is the per-key fallback for every language.
 - Translations into the other languages are done **only on request, as the last step** of a change (when texts are final), typically as the last commit.
 - `en_gb.json` follows `en_us.json` unless British spelling differs.
