@@ -77,7 +77,7 @@
   "editor.option.groupEntity.helper": "Argi guztiak batera pizten eta itzaltzen ditu",
   "editor.option.hueScreenBgColor": "Atzeko planoaren kolorea",
   "editor.option.hueScreenBgColor.default": "Hue App iluna",
-  "editor.option.hueScreenStyle": "Hue Screen-en estiloa",
+  "editor.option.hueScreenStyle": "Estiloa",
   "editor.option.hueStyle": "Hue estiloa",
   "editor.option.hueStyle.value.custom": "Pertsonalizatua",
   "editor.option.hueStyle.value.hue": "Hue App",

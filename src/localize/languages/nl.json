@@ -77,7 +77,7 @@
   "editor.option.groupEntity.helper": "Zet alle lampen tegelijk aan en uit",
   "editor.option.hueScreenBgColor": "Achtergrondkleur",
   "editor.option.hueScreenBgColor.default": "Hue App-donker",
-  "editor.option.hueScreenStyle": "Stijl van het Hue Screen",
+  "editor.option.hueScreenStyle": "Stijl",
   "editor.option.hueStyle": "Hue-stijl",
   "editor.option.hueStyle.value.custom": "Aangepast",
   "editor.option.hueStyle.value.hue": "Hue App",

@@ -77,7 +77,7 @@
   "editor.option.groupEntity.helper": "Включает и выключает все лампы сразу",
   "editor.option.hueScreenBgColor": "Цвет фона",
   "editor.option.hueScreenBgColor.default": "Тёмный из Hue App",
-  "editor.option.hueScreenStyle": "Стиль Hue Screen",
+  "editor.option.hueScreenStyle": "Стиль",
   "editor.option.hueStyle": "Стиль Hue",
   "editor.option.hueStyle.value.custom": "Свой",
   "editor.option.hueStyle.value.hue": "Hue App",

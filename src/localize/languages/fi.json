@@ -77,7 +77,7 @@
   "editor.option.groupEntity.helper": "Sytyttää ja sammuttaa kaikki valot kerralla",
   "editor.option.hueScreenBgColor": "Taustaväri",
   "editor.option.hueScreenBgColor.default": "Hue App, tumma",
-  "editor.option.hueScreenStyle": "Hue Screenin tyyli",
+  "editor.option.hueScreenStyle": "Tyyli",
   "editor.option.hueStyle": "Hue-tyyli",
   "editor.option.hueStyle.value.custom": "Mukautettu",
   "editor.option.hueStyle.value.hue": "Hue App",

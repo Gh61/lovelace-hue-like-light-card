@@ -77,7 +77,7 @@
   "editor.option.groupEntity.helper": "Włącza i wyłącza wszystkie światła naraz",
   "editor.option.hueScreenBgColor": "Kolor tła",
   "editor.option.hueScreenBgColor.default": "Ciemny z Hue App",
-  "editor.option.hueScreenStyle": "Styl Hue Screen",
+  "editor.option.hueScreenStyle": "Styl",
   "editor.option.hueStyle": "Styl Hue",
   "editor.option.hueStyle.value.custom": "Własny",
   "editor.option.hueStyle.value.hue": "Hue App",

@@ -77,7 +77,7 @@
   "editor.option.groupEntity.helper": "Turns all lights on and off at once",
   "editor.option.hueScreenBgColor": "Background color",
   "editor.option.hueScreenBgColor.default": "Hue App dark",
-  "editor.option.hueScreenStyle": "Hue Screen style",
+  "editor.option.hueScreenStyle": "Style",
   "editor.option.hueStyle": "Hue style",
   "editor.option.hueStyle.value.custom": "Custom",
   "editor.option.hueStyle.value.hue": "Hue App",

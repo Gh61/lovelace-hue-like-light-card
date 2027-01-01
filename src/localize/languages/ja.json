@@ -77,7 +77,7 @@
   "editor.option.groupEntity.helper": "すべてのライトを一括でオン/オフします",
   "editor.option.hueScreenBgColor": "背景色",
   "editor.option.hueScreenBgColor.default": "Hue App のダーク",
-  "editor.option.hueScreenStyle": "Hue Screen のスタイル",
+  "editor.option.hueScreenStyle": "スタイル",
   "editor.option.hueStyle": "Hue スタイル",
   "editor.option.hueStyle.value.custom": "カスタム",
   "editor.option.hueStyle.value.hue": "Hue App",

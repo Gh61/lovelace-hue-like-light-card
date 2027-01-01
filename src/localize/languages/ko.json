@@ -77,7 +77,7 @@
   "editor.option.groupEntity.helper": "모든 조명을 한 번에 켜고 끕니다",
   "editor.option.hueScreenBgColor": "배경 색상",
   "editor.option.hueScreenBgColor.default": "Hue App 어두운 색",
-  "editor.option.hueScreenStyle": "Hue Screen 스타일",
+  "editor.option.hueScreenStyle": "스타일",
   "editor.option.hueStyle": "Hue 스타일",
   "editor.option.hueStyle.value.custom": "사용자 지정",
   "editor.option.hueStyle.value.hue": "Hue App",

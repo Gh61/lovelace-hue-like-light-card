@@ -77,7 +77,7 @@
   "editor.option.groupEntity.helper": "一次開啟或關閉所有燈光",
   "editor.option.hueScreenBgColor": "背景顏色",
   "editor.option.hueScreenBgColor.default": "Hue App 深色",
-  "editor.option.hueScreenStyle": "Hue Screen 樣式",
+  "editor.option.hueScreenStyle": "樣式",
   "editor.option.hueStyle": "Hue 樣式",
   "editor.option.hueStyle.value.custom": "自訂",
   "editor.option.hueStyle.value.hue": "Hue App",
