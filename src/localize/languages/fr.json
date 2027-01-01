@@ -2,7 +2,7 @@
   "card.description.allLightsOn": "Toutes les lumières sont allumées",
   "card.description.noLightsOn": "Toutes les lumières sont éteintes",
   "card.description.oneLightOn": "1 lumière est allumée",
-  "card.description.someLightsAreOn": "%s lampes sont allumées",
+  "card.description.someLightsAreOn": "%s lumières sont allumées",
   "card.description.turningOn": "Allumage...",
   "card.entitiesNotFound": "Entité introuvable ou désactivée : %s",
   "card.hiddenPreview": "Masquée sur le tableau de bord",

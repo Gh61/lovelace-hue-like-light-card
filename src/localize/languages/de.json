@@ -1,7 +1,7 @@
 {
   "card.description.allLightsOn": "Alle Lampen sind eingeschaltet",
   "card.description.noLightsOn": "Alle Lampen sind ausgeschaltet",
-  "card.description.oneLightOn": "1 Licht ist eingeschaltet",
+  "card.description.oneLightOn": "1 Lampe ist eingeschaltet",
   "card.description.someLightsAreOn": "%s Lampen sind eingeschaltet",
   "card.description.turningOn": "Wird eingeschaltet...",
   "card.entitiesNotFound": "Entität nicht gefunden oder deaktiviert: %s",
