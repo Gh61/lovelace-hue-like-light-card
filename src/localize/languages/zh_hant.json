@@ -2,7 +2,7 @@
   "card.description.allLightsOn": "所有燈光已開啟",
   "card.description.noLightsOn": "所有燈光已關閉",
   "card.description.oneLightOn": "已開啟 1 盞燈",
-  "card.description.someLightsAreOn": "%s 燈光已就緒",
+  "card.description.someLightsAreOn": "已開啟 %s 盞燈",
   "card.description.turningOn": "正在開啟...",
   "card.entitiesNotFound": "找不到實體或實體已停用：%s",
   "card.hiddenPreview": "已在儀表板上隱藏",

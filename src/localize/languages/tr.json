@@ -2,7 +2,7 @@
   "card.description.allLightsOn": "Tüm ışıklar açık",
   "card.description.noLightsOn": "Tüm ışıklar kapalı",
   "card.description.oneLightOn": "1 ışık açık",
-  "card.description.someLightsAreOn": "%s ışıklar açık",
+  "card.description.someLightsAreOn": "%s ışık açık",
   "card.description.turningOn": "Açılıyor...",
   "card.entitiesNotFound": "Varlık bulunamadı veya devre dışı: %s",
   "card.hiddenPreview": "Gösterge panelinde gizli",

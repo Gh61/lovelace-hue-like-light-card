@@ -2,7 +2,7 @@
   "card.description.allLightsOn": "すべてのライトがオンです",
   "card.description.noLightsOn": "すべてのライトがオフです",
   "card.description.oneLightOn": "1 個のライトがオンです",
-  "card.description.someLightsAreOn": "%s照明がオンです",
+  "card.description.someLightsAreOn": "%s 個のライトがオンです",
   "card.description.turningOn": "オンにしています...",
   "card.entitiesNotFound": "エンティティが見つからないか、無効になっています: %s",
   "card.hiddenPreview": "ダッシュボードでは非表示",

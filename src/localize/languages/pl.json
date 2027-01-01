@@ -2,7 +2,7 @@
   "card.description.allLightsOn": "Wszystkie światła są włączone",
   "card.description.noLightsOn": "Wszystkie światła są wyłączone",
   "card.description.oneLightOn": "1 światło jest włączone",
-  "card.description.someLightsAreOn": "Zapalone światła %s",
+  "card.description.someLightsAreOn": "Włączone światła: %s",
   "card.description.turningOn": "Włączanie...",
   "card.entitiesNotFound": "Nie znaleziono encji lub jest wyłączona: %s",
   "card.hiddenPreview": "Ukryta w panelu",

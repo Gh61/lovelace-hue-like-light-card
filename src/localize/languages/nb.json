@@ -2,7 +2,7 @@
   "card.description.allLightsOn": "Alle lysene er nå slått på",
   "card.description.noLightsOn": "Alle lysene er nå slått av",
   "card.description.oneLightOn": "1 lys er slått på",
-  "card.description.someLightsAreOn": "%s lysene er på",
+  "card.description.someLightsAreOn": "%s lys er slått på",
   "card.description.turningOn": "Slår på ...",
   "card.entitiesNotFound": "Entiteten finnes ikke eller er deaktivert: %s",
   "card.hiddenPreview": "Skjult på dashbordet",

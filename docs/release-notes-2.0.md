@@ -60,6 +60,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - Scene Presets work also on cards with an `area`, `floor` or `label` set by its name, before a click on them did nothing. `entities` set next to them are changed too.
 - `area`, `floor` and `label` can be set by a name with special characters, e.g. `Living room (upstairs)` or `Łazienka`.
 - `sceneOrder: name-asc` and `name-desc` sort the scenes by their names, before they were sorted by their entity IDs.
+- Corrected text with the number of lights that are on in several languages.
 - The preview of a card with `apiId` in the edit dialog has the right colors and no longer writes errors to the console.
 - More cards with the same `apiId` on one page no longer break each other, the API uses the first one.
 - The link that opens the Hue Screen (`#hue_card:...`) works also while the dashboard is edited.

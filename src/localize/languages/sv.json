@@ -2,7 +2,7 @@
   "card.description.allLightsOn": "Alla lampor är tända",
   "card.description.noLightsOn": "Alla lampor är släckta",
   "card.description.oneLightOn": "En lampa är tänd",
-  "card.description.someLightsAreOn": "%s-lamporna är tända",
+  "card.description.someLightsAreOn": "%s lampor är tända",
   "card.description.turningOn": "Tänder...",
   "card.entitiesNotFound": "Entiteten hittades inte eller är inaktiverad: %s",
   "card.hiddenPreview": "Dolt på kontrollpanelen",
