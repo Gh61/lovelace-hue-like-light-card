@@ -106,6 +106,9 @@ export class HueLightDetail extends IdLitElement {
         }
 
         this.onLightContainerState(this.lightContainer, true);// set mode, when changing light
+
+        // the previously selected light returns to the others - only now, the merging depends on the temp range
+        this._lightMarkerManager.regroup();
     }
 
     private createAreaControllerMarkers() {
@@ -547,7 +550,8 @@ export class HueLightDetail extends IdLitElement {
     }
 }
 
-class LightMarkerManager {
+/** Connects the lights with their markers in the color picker. */
+export class LightMarkerManager {
     private static readonly MarkerOffColor = new Color(0, 0, 0);
     private static readonly MarkerUnavailableColor = new Color(102, 102, 102);
 
@@ -600,6 +604,13 @@ class LightMarkerManager {
         });
 
         // try merge newly added markers
+        this._picker.tryMergeMarkers();
+    }
+
+    /** Merges the markers of all lights with the same value, except the selected ones. */
+    public regroup() {
+        // merging changes the values of the markers, a marker that left a group has to show its light again
+        Object.values(this._markerToLight).forEach(light => this.applyState(light));
         this._picker.tryMergeMarkers();
     }
 
@@ -668,7 +679,8 @@ class LightMarkerManager {
         if (!marker || marker.isDrag)
             return;
 
-        let changed = false;
+        // the marker could not be merged while its light was off
+        let changed = marker.isOff && light.isOn();
 
         if (light.isColorModeColor()) {
             changed = changed || marker.mode !== 'color';

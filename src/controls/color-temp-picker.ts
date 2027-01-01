@@ -242,7 +242,8 @@ export class HueColorTempPicker extends LitElement {
     // #region Merge markers
 
     /**
-     * Will try to merge all markers close enough together, creating multi-markers.
+     * Will try to merge all markers with (almost) the same value, creating multi-markers.
+     * The active marker is left alone, so the selection never changes.
      * @param marker If given, will search for merging only this one marker.
      */
     public tryMergeMarkers(marker?: HueColorTempPickerMarker) {
@@ -256,9 +257,10 @@ export class HueColorTempPicker extends LitElement {
             }
 
             // search for merge target
-            const target = this.searchMergeMarkerTarget(marker);
+            const source = marker;
+            const target = this._markers.find(m => this.canBeMarkerAutoMerged(source, m));
             if (target) {
-                this.mergeMarkers(target, marker);
+                this.mergeMarkers(target, source);
             }
 
             return;
@@ -272,8 +274,9 @@ export class HueColorTempPicker extends LitElement {
             for (let j = i + 1; j < this._markers.length; j++) {
                 const t = this._markers[j];
 
-                if (this.canBeMarkerMerged(m, t)) {
-                    this.mergeMarkers(t, m);
+                if (this.canBeMarkerAutoMerged(m, t)) {
+                    // the later marker moves - the previously active one is the last and returns to the others
+                    this.mergeMarkers(m, t);
 
                     // break
                     isMerged = true;
@@ -298,9 +301,32 @@ export class HueColorTempPicker extends LitElement {
     }
 
     /**
+     * @returns whether the passed marker can be merged into the passed target without an action of the user.
+     */
+    private canBeMarkerAutoMerged(marker: HueColorTempPickerMarker, target: HueColorTempPickerMarker) {
+        return !marker.isActive && !target.isActive && this.haveMarkersSameValue(marker, target);
+    }
+
+    /**
+     * @returns whether both markers can be merged and have (almost) the same value.
+     */
+    private haveMarkersSameValue(marker: HueColorTempPickerMarker, target: HueColorTempPickerMarker) {
+        // all temperatures out of the range are at the edge of the wheel, their position says nothing about the value
+        if (marker.mode === 'temp' && marker.temp !== target.temp && (this.isTempOutOfRange(marker.temp) || this.isTempOutOfRange(target.temp)))
+            return false;
+
+        return this.canBeMarkerMerged(marker, target, /*byValue:*/ true);
+    }
+
+    private isTempOutOfRange(kelvin: number) {
+        return kelvin < this._tempMin || kelvin > this._tempMax;
+    }
+
+    /**
+     * @param byValue Whether to ignore the horizontal distance of temperatures - only the vertical position has a meaning there.
      * @returns whether the passed marker can be merged into the passed target.
      */
-    private canBeMarkerMerged(marker: HueColorTempPickerMarker, target: HueColorTempPickerMarker) {
+    private canBeMarkerMerged(marker: HueColorTempPickerMarker, target: HueColorTempPickerMarker, byValue = false) {
         // turned-off marker not merging with anything
         if (marker.isOff)
             return false;
@@ -319,7 +345,9 @@ export class HueColorTempPicker extends LitElement {
         if (target.isOff)
             return false;
 
-        const distance = target.position.getDistance(marker.position);
+        const distance = byValue && marker.mode === 'temp'
+            ? Math.abs(target.position.Y - marker.position.Y)
+            : target.position.getDistance(marker.position);
         return distance <= range;
     }
 
@@ -357,7 +385,7 @@ export class HueColorTempPicker extends LitElement {
         const { mm } = this.findMultiMarker(marker);
         if (mm) {
             // found multi-marker
-            shouldUnmerge = !this.canBeMarkerMerged(marker, mm);
+            shouldUnmerge = !this.haveMarkersSameValue(marker, mm);
         }
 
         return shouldUnmerge;
@@ -377,6 +405,7 @@ export class HueColorTempPicker extends LitElement {
 
         // remove marker from multi marker
         mm.markers.splice(innerIndex, 1);
+        let markerToActivate: HueColorTempPickerMarker | null = null;
 
         // if inner marker is only one (or zero), get it out
         if (mm.markers.length === 1) {
@@ -385,7 +414,7 @@ export class HueColorTempPicker extends LitElement {
 
             // activate remaining marker
             if (!moveToEnd && mm.isActive) {
-                this.activateMarker(mm.markers[0], false);
+                markerToActivate = mm.markers[0];
             }
         }
         else if (mm.markers.length === 0) {
@@ -400,6 +429,11 @@ export class HueColorTempPicker extends LitElement {
         else {
             // add unmerged marker before the multi marker
             this._markers.splice(mmIndex, 0, marker);
+        }
+
+        // only when the list of markers is complete - the activation fires an event
+        if (markerToActivate) {
+            this.activateMarker(markerToActivate, false);
         }
 
         // refresh markers

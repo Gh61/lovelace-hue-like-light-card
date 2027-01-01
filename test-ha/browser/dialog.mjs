@@ -152,13 +152,14 @@ await page.goBack();
 await settle(1500);
 check(!(await isDialogOpen(page)), 'back closes the dialog afterwards');
 
-// 8. lights of the same color: their markers in the hidden light detail merge (the last added marker is active),
+// 8. lights of the same color: their markers in the hidden light detail merge
+// (all three lights of the card - the active marker, which is the last added one, is never merged automatically),
 // closing by the scrim must still close the dialog and the next tap must open it again.
 // The markers are created when the dialog is opened, so the view is reloaded after the colors change
 // (the demo lights keep their state between runs - the color is set back at the end).
 try {
     await page.evaluate(() => document.querySelector('home-assistant').hass.callService('light', 'turn_on',
-        { entity_id: ['light.ceiling_lights', 'light.kitchen_lights'], hs_color: [30, 60], brightness: 200 }));
+        { entity_id: ['light.bed_light', 'light.ceiling_lights', 'light.kitchen_lights'], hs_color: [30, 60], brightness: 200 }));
     await settle();
     await openView(page, 'hue-screen');
     for (let round = 1; round <= 2; round++) {

@@ -1,4 +1,6 @@
 import { HueColorTempPicker } from '../src/controls/color-temp-picker';
+import { HueColorTempPickerMultiMarker } from '../src/controls/color-temp-picker.marker';
+import { Point } from '../src/types/point';
 
 describe('HueTempPicker', () => {
     describe('getRadius', () => {
@@ -108,6 +110,174 @@ describe('HueTempPicker', () => {
                 expect(m.position.getDistance(merged.position)).toBeLessThanOrEqual(1);
                 expect(picker.shouldUnmergeMarker(m)).toBe(false);
             });
+        });
+    });
+
+    describe('merging', () => {
+        const createPicker = (...temps: number[]) => {
+            const picker = new HueColorTempPicker();
+            picker.setTempRange(2000, 6535);
+            const markers = temps.map(temp => {
+                const marker = picker.addMarker();
+                marker.temp = temp;
+                return marker;
+            });
+            return { picker, markers };
+        };
+        /** @returns names of the markers in every group shown in the picker, the active one is the last. */
+        const getGroups = (picker: HueColorTempPicker) =>
+            picker['_markers'].map(m => m instanceof HueColorTempPickerMultiMarker ? m.markers : [m]);
+
+        it.each([
+            { mode: 'color' as const, temps: [2700, 2700, 2700, 2700, 2700] },
+            { mode: 'temp' as const, temps: [2700, 2700, 2700, 2700, 2700] },
+            { mode: 'color' as const, temps: [2700, 2701, 2702, 2703, 2704] }
+        ])('should merge all markers with the temperature $temps in the $mode mode of the picker', ({ mode, temps }) => {
+            const { picker, markers } = createPicker(...temps);
+            picker.mode = mode;
+            markers[4].setActive(false);
+
+            picker.tryMergeMarkers();
+
+            expect(getGroups(picker).map(g => g.length)).toStrictEqual([4, 1]);
+            expect(picker['_markers'].map(m => m.mode)).toStrictEqual(['temp', 'temp']);
+        });
+
+        it('should keep the values of the merged markers in another mode of the picker', () => {
+            const { picker, markers } = createPicker(2700, 2702);
+            picker.mode = 'color';
+
+            const merged = picker.mergeMarkers(markers[0], markers[1]);
+
+            [merged, ...markers].forEach(m => {
+                expect(m.mode).toBe('temp');
+                expect(m.temp).toBe(2700);
+                expect(m.color.toString()).toBe(markers[0].color.toString());
+            });
+        });
+
+        it('should take only the selected marker out of the group and return the previous one', () => {
+            const { picker, markers } = createPicker(2700, 2700, 2700, 2700);
+            const [a, b, c, d] = markers;
+            // the same as the light detail does
+            picker.addEventListener('activemarkers-change', () => picker.tryMergeMarkers());
+
+            a.setActive(false);
+            expect(picker.getActiveMarkers()).toStrictEqual([a]);
+            expect(getGroups(picker).map(g => new Set(g))).toStrictEqual([new Set([b, c, d]), new Set([a])]);
+
+            b.setActive(false);
+            expect(picker.getActiveMarkers()).toStrictEqual([b]);
+            expect(getGroups(picker).map(g => new Set(g))).toStrictEqual([new Set([a, c, d]), new Set([b])]);
+        });
+
+        it('should not merge a changed marker into the active one', () => {
+            const { picker, markers } = createPicker(2700, 5000);
+            markers[0].setActive(false);
+
+            markers[1].temp = 2700;
+            picker.tryMergeMarkers(markers[1]);
+
+            expect(picker.getActiveMarkers()).toStrictEqual([markers[0]]);
+            expect(getGroups(picker).length).toBe(2);
+        });
+
+        it('should return a horizontally moved marker to the others with the same temperature', () => {
+            const { picker, markers } = createPicker(2700, 2700, 5000);
+            picker.mode = 'temp';
+            const position = markers[0].position;
+            markers[1].position = new Point(position.X + 60, position.Y);
+
+            picker.tryMergeMarkers();
+
+            expect(getGroups(picker).map(g => g.length)).toStrictEqual([2, 1]);
+            expect(markers[1].position).toStrictEqual(position);
+        });
+
+        it('should keep all markers when the active group of two is split', () => {
+            const { picker, markers } = createPicker(2700, 2700, 5000, 5000);
+            picker.addEventListener('activemarkers-change', () => picker.tryMergeMarkers());
+            const group = picker.mergeMarkers(markers[0], markers[1]);
+            group.setActive(false);
+
+            markers[0].temp = 5000;
+            picker.unmergeMarker(markers[0]);
+
+            expect(picker.getActiveMarkers()).toStrictEqual([markers[1]]);
+            expect(getGroups(picker).map(g => new Set(g))).toStrictEqual([new Set([markers[0], markers[2], markers[3]]), new Set([markers[1]])]);
+        });
+
+        it('should merge colors only when they are at the same place', () => {
+            const picker = new HueColorTempPicker();
+            const [a, b] = [picker.addMarker(), picker.addMarker()];
+            picker.addMarker().isOff = true;
+            a.position = new Point(a.position.X - 60, a.position.Y);
+            b.position = new Point(b.position.X + 60, a.position.Y);
+
+            picker.tryMergeMarkers();
+
+            expect(getGroups(picker).length).toBe(3);
+        });
+
+        it.each([
+            { action: 'click', isMoved: false },
+            { action: 'drag', isMoved: true }
+        ])('should fire the change of the group after a $action: $isMoved', ({ isMoved }) => {
+            const { picker, markers } = createPicker(2700, 2750, 5000);
+            picker['_canvas'] = { offsetLeft: 0, offsetTop: 0 } as HTMLDivElement;
+            const onChange = jest.fn();
+            picker.addEventListener('change', onChange);
+            const group = picker.mergeMarkers(markers[0], markers[1]);
+
+            group['onDragStart'](new MouseEvent('mousedown'));
+            if (isMoved) {
+                group['onDrag'](new MouseEvent('mousemove', { clientX: 50 }));
+            }
+            group['onDragEnd']();
+
+            expect(onChange).toHaveBeenCalledTimes(isMoved ? 2 : 0);
+        });
+
+        it('should not select the others by a click on the active marker', () => {
+            const { picker, markers } = createPicker(2700, 2700);
+            picker['_canvas'] = { offsetLeft: 0, offsetTop: 0 } as HTMLDivElement;
+            markers[0].setActive(false);
+
+            markers[0]['onDragStart'](new MouseEvent('mousedown'));
+            markers[0]['onDragEnd']();
+
+            expect(picker.getActiveMarkers()).toStrictEqual([markers[0]]);
+        });
+
+        it('should select everything at the place of a clicked marker', () => {
+            const { picker, markers } = createPicker(2700, 2700, 2700);
+            picker['_canvas'] = { offsetLeft: 0, offsetTop: 0 } as HTMLDivElement;
+            markers[0].setActive(false);
+            picker.tryMergeMarkers();
+            const group = picker['_markers'][0];
+
+            group['onDragStart'](new MouseEvent('mousedown'));
+            group['onDragEnd']();
+
+            expect(new Set(picker.getActiveMarkers())).toStrictEqual(new Set(markers));
+            expect(getGroups(picker).length).toBe(1);
+        });
+    });
+
+    describe('resize', () => {
+        it('should keep the relative position of a temperature', () => {
+            const picker = new HueColorTempPicker();
+            const canvas = { clientWidth: 400 };
+            picker['_canvas'] = canvas as HTMLDivElement;
+            picker['onResize']();
+            const marker = picker.addMarker();
+            marker.temp = 2700;
+            expect(marker.position.X).toBe(200);
+
+            canvas.clientWidth = 300;
+            picker['onResize']();
+
+            expect(marker.position.X).toBe(150);
         });
     });
 

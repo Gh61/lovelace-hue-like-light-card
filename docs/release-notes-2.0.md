@@ -43,6 +43,8 @@ Existing configurations keep working, but a few things behave differently. See t
 - The lights no longer turn on again when you switch off the card right after moving its brightness slider.
 - The Hue Screen scrolls down to the lights again when you select a light.
 - Smaller empty space under the lights in the Hue Screen, more of it is left for the light detail.
+- Lights with the same color or color temperature are one group in the color picker, before they were sometimes split into more groups. Selecting a light takes only this light out of the group, it returns when you select another one.
+- A click on a light in the color picker only selects it, before it also turned on a light that was off.
 - Lights in the color picker stay at the right color temperature when you select a light with a different temperature range.
 - The color temperature picker works also for lights that report an invalid temperature range (some third-party lights on the Hue bridge).
 - Switches are aligned again, they were slightly shifted to the right since Home Assistant 2026.5.2.
@@ -71,6 +73,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - Card causes Frontend to suffer serious performance degradation [#424](https://github.com/Gh61/lovelace-hue-like-light-card/issues/424)
 - Display correct icon of Home Assistant entitites [#460](https://github.com/Gh61/lovelace-hue-like-light-card/issues/460)
 - FR: theme-aware (or configurable) background for the tiles in the Hue screen [#509](https://github.com/Gh61/lovelace-hue-like-light-card/issues/509)
+- Lights with the same color temperature are split into 2 groups and preselected [#542](https://github.com/Gh61/lovelace-hue-like-light-card/issues/542)
 
 ## Thanks ❤️
 
