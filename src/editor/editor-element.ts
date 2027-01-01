@@ -146,12 +146,14 @@ export abstract class EditorElement extends LitElement {
 
     /** Choice from a few values in one row. */
     protected renderChoice(choice: EditorChoice): TemplateResult {
-        return this.renderField({
-            label: choice.label,
-            selector: { button_toggle: { options: choice.options } },
-            value: choice.value,
-            onChange: value => choice.onChange(value as string)
-        });
+        return html`<div class="choice">
+            ${this.renderField({
+        label: choice.label,
+        selector: { button_toggle: { options: choice.options } },
+        value: choice.value,
+        onChange: value => choice.onChange(value as string)
+    })}
+        </div>`;
     }
 
     protected renderSelect(select: EditorSelect): TemplateResult {
@@ -243,8 +245,14 @@ export abstract class EditorElement extends LitElement {
             gap: 8px 10px;
             align-items: start;
         }
+        /* fields need more space than short toggles */
+        @container (max-width: 400px) {
+            .columns:not(.toggles) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
         @container (max-width: 340px) {
-            .columns {
+            .columns.toggles {
                 grid-template-columns: minmax(0, 1fr);
             }
         }
@@ -259,6 +267,11 @@ export abstract class EditorElement extends LitElement {
             margin: 4px 0;
             border: none;
             border-top: 1px solid var(--divider-color);
+        }
+        /* on a narrow screen, HA stretches the group over the rest of the row and its buttons are at the start
+           (ha-selector-button-toggle.ts, HA 2026.12, no issue found) - its elements inherit the alignment */
+        .choice {
+            text-align: end;
         }
         /* a group inside of another one has the other background */
         .group {

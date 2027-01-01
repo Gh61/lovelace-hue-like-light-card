@@ -116,7 +116,7 @@
   "editor.sceneProvider.presetsFirst": "Both, Scene Presets first",
   "editor.sceneProvider.unavailable": "Scene Presets are set as a source, but the integration isn't available.",
   "editor.sceneRows": "Scene rows",
-  "editor.scenes": "Home Assistant scenes",
+  "editor.scenes": "Scenes",
   "editor.scenes.activation": "Activation",
   "editor.scenes.activation.action": "Action",
   "editor.scenes.activation.documentation": "Scene activation documentation",
