@@ -1,6 +1,6 @@
 # Extras - after the main 2.0 work
 
-Designed features that are not part of the main 2.0 work. The features for 2.1 are done after the 2.0 release, the others at the very end of the [2.0 milestone](progress.md) if there is time, otherwise after the release too. Remove an item once it is done (and record it as any other change, see [coding guidelines §1](coding-guidelines.md#1-principles)).
+Designed features that are not part of the main 2.0 work. They are done at the very end of the [2.0 milestone](progress.md) if there is time, otherwise as new features after the 2.0 release. Remove an item once it is done (and record it as any other change, see [coding guidelines §1](coding-guidelines.md#1-principles)).
 
 ## Active and dynamic scenes in the Hue screen
 
@@ -64,16 +64,3 @@ The state of a scene entity is the time of its last activation through Home Assi
 
 - The states and the tap belong to the shared base `HueDialogSceneTile`; Hue scenes and Scene Presets only provide the state and the way to activate, start and stop.
 - Comparing the lights with stored colors of the scenes is not a way to go: lights report rounded values, similar scenes can't be told apart and a dynamic scene keeps changing the colors.
-
-## Version 2.1
-
-### Visual card editor
-
-Goal: every option of the card can be set in the edit dialog of Home Assistant, except `card_mod` (card-mod hides it from the editors of all cards and keeps it in the config). `HueLikeLightCard.getConfigElement()` returns the editor (`src/editor/card-editor.ts`), the card itself only reads what the preview should show.
-
-- Sections: Lights, Card, Style and colors, Hue Screen, Interactions, Advanced, YAML code. Each one is an element derived from `EditorSection` and an item of the list in `card-editor.ts`.
-- The editor changes only what the user changes: defaults are not written, unknown options and invalid values stay in the config until they are replaced.
-- What the card accepts is decided by `HueLikeLightCardConfig`, the parsers in `option-parsers.ts` follow it and let it check the value where possible.
-- Only what can be used is offered (Mushroom slider, Scene Presets). A set Mushroom slider or Scene Presets that can't be used, unknown options and invalid values are listed in the section YAML code (`EditorProblems`).
-- Deprecated options are shown in the fields that replace them and can be replaced by one button (`EditorDeprecated`).
-- While the section Hue Screen is open, the preview shows the Hue Screen (`HueScreenPreview`, a `HueDialog` without the dialog). The card learns about it from `EditorState`. A hidden card is dimmed in the preview.

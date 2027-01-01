@@ -20,7 +20,7 @@ entity: light.livingroom_color
 ```
 Where **livingroom_color** is the [entity](https://www.home-assistant.io/getting-started/concepts-terminology/#devices--entities) id of some existing **light**.
 
-You can also add the card from the list of cards in the dashboard editor. The options can be set there in the visual editor, or as YAML *(since version 2.1.0)*.
+You can also add the card from the list of cards in the dashboard editor. The options of a new or existing card can be set in the visual editor, or as YAML *(since version 2.0.0)*.
 
 For more options see [Configuration](#configuration) or let yourself inspire in [Examples of configuration](#examples-of-configuration)
 
