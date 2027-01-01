@@ -3,7 +3,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { styleMap } from 'lit-html/directives/style-map.js';
 import { ColorResolver } from '../core/colors/color-resolvers';
 import { Consts } from '../types/consts';
-import { Action2 } from '../types/functions';
+import { Action1, Action2 } from '../types/functions';
 import { EditorColor } from './editor-color';
 import { EditorField } from './editor-element';
 import { EditorExpander } from './editor-expander';
@@ -20,6 +20,7 @@ export class EditorSceneList extends EditorItemList {
     public static readonly Domains = ['scene'];
 
     private static readonly DefaultActivation = 'scene.turn_on';
+    private static readonly ActionPickerName = 'ha-service-picker';
 
     /** Text that isn't an action, it is shown but not used. */
     @state()
@@ -96,14 +97,7 @@ export class EditorSceneList extends EditorItemList {
 
     private renderActivation(item: EditorItemConfig, setValue: Action2<string, unknown>) {
         return html`
-            ${this.renderField({
-        label: this.text('editor.scenes.activation.action'),
-        selector: { text: {} },
-        placeholder: EditorSceneList.DefaultActivation,
-        value: this._refusedActivation ?? item.activation,
-        onChange: value => this.setActivation(item, value, setValue)
-    })}
-            ${this._refusedActivation ? html`<span class="helper warning">${this.text('editor.scenes.activation.refused')}</span>` : nothing}
+            ${this.renderAction(item, value => this.setActivation(item, value, setValue))}
             ${this.renderYaml({
         label: this.text('editor.scenes.activationData'),
         helper: this.text('editor.scenes.activationData.helper'),
@@ -112,6 +106,41 @@ export class EditorSceneList extends EditorItemList {
     })}
             ${this.renderDocumentation('custom-scene-activation', this.text('editor.scenes.activation.documentation'))}
         `;
+    }
+
+    private renderAction(item: EditorItemConfig, onChange: Action1<unknown>) {
+        if (customElements.get(EditorSceneList.ActionPickerName))
+            return this.renderActionPicker(item, onChange);
+
+        // works also when Home Assistant doesn't have the picker any more
+        return html`
+            ${this.renderActionEditorLoader(EditorSceneList.ActionPickerName)}
+            ${this.renderField({
+        label: this.text('editor.scenes.activation.action'),
+        selector: { text: {} },
+        placeholder: EditorSceneList.DefaultActivation,
+        value: this._refusedActivation ?? item.activation,
+        onChange
+    })}
+            ${this._refusedActivation ? html`<span class="helper warning">${this.text('editor.scenes.activation.refused')}</span>` : nothing}
+        `;
+    }
+
+    /** The picker needs `hass` before HA 2026.11 (https://github.com/home-assistant/frontend/pull/54942), remove it when that is the minimum. */
+    private renderActionPicker(item: EditorItemConfig, onChange: Action1<unknown>) {
+        const onValueChanged = (ev: CustomEvent<{ value?: string }>) => {
+            ev.stopPropagation();
+            onChange(ev.detail.value || undefined);
+        };
+
+        return html`<ha-service-picker
+            show-service-id
+            .hass=${this.hass}
+            .label=${this.text('editor.scenes.activation.action')}
+            .placeholder=${this.text('editor.defaultValue', EditorSceneList.DefaultActivation)}
+            .value=${item.activation}
+            @value-changed=${onValueChanged}
+        ></ha-service-picker>`;
     }
 
     public static override styles: CSSResultGroup = [EditorItemList.styles, css`

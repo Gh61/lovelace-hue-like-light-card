@@ -154,4 +154,23 @@ describe('Editor - Hue Screen', () => {
         await tester.setField('editor.scenes.activation.action', '');
         expect(isOpen()).toBe(true);
     });
+
+    it('should offer the actions of Home Assistant when their picker is loaded', async () => {
+        const tester = await create({ scenes: [a] });
+        await click(tester, 'ha-icon-button[title=Edit]');
+        expect(tester.findAll('ha-service-picker')).toHaveLength(0);
+
+        customElements.define('ha-service-picker', class extends HTMLElement { });
+        await tester.update();
+        expect(tester.findField('editor.scenes.activation.action')).toBeUndefined();
+
+        expect(tester.findAll('ha-service-picker')[0]).toHaveProperty('hass', tester.section.hass); // older versions of HA need it
+        const choose = async (value?: string) => {
+            tester.findAll('ha-service-picker')[0].dispatchEvent(new CustomEvent('value-changed', { detail: { value } }));
+            await tester.update();
+            return tester.changes[tester.changes.length - 1];
+        };
+        expect(await choose('hue.activate_scene')).toEqual({ type, scenes: [{ entity: a, activation: 'hue.activate_scene' }] });
+        expect(await choose(undefined)).toEqual({ type, scenes: [a] });
+    });
 });

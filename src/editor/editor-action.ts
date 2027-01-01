@@ -170,11 +170,8 @@ export class EditorAction extends EditorElement {
     });
 
     private renderServiceControl(action: ActionDraft) {
-        if (!customElements.get(EditorAction.ServiceControlName)) {
-            // it comes with the action editor of HA, which is loaded by its selector
-            customElements.whenDefined(EditorAction.ServiceControlName).then(() => this.requestUpdate());
-            return html`<ha-selector hidden .hass=${this.hass} .selector=${{ ui_action: {} }}></ha-selector>`;
-        }
+        if (!customElements.get(EditorAction.ServiceControlName))
+            return this.renderActionEditorLoader(EditorAction.ServiceControlName);
 
         const onChange = (ev: CustomEvent<{ value: { action?: string, data?: unknown, target?: unknown } }>) => {
             ev.stopPropagation();
@@ -198,9 +195,6 @@ export class EditorAction extends EditorElement {
     }
 
     public static override styles: CSSResultGroup = [EditorElement.styles, css`
-        [hidden] {
-            display: none;
-        }
         ha-service-control {
             display: block;
             --service-control-padding: 0;

@@ -174,7 +174,7 @@ export abstract class EditorElement extends LitElement {
         const isEmpty = (value: unknown) => value == null || typeof value === 'object' && !Object.keys(value).length;
 
         // the shortcuts of the text editor would be used also by the dashboard
-        return html`<div @keydown=${(ev: Event) => ev.stopPropagation()}>
+        return html`<div class="yaml" @keydown=${(ev: Event) => ev.stopPropagation()}>
             ${this.renderField({
         label: yaml.label,
         helper: yaml.helper,
@@ -183,6 +183,15 @@ export abstract class EditorElement extends LitElement {
         onChange: value => yaml.onChange(isEmpty(value) ? undefined : value)
     })}
         </div>`;
+    }
+
+    /**
+     * Loads the action editor of Home Assistant by its selector, the element that comes with it is then rendered.
+     * @param elementName Element that isn't loaded yet.
+     */
+    protected renderActionEditorLoader(elementName: string): TemplateResult {
+        customElements.whenDefined(elementName).then(() => this.requestUpdate());
+        return html`<ha-selector hidden .hass=${this.hass} .selector=${{ ui_action: {} }}></ha-selector>`;
     }
 
     protected renderNotice(message: string, actionText?: string, onAction?: Action): TemplateResult {
@@ -212,6 +221,13 @@ export abstract class EditorElement extends LitElement {
         ha-selector {
             display: block;
             min-width: 0;
+        }
+        /* the label of the field has a margin (14px, HA 2026.12) */
+        .yaml {
+            margin-top: -8px;
+        }
+        [hidden] {
+            display: none;
         }
         a {
             color: var(--primary-color);
