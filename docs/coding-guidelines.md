@@ -167,8 +167,11 @@ A new or changed YAML option touches, together:
 - A sentence is one text with `%s` for the value - don't join it from pieces (a `label: value` pair or a list of names is fine) and don't change the case of a translated text
 - A new key is added to **`en_us.json` only** during development. English is the per-key fallback for every language.
 - Translations into the other languages are done **only on request, as the last step** of a change (when texts are final), typically as the last commit.
+- Texts in the editor are short - the column is narrow and often has two fields in a row. Short wording goes before perfect grammar, also in English (articles can be left out, e.g. "Used if scene has no picture"); don't report it as a mistake
+- A translation is about as long as the English text, mainly labels of fields, values and buttons (`option.*`, `option.*.value.*`, `hueStylePart.*`, `common.show`). When it can't be, a shorter wording is used instead of a literal translation; check long ones in the editor
+- Translations use the terms of Home Assistant in the language (its frontend translations); `Hue Screen`, `Hue App`, `Mushroom` and `Scene Presets` stay untranslated
 - `en_gb.json` follows `en_us.json` unless British spelling differs.
-- Keys `effects.*` and `scenes.preset.*` are **reserved** - prepared texts for a future effects implementation. They are intentionally unused; don't remove or report them.
+- Keys `effects.*` and `scenes.preset.*` are **reserved** - prepared texts for a future effects implementation. They are intentionally unused; don't remove or report them. Their translations are the official ones of the Hue App in every language - never correct or reword them, even when they look wrong.
 
 ## 10. Tests
 
