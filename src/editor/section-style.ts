@@ -1,4 +1,4 @@
-import { css, CSSResultGroup, html } from 'lit';
+import { html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
@@ -36,7 +36,7 @@ export class EditorStyleSection extends EditorSection {
 
         return html`
             ${EditorHueStyle.render(this.hass, this.config, 'hueStyle', config => this.changeConfig(config))}
-            <div class="columns colors">
+            <div class="columns">
                 ${EditorColor.render(this.hass, {
         label: this.text('editor.option.offColor'),
         helper: this.text('editor.option.offColor.helper'),
@@ -75,13 +75,4 @@ export class EditorStyleSection extends EditorSection {
             onChange: value => this.setOption('theme', value)
         });
     }
-
-    public static override styles: CSSResultGroup = [EditorSection.styles, css`
-        /* the color and the button leave too little space for the texts */
-        @container (max-width: 450px) {
-            .colors {
-                grid-template-columns: minmax(0, 1fr);
-            }
-        }
-    `];
 }
