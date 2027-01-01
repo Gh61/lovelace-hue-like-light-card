@@ -70,7 +70,8 @@ export function localize(hassOrLanguage:HomeAssistant | string, resource: keyof 
         resource;
 
     if (search !== '' && replace !== '') {
-        translated = translated.replace(search, replace);
+        // a function, so that `$&` or `$$` in the replacement has no special meaning
+        translated = translated.replace(search, () => replace);
     }
 
     return translated;
