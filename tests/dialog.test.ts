@@ -1,6 +1,7 @@
 import { render } from 'lit';
 import { HueDialog, HueDialogParams } from '../src/controls/dialog';
 import { ILightContainer } from '../src/types/types-interface';
+import { ColorExtended } from '../src/core/colors/color-extended';
 import { ViewUtils } from '../src/core/view-utils';
 import './mockup-ha-elements';
 
@@ -126,6 +127,30 @@ describe('HueDialog.showDialog', () => {
         hass.themes = {}; // e.g. dark mode
         dialog['onChangeHandler']();
         expect(updateStyles).toHaveBeenLastCalledWith(true);
+    });
+
+    it.each([
+        ['#171717', 'rgb(170,170,170)'],
+        ['#795548', 'rgb(255,255,255)'],
+        ['#ffffff', 'rgba(0,0,0,0.7)']
+    ])('should use a readable text color on the background %s', (bgColor, textColor) => {
+        const dialog = new HueDialog();
+        const { params } = createParams();
+        Object.assign(params.config, {
+            hueScreenStyle: { colors: true },
+            getHueScreenBgColor: () => new ColorExtended(bgColor),
+            getDialogOffColor: () => new ColorExtended('#363636')
+        });
+        Object.assign(params.lightController, { hass: { themes: null } });
+        dialog.showDialog(params);
+        Object.defineProperty(dialog, 'renderRoot', { value: document.createElement('div') });
+        const setProperty = jest.spyOn(dialog.style, 'setProperty');
+
+        // only the styles of the content, there is no heading
+        expect(() => dialog['updateStylesInner'](true)).toThrow('heading');
+
+        expect(setProperty).toHaveBeenCalledWith('--primary-text-color', textColor);
+        expect(setProperty).toHaveBeenCalledWith('--secondary-text-color', `color-mix(in srgb, ${textColor} 80%, transparent)`);
     });
 
     it.each(['scenesLoaded', 'ensurePresetsLoaded'])('should update when the scenes or presets are loaded after it was shown (%s)', async name => {

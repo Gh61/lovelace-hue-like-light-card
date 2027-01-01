@@ -651,7 +651,9 @@ export class HueDialog extends IdLitElement implements HassDialog<HueDialogParam
             let contentFg = null;
             if (!configBgColor.isThemeColor()) {
                 contentBg = configBgColor;
-                contentFg = contentBg.getForeground(Consts.DialogFgLightColor, Consts.DarkColor, +120); // for most colors use dark
+                // gray for a luminance under 72, white under 128 (gray and dark have a low contrast there), dark above
+                const lightFg = contentBg.getForeground(Consts.DialogFgLightColor, Consts.LightColor, +120);
+                contentFg = contentBg.getForeground(lightFg, Consts.DarkColor, +64);
 
                 this.style.setProperty(
                     '--hue-screen-background',

@@ -65,7 +65,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - The link that opens the Hue Screen (`#hue_card:...`) works also while the dashboard is edited.
 - A light detail opened right after it was closed stays open.
 - Error messages of the card are readable also with a light theme on a dark background of the dashboard.
-- The section titles (Scenes, Lights) in the Hue Screen are readable also with a light theme.
+- The section titles (Scenes, Lights) in the Hue Screen are readable also with a light theme and on a medium dark `hueScreenBgColor`.
 
 ## Closed issues ✅
 
