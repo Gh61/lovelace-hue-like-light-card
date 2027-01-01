@@ -700,7 +700,7 @@ card_mod:
   style: |
     ha-card ha-icon {
       padding: 6px 0;
-      color: var(--hue-light-color);
+      color: var(--hue-light-color, white);
       background: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.8) 95%, transparent);
     }
 ```
