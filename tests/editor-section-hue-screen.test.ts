@@ -27,9 +27,18 @@ describe('Editor - Hue Screen', () => {
             expect(tester.findField('editor.sceneOrder')).toBeUndefined();
 
             expect(await tester.setField('editor.scenes.add', a)).toEqual({ type, scenes: [a] });
-            await click(tester, 'ha-icon-button[title=Remove]');
+            await click(tester, 'ha-icon-button[title^=Remove]');
             expect(tester.changes[1]).toEqual({ type });
             expect(tester.getField('editor.scenes').value).toBe('own');
+        });
+
+        it('should allow to add the same scene again', async () => {
+            const tester = await create({ scenes: [{ entity: a, title: 'T' }] });
+            expect(tester.getField('editor.scenes.add')).toMatchObject({ selector: { entity: { exclude_entities: [] } } });
+            expect(await tester.setField('editor.scenes.add', a)).toEqual({ type, scenes: [{ entity: a, title: 'T' }, a] });
+
+            await click(tester, 'ha-icon-button[title^=Edit]:not([title$=T])');
+            expect(await tester.setField('editor.title', 'U')).toEqual({ type, scenes: [{ entity: a, title: 'T' }, { entity: a, title: 'U' }] });
         });
 
         it('should return to the own list', async () => {
@@ -41,7 +50,7 @@ describe('Editor - Hue Screen', () => {
 
         it('should write the settings of a scene', async () => {
             const tester = await create({ scenes: [a, { entity: b, x: 1 }] });
-            await click(tester, 'ha-icon-button[title=Edit]');
+            await click(tester, 'ha-icon-button[title^=Edit]');
             expect(await tester.setField('editor.title', 'T')).toEqual({ type, scenes: [{ entity: a, title: 'T' }, { entity: b, x: 1 }] });
             await tester.setField('editor.icon', 'mdi:sofa');
             await tester.setField('editor.title', '');
@@ -55,7 +64,7 @@ describe('Editor - Hue Screen', () => {
 
         it('should refuse an activation that is not an action', async () => {
             const tester = await create({ scenes: [a] });
-            await click(tester, 'ha-icon-button[title=Edit]');
+            await click(tester, 'ha-icon-button[title^=Edit]');
             await tester.setField('editor.scenes.activation.action', 'script');
             expect(tester.changes).toHaveLength(0);
             expect(tester.getField('editor.scenes.activation.action').value).toBe('script');
@@ -139,15 +148,15 @@ describe('Editor - Hue Screen', () => {
     it('should open the activation only when something is set', async () => {
         const tester = await create({ scenes: [a, { entity: b, activationData: { x: 1 } }] });
         const isOpen = () => tester.findAll(EditorSceneList.ElementName)[0].shadowRoot!.querySelector(EditorExpander.ElementName)!.shadowRoot!.querySelector('.open') != null;
-        await click(tester, 'ha-icon-button[title=Edit]');
+        await click(tester, 'ha-icon-button[title^=Edit]');
         expect(isOpen()).toBe(false);
-        await click(tester, 'ha-icon-button[title=Edit]');
+        await click(tester, 'ha-icon-button[title^=Edit]');
         expect(isOpen()).toBe(true);
     });
 
     it('should keep the activation open while it is edited', async () => {
         const tester = await create({ scenes: [{ entity: a, activation: 'script.x' }] });
-        await click(tester, 'ha-icon-button[title=Edit]');
+        await click(tester, 'ha-icon-button[title^=Edit]');
         const expander = tester.findAll(EditorSceneList.ElementName)[0].shadowRoot!.querySelector(EditorExpander.ElementName)!;
         const isOpen = () => expander.shadowRoot!.querySelector('.open') != null;
         expect(isOpen()).toBe(true);
@@ -157,7 +166,7 @@ describe('Editor - Hue Screen', () => {
 
     it('should offer the actions of Home Assistant when their picker is loaded', async () => {
         const tester = await create({ scenes: [a] });
-        await click(tester, 'ha-icon-button[title=Edit]');
+        await click(tester, 'ha-icon-button[title^=Edit]');
         expect(tester.findAll('ha-service-picker')).toHaveLength(0);
 
         customElements.define('ha-service-picker', class extends HTMLElement { });

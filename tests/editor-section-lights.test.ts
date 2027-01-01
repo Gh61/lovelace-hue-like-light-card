@@ -51,7 +51,7 @@ class ListTester {
     }
 
     public clickButton(index: number, label: 'Edit' | 'Close' | 'Remove') {
-        return this.do(() => this.rows[index].querySelector<HTMLElement>(`ha-icon-button[title=${label}]`)!.click());
+        return this.do(() => this.rows[index].querySelector<HTMLElement>(`ha-icon-button[title^=${label}]`)!.click());
     }
 
     public move(oldIndex: number, newIndex: number) {
@@ -141,11 +141,24 @@ describe('Editor - Lights', () => {
             expect(getOpen()).toBe(-1);
         });
 
+        it('should not offer a light that is already in the list', async () => {
+            const list = await createList({ entities: [a, { entity: b }] });
+            expect(list.getField('Add a light or switch')).toMatchObject({ selector: { entity: { exclude_entities: [a, b] } } });
+        });
+
+        it('should name the item in its buttons', async () => {
+            const list = await createList({ entities: [{ entity: a, title: 'Lamp' }, 'sensor.x'] });
+            const getTitles = () => [...list.root.querySelectorAll<HTMLElement>('ha-icon-button')].map(e => e.title);
+            expect(getTitles()).toEqual(['Edit Lamp', 'Remove Lamp', 'Remove "sensor.x"']);
+            await list.clickButton(0, 'Edit');
+            expect(getTitles()[0]).toBe('Close Lamp');
+        });
+
         it('should allow only to remove an invalid item', async () => {
             const invalid = [null, 5, {}, 'sensor.x'];
             const list = await createList({ entities: [...invalid, a] });
             expect(list.getNames()).toEqual([...invalid.map(() => 'Invalid item'), 'a']);
-            expect(list.root.querySelectorAll('ha-icon-button[title=Edit]')).toHaveLength(1);
+            expect(list.root.querySelectorAll('ha-icon-button[title^=Edit]')).toHaveLength(1);
             expect(await list.add(b)).toEqual({ type, entities: [...invalid, a, b] });
             expect(await list.clickButton(1, 'Remove')).toEqual({ type, entities: [null, {}, 'sensor.x', a, b] });
         });

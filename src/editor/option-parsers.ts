@@ -45,15 +45,13 @@ export function isColor(color: string): boolean {
         return false;
 
     // the card doesn't know all the notations of CSS
-    if (/^(#|rgb)/.test(color)) {
-        try {
-            new Color(color);
-        }
-        catch {
-            return false;
-        }
+    try {
+        new Color(color);
+        return true;
     }
-    return true;
+    catch {
+        return false;
+    }
 }
 
 function parseColor(...specialValues: string[]): OptionParser<string | undefined> {

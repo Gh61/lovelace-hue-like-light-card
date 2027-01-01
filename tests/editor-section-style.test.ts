@@ -69,6 +69,7 @@ describe('Editor - Style and colors', () => {
         it('should refuse a color that the card does not know', async () => {
             const tester = await create({ offColor: 'red' });
             await tester.setField('editor.offColor', 'nonsense');
+            await tester.setField('editor.offColor', 'oklch(0.7 0.1 50)');
             expect(tester.changes).toHaveLength(0);
             expect(tester.getField('editor.offColor').value).toBe('red');
         });

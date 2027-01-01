@@ -22,6 +22,12 @@ describe('Editor - Card', () => {
         expect(tester.changes).toHaveLength(0);
     });
 
+    it('should describe the templates of the texts', async () => {
+        const helper = (await create({ entity })).root.querySelector('ha-input-helper-text')!;
+        expect(helper.textContent).toContain('%s is the number of lit lights');
+        expect(helper.querySelector('a')!.href).toMatch(/#text-template$/);
+    });
+
     it('should show placeholders without lights', async () => {
         const tester = await create({});
         expect(tester.getField('editor.title').placeholder).toBe('Automatic');

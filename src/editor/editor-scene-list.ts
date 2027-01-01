@@ -30,6 +30,7 @@ export class EditorSceneList extends EditorItemList {
     private _isActivationOpen = false;
 
     protected override readonly domains = EditorSceneList.Domains;
+    protected override readonly canRepeat = true; // e.g. with another activation
 
     protected override get addLabel() {
         return this.text('editor.scenes.add');

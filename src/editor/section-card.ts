@@ -1,4 +1,4 @@
-import { html, nothing, PropertyValues } from 'lit';
+import { css, CSSResultGroup, html, nothing, PropertyValues } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { HomeAssistant } from '../ha/types';
 import { localize } from '../localize/localize';
@@ -85,6 +85,10 @@ export class EditorCardSection extends EditorSection {
             <div class="columns">
                 ${this.renderOption('title', this.text('editor.title'), { text: {} }, { placeholder: this._autoContent.title ?? this.text('editor.automatic') })}
                 ${this.renderDescription()}
+                <ha-input-helper-text>
+                    ${this.text('editor.textTemplate.helper')}
+                    ${this.renderDocumentation('text-template', this.text('editor.textTemplate.documentation'))}
+                </ha-input-helper-text>
                 ${this.renderOption('icon', this.text('editor.icon'), { icon: { placeholder: this._autoContent.icon } })}
                 ${this.renderIconSize()}
             </div>
@@ -153,4 +157,12 @@ export class EditorCardSection extends EditorSection {
             </div>
         `;
     }
+
+    public static override styles: CSSResultGroup = [EditorSection.styles, css`
+        /* belongs to both fields above */
+        ha-input-helper-text {
+            grid-column: 1 / -1;
+            margin: -4px 0 4px;
+        }
+    `];
 }

@@ -14,6 +14,7 @@ export class EditorLightList extends EditorItemList {
     public static readonly Domains = ['light', 'switch'];
 
     protected override readonly domains = EditorLightList.Domains;
+    protected override readonly canRepeat = false;
 
     protected override get addLabel() {
         return this.text('editor.entities.add');

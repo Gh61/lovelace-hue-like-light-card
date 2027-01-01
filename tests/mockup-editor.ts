@@ -7,10 +7,19 @@ import { localize } from '../src/localize/localize';
 import { hassMockup } from './mockup-hass-states';
 
 // jsdom has no CSS.supports - only what the tests need
-window.CSS = { ...window.CSS, supports: (_: string, value: string) => /^#[0-9a-f]{3,8}$|^rgb\(|^var\(|^(red|orange)$/.test(value) } as typeof CSS;
+window.CSS = { ...window.CSS, supports: (_: string, value: string) => /^#[0-9a-f]{3,8}$|^rgb\(|^var\(|^oklch\(|^(red|orange)$/.test(value) } as typeof CSS;
 
-// and no canvas, which is used for the names of colors
-HTMLCanvasElement.prototype.getContext = () => null;
+// and no canvas, which is used for the names of colors - it keeps the notations that can't be written as hex
+const namedColors: Record<string, string> = { red: '#ff0000', orange: '#ffa500' };
+HTMLCanvasElement.prototype.getContext = (() => ({
+    set fillStyle(color: string) {
+        this._color = namedColors[color] ?? color;
+    },
+    get fillStyle() {
+        return this._color;
+    },
+    _color: ''
+})) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
 /** Texts of Home Assistant are the last parts of their keys. */
 export const editorHass = { ...hassMockup, language: 'en', services: {}, areas: {}, floors: {}, localize: (key: string) => key.split('.').pop() } as unknown as HomeAssistant;

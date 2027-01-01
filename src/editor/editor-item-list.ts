@@ -25,6 +25,8 @@ export abstract class EditorItemList extends EditorElement {
 
     protected abstract readonly domains: string[];
     protected abstract readonly addLabel: string;
+    /** Whether the same entity can be in the list more than once. */
+    protected abstract readonly canRepeat: boolean;
 
     /**
      * @param setValue Changes one setting of the item, undefined removes it.
@@ -110,7 +112,9 @@ export abstract class EditorItemList extends EditorElement {
     }
 
     protected override render() {
-        const usedEntities = this.items.map(plain => EditorItem.parse(plain, this.domains)?.entity).filter(id => id != null);
+        const usedEntities = this.canRepeat
+            ? []
+            : this.items.map(plain => EditorItem.parse(plain, this.domains)?.entity).filter(id => id != null);
 
         return html`
             ${this.items.length ? html`<ha-sortable handle-selector=".handle" draggable-selector=".item" @item-moved=${this.moveItem}>
@@ -139,8 +143,8 @@ export abstract class EditorItemList extends EditorElement {
                     <div>${name}</div>
                     ${id !== name ? html`<div class="helper">${id}</div>` : nothing}
                 </div>
-                ${item ? this.renderEditButton(item, index, isOpen) : nothing}
-                ${this.renderButton(this.text('editor.remove'), 'mdi:close', () => this.removeItem(index))}
+                ${item ? this.renderEditButton(item, name, index, isOpen) : nothing}
+                ${this.renderButton(this.text('editor.removeItem', item ? name : id), 'mdi:close', () => this.removeItem(index))}
             </div>
             ${item && isOpen ? this.renderOpenItem(item, index) : nothing}
         </div>`;
@@ -151,8 +155,8 @@ export abstract class EditorItemList extends EditorElement {
         return html`<div class="details">${this.renderDetails(item, setValue)}</div>`;
     }
 
-    private renderEditButton(item: EditorItemConfig, index: number, isOpen: boolean) {
-        const label = this.text(isOpen ? 'editor.closeItem' : 'editor.editItem');
+    private renderEditButton(item: EditorItemConfig, name: string, index: number, isOpen: boolean) {
+        const label = this.text(isOpen ? 'editor.closeItem' : 'editor.editItem', name);
         return this.renderButton(label, isOpen ? 'mdi:chevron-up' : 'mdi:pencil', () => this.toggleItem(item, index));
     }
 
