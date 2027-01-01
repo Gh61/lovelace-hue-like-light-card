@@ -547,7 +547,7 @@ export class HueLikeLightCard extends IdLitElement implements LovelaceCard {
             [ViewUtils.HueControlsClass]: this._config.hueStyle.controls
         };
 
-        return html`${isHidden ? this.renderPreviewCaption(localize(this._hass, 'editor.summary.hidden')) : nothing}
+        return html`${isHidden ? this.renderPreviewCaption(localize(this._hass, 'card.hiddenPreview')) : nothing}
         <ha-card class="${classMap(cardClass)}">
             <div class="main-info">
                 <div class="tap-area" @action=${this.handleAction} .actionHandler=${gestureActions(this._config.actions.hasDoubleTap)}>

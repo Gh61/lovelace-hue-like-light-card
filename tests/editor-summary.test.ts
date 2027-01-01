@@ -31,6 +31,13 @@ describe('EditorSummary', () => {
         expect(summary.querySelector('.color')!.getAttribute('aria-label')).toBe('red');
     });
 
+    it('should describe a special color by its name', () => {
+        const hass = { ...hassMockup, language: 'en' } as HomeAssistant;
+        expect(EditorSummary.createColor(hass, 'editor.option.offColor', 'theme-color')).toBe('Off color: from theme');
+        expect(EditorSummary.createColor(hass, 'editor.option.defaultColor', 'cold')).toBe('Default color: cold white');
+        expect(EditorSummary.createColor(hass, 'editor.option.offColor', 'red')).toEqual({ text: 'Off color', color: 'red' });
+    });
+
     it('should mark a warning', () => {
         expect(renderSummary({ warning: 'No lights' }).querySelector('.warning')!.textContent).toBe('No lights');
     });

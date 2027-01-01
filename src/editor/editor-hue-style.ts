@@ -113,14 +113,14 @@ export class EditorHueStyle extends EditorSection {
 
         return html`
             ${this.renderChoice({
-        label: this.text(`editor.${this.option}`),
-        options: modes.map(value => ({ value, label: this.text(`editor.hueStyle.mode.${value}`) })),
+        label: this.text(`editor.option.${this.option}`),
+        options: modes.map(value => ({ value, label: this.text(`editor.option.hueStyle.value.${value}`) })),
         value: mode,
         onChange: value => this.setMode(value as HueStyleMode)
     })}
             ${mode === 'custom' ? html`<div class="group"><div class="columns toggles">
                 ${HueStyleParts.map(part => this.renderToggle({
-        label: this.text(`editor.hueStyle.${part}`),
+        label: this.text(`editor.hueStylePart.${part}`),
         helper: this.renderPartHelper(part),
         checked: style[part],
         onChange: isOn => this.setPart(part, isOn)
@@ -130,7 +130,7 @@ export class EditorHueStyle extends EditorSection {
     }
 
     private renderPartHelper(part: HueStylePart) {
-        return part === 'colors' ? this.renderColorsHelper() : this.text(`editor.hueStyle.${part}.helper`);
+        return part === 'colors' ? this.renderColorsHelper() : this.text(`editor.hueStylePart.${part}.helper`);
     }
 
     /** What the colors are used for, the places with their own color are crossed out. */
@@ -138,15 +138,16 @@ export class EditorHueStyle extends EditorSection {
         const isCard = this.option === 'hueStyle';
         const isHueScreen = !isCard || this.config.get('hueScreenStyle') === undefined;
 
-        const places = [{ text: this.text('editor.hueStyle.colors.lightsOff'), isOverridden: !!this.config.get('offColor') }];
+        const places = [{ text: this.text('editor.hueStylePart.colors.lightsOff'), isOverridden: !!this.config.get('offColor') }];
         if (isHueScreen) {
             places.push(
-                { text: this.text('editor.hueStyle.colors.background'), isOverridden: !!this.config.get('hueScreenBgColor') },
-                { text: this.text('editor.hueStyle.colors.tiles'), isOverridden: false }
+                { text: this.text('editor.hueStylePart.colors.background'), isOverridden: !!this.config.get('hueScreenBgColor') },
+                { text: this.text('editor.hueStylePart.colors.tiles'), isOverridden: false }
             );
         }
 
         const texts = places.map(({ text, isOverridden }) => isOverridden ? html`<s>${text}</s>` : text);
-        return html`${this.text('editor.hueStyle.colors.helper')} ${join(texts, ', ')}`;
+        const [before, after] = this.text('editor.hueStylePart.colors.helper').split('%s');
+        return html`${before}${join(texts, ', ')}${after}`;
     }
 }

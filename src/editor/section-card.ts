@@ -58,7 +58,7 @@ export class EditorCardSection extends EditorSection {
     }
 
     private getIconSizeText(size: KnownIconSize): string {
-        return this.text(`editor.iconSize.${size}`);
+        return this.text(`editor.option.iconSize.value.${size}`);
     }
 
     /**
@@ -76,37 +76,37 @@ export class EditorCardSection extends EditorSection {
 
         // also when the shown default was cleared
         if (isRefused) {
-            this.resetField(this.text('editor.iconSize'));
+            this.resetField(this.text('editor.option.iconSize'));
         }
     }
 
     protected override render() {
         return html`
             <div class="columns">
-                ${this.renderOption('title', this.text('editor.title'), { text: {} }, { placeholder: this._autoContent.title ?? this.text('editor.automatic') })}
+                ${this.renderOption('title', this.text('editor.option.title'), { text: {} }, { placeholder: this._autoContent.title ?? this.text('editor.common.automatic') })}
                 ${this.renderDescription()}
                 <ha-input-helper-text>
                     ${this.text('editor.textTemplate.helper')}
                     ${this.renderDocumentation('text-template', this.text('editor.textTemplate.documentation'))}
                 </ha-input-helper-text>
-                ${this.renderOption('icon', this.text('editor.icon'), { icon: { placeholder: this._autoContent.icon } })}
+                ${this.renderOption('icon', this.text('editor.option.icon'), { icon: { placeholder: this._autoContent.icon } })}
                 ${this.renderIconSize()}
             </div>
             ${this.renderSlider()}
             <hr>
-            ${this.renderOption('infoEntity', this.text('editor.infoEntity'), { entity: {} }, { helper: this.text('editor.infoEntity.helper') })}
+            ${this.renderOption('infoEntity', this.text('editor.option.infoEntity'), { entity: {} }, { helper: this.text('editor.option.infoEntity.helper') })}
         `;
     }
 
     private renderDescription() {
         const isHidden = this.config.get('description') === '';
         const placeholder = isHidden
-            ? this.text('editor.description.hidden')
-            : this._autoContent.description ?? this.text('editor.automatic');
+            ? this.text('editor.option.description.hidden')
+            : this._autoContent.description ?? this.text('editor.common.automatic');
 
-        const field = this.renderOption('description', this.text('editor.description'), { text: {} }, { placeholder, disabled: isHidden });
+        const field = this.renderOption('description', this.text('editor.option.description'), { text: {} }, { placeholder, disabled: isHidden });
         return this.renderWithShowSwitch(field, {
-            title: this.text('editor.description.show'),
+            title: this.text('editor.option.description.show'),
             checked: !isHidden,
             onChange: () => this.setOption('description', isHidden ? undefined : false)
         });
@@ -122,8 +122,8 @@ export class EditorCardSection extends EditorSection {
             .map(text => ({ value: text, label: text }));
 
         return this.renderField({
-            label: this.text('editor.iconSize'),
-            helper: this.text('editor.iconSize.helper'),
+            label: this.text('editor.option.iconSize'),
+            helper: this.text('editor.option.iconSize.helper'),
             selector: { select: { mode: 'dropdown', custom_value: true, options } },
             value: typeof iconSize === 'number' ? String(iconSize) : this.getIconSizeText(iconSize),
             onChange: value => this.setIconSize(value)
@@ -136,13 +136,13 @@ export class EditorCardSection extends EditorSection {
         const isUnavailable = slider === SliderType.Mushroom && !hasMushroom;
 
         const options = [
-            { value: SliderType.Default, label: this.text('editor.slider.default') },
-            { value: SliderType.Mushroom, label: this.text('editor.slider.mushroom') },
-            { value: SliderType.None, label: this.text('editor.slider.none') }
+            { value: SliderType.Default, label: this.text('editor.option.slider.value.default') },
+            { value: SliderType.Mushroom, label: this.text('editor.option.slider.value.mushroom') },
+            { value: SliderType.None, label: this.text('editor.option.slider.value.none') }
         ].filter(o => o.value !== SliderType.Mushroom || hasMushroom);
 
         const choice = this.renderChoice({
-            label: this.text('editor.slider'),
+            label: this.text('editor.option.slider'),
             options,
             value: isUnavailable ? SliderType.Default : slider,
             onChange: value => this.setOption('slider', value === SliderType.Default ? undefined : value)
@@ -150,10 +150,10 @@ export class EditorCardSection extends EditorSection {
 
         return html`
             <div class="separated">${choice}</div>
-            ${isUnavailable ? this.renderUnavailable('slider', this.text('editor.slider.unavailable')) : nothing}
+            ${isUnavailable ? this.renderUnavailable('slider', this.text('editor.option.slider.unavailable')) : nothing}
             <div class="columns toggles">
-                ${this.renderOptionToggle('allowZero', this.text('editor.allowZero'), false, { disabled: slider === SliderType.None })}
-                ${this.renderOptionToggle('liveUpdate', this.text('editor.liveUpdate'), true)}
+                ${this.renderOptionToggle('allowZero', this.text('editor.option.allowZero'), false, { disabled: slider === SliderType.None })}
+                ${this.renderOptionToggle('liveUpdate', this.text('editor.option.liveUpdate'), true)}
             </div>
         `;
     }

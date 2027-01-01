@@ -60,7 +60,7 @@ export class EditorInteractionsSection extends EditorSection {
 
         return EditorAction.render(this.hass, {
             label: EditorActions.getLabel(this.hass, option),
-            helper: isDoubleTap ? this.text('editor.action.doubleTap.helper') : undefined,
+            helper: isDoubleTap ? this.text('editor.gesture.double_tap.helper') : undefined,
             action,
             defaultAction: EditorActions.getDefaultAction(this.config, option),
             onChange: value => this.changeConfig(this.config.with(option, value, [...EditorActions.getDeprecated(option)]))

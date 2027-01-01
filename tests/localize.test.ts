@@ -21,4 +21,9 @@ describe('Localization', () => {
         const result = localize('xx-XX', 'dialog.lights');
         expect(result).toBe('Lights');
     });
+
+    it('should insert the replacement as it is', () => {
+        const result = localize('en', 'card.entitiesNotFound', '%s', '$& $$');
+        expect(result).toBe('Entity not found or disabled: $& $$');
+    });
 });

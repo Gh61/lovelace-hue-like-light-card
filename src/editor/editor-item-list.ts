@@ -92,7 +92,7 @@ export abstract class EditorItemList extends EditorElement {
 
     protected renderTitle(item: EditorItemConfig, setValue: Action2<string, unknown>): TemplateResult {
         return this.renderField({
-            label: this.text('editor.title'),
+            label: this.text('editor.option.title'),
             selector: { text: {} },
             placeholder: EditorSummary.getEntityName(this.hass, item.entity),
             value: item.title,
@@ -102,7 +102,7 @@ export abstract class EditorItemList extends EditorElement {
 
     protected renderIcon(item: EditorItemConfig, setValue: Action2<string, unknown>, field: Partial<EditorField> = {}): TemplateResult {
         return this.renderField({
-            label: this.text('editor.icon'),
+            label: this.text('editor.option.icon'),
             selector: { icon: {} },
             context: { icon_entity: item.entity },
             value: item.icon,
@@ -132,7 +132,7 @@ export abstract class EditorItemList extends EditorElement {
     private renderItem(plain: unknown, index: number) {
         const item = EditorItem.parse(plain, this.domains);
         const isOpen = this._openIndex === index;
-        const name = item ? EditorSummary.getItemName(this.hass, item) : this.text('editor.invalidItem');
+        const name = item ? EditorSummary.getItemName(this.hass, item) : this.text('editor.item.invalid');
         const id = item?.entity ?? JSON.stringify(plain);
 
         return html`<div class="item">
@@ -144,7 +144,7 @@ export abstract class EditorItemList extends EditorElement {
                     ${id !== name ? html`<div class="helper">${id}</div>` : nothing}
                 </div>
                 ${item ? this.renderEditButton(item, name, index, isOpen) : nothing}
-                ${this.renderButton(this.text('editor.removeItem', item ? name : id), 'mdi:close', () => this.removeItem(index))}
+                ${this.renderButton(this.text('editor.item.remove', item ? name : id), 'mdi:close', () => this.removeItem(index))}
             </div>
             ${item && isOpen ? this.renderOpenItem(item, index) : nothing}
         </div>`;
@@ -156,7 +156,7 @@ export abstract class EditorItemList extends EditorElement {
     }
 
     private renderEditButton(item: EditorItemConfig, name: string, index: number, isOpen: boolean) {
-        const label = this.text(isOpen ? 'editor.closeItem' : 'editor.editItem', name);
+        const label = this.text(isOpen ? 'editor.item.close' : 'editor.item.edit', name);
         return this.renderButton(label, isOpen ? 'mdi:chevron-up' : 'mdi:pencil', () => this.toggleItem(item, index));
     }
 

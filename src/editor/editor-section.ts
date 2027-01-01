@@ -70,6 +70,6 @@ export abstract class EditorSection extends EditorElement {
 
     /** Notice about an option set to something that isn't available on this page. */
     protected renderUnavailable(option: CardOption, message: string): TemplateResult {
-        return this.renderNotice(message, this.text('editor.remove'), () => this.setOption(option, undefined));
+        return this.renderNotice(message, this.text('editor.common.remove'), () => this.setOption(option, undefined));
     }
 }

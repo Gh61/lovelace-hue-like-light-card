@@ -17,7 +17,7 @@ export class EditorLightList extends EditorItemList {
     protected override readonly canRepeat = false;
 
     protected override get addLabel() {
-        return this.text('editor.entities.add');
+        return this.text('editor.option.entities.add');
     }
 
     protected override renderDetails(item: EditorItemConfig, setValue: Action2<string, unknown>) {

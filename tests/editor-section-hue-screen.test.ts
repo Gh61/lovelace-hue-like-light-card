@@ -21,81 +21,81 @@ describe('Editor - Hue Screen', () => {
     describe('scenes', () => {
         it('should write the own list after the first scene is added', async () => {
             const tester = await create({});
-            expect(tester.getField('editor.scenes').value).toBe('auto');
-            await tester.setField('editor.scenes', 'own');
+            expect(tester.getField('editor.option.scenes').value).toBe('auto');
+            await tester.setField('editor.option.scenes', 'own');
             expect(tester.changes).toHaveLength(0);
-            expect(tester.findField('editor.sceneOrder')).toBeUndefined();
+            expect(tester.findField('editor.option.sceneOrder')).toBeUndefined();
 
-            expect(await tester.setField('editor.scenes.add', a)).toEqual({ type, scenes: [a] });
+            expect(await tester.setField('editor.option.scenes.add', a)).toEqual({ type, scenes: [a] });
             await click(tester, 'ha-icon-button[title^=Remove]');
             expect(tester.changes[1]).toEqual({ type });
-            expect(tester.getField('editor.scenes').value).toBe('own');
+            expect(tester.getField('editor.option.scenes').value).toBe('own');
         });
 
         it('should allow to add the same scene again', async () => {
             const tester = await create({ scenes: [{ entity: a, title: 'T' }] });
-            expect(tester.getField('editor.scenes.add')).toMatchObject({ selector: { entity: { exclude_entities: [] } } });
-            expect(await tester.setField('editor.scenes.add', a)).toEqual({ type, scenes: [{ entity: a, title: 'T' }, a] });
+            expect(tester.getField('editor.option.scenes.add')).toMatchObject({ selector: { entity: { exclude_entities: [] } } });
+            expect(await tester.setField('editor.option.scenes.add', a)).toEqual({ type, scenes: [{ entity: a, title: 'T' }, a] });
 
             await click(tester, 'ha-icon-button[title^=Edit]:not([title$=T])');
-            expect(await tester.setField('editor.title', 'U')).toEqual({ type, scenes: [{ entity: a, title: 'T' }, { entity: a, title: 'U' }] });
+            expect(await tester.setField('editor.option.title', 'U')).toEqual({ type, scenes: [{ entity: a, title: 'T' }, { entity: a, title: 'U' }] });
         });
 
         it('should return to the own list', async () => {
             const tester = await create({ scenes: [a, b] });
-            expect(await tester.setField('editor.scenes', 'none')).toEqual({ type, scenes: [] });
-            expect(await tester.setField('editor.scenes', 'auto')).toEqual({ type });
-            expect(await tester.setField('editor.scenes', 'own')).toEqual({ type, scenes: [a, b] });
+            expect(await tester.setField('editor.option.scenes', 'none')).toEqual({ type, scenes: [] });
+            expect(await tester.setField('editor.option.scenes', 'auto')).toEqual({ type });
+            expect(await tester.setField('editor.option.scenes', 'own')).toEqual({ type, scenes: [a, b] });
         });
 
         it('should write the settings of a scene', async () => {
             const tester = await create({ scenes: [a, { entity: b, x: 1 }] });
             await click(tester, 'ha-icon-button[title^=Edit]');
-            expect(await tester.setField('editor.title', 'T')).toEqual({ type, scenes: [{ entity: a, title: 'T' }, { entity: b, x: 1 }] });
-            await tester.setField('editor.icon', 'mdi:sofa');
-            await tester.setField('editor.title', '');
-            await tester.setField('editor.icon', undefined);
-            expect(await tester.setField('editor.scenes.color', 'warm')).toEqual({ type, scenes: [{ entity: a, color: 'warm' }, { entity: b, x: 1 }] });
-            expect(await tester.setField('editor.scenes.color', undefined)).toEqual({ type, scenes: [a, { entity: b, x: 1 }] });
-            expect(await tester.toggle('editor.scenes.icon.show')).toEqual({ type, scenes: [{ entity: a, icon: '' }, { entity: b, x: 1 }] });
-            expect(tester.getField('editor.icon').disabled).toBe(true);
-            expect(await tester.toggle('editor.scenes.icon.show')).toEqual({ type, scenes: [a, { entity: b, x: 1 }] });
+            expect(await tester.setField('editor.option.title', 'T')).toEqual({ type, scenes: [{ entity: a, title: 'T' }, { entity: b, x: 1 }] });
+            await tester.setField('editor.option.icon', 'mdi:sofa');
+            await tester.setField('editor.option.title', '');
+            await tester.setField('editor.option.icon', undefined);
+            expect(await tester.setField('editor.sceneItem.color', 'warm')).toEqual({ type, scenes: [{ entity: a, color: 'warm' }, { entity: b, x: 1 }] });
+            expect(await tester.setField('editor.sceneItem.color', undefined)).toEqual({ type, scenes: [a, { entity: b, x: 1 }] });
+            expect(await tester.toggle('editor.sceneItem.icon.show')).toEqual({ type, scenes: [{ entity: a, icon: '' }, { entity: b, x: 1 }] });
+            expect(tester.getField('editor.option.icon').disabled).toBe(true);
+            expect(await tester.toggle('editor.sceneItem.icon.show')).toEqual({ type, scenes: [a, { entity: b, x: 1 }] });
         });
 
         it('should refuse an activation that is not an action', async () => {
             const tester = await create({ scenes: [a] });
             await click(tester, 'ha-icon-button[title^=Edit]');
-            await tester.setField('editor.scenes.activation.action', 'script');
+            await tester.setField('editor.sceneItem.activation.action', 'script');
             expect(tester.changes).toHaveLength(0);
-            expect(tester.getField('editor.scenes.activation.action').value).toBe('script');
-            expect(await tester.setField('editor.scenes.activation.action', 'script.x')).toEqual({ type, scenes: [{ entity: a, activation: 'script.x' }] });
-            expect(await tester.setField('editor.scenes.activationData', { y: 1 })).toEqual({ type, scenes: [{ entity: a, activation: 'script.x', activationData: { y: 1 } }] });
-            expect(await tester.setField('editor.scenes.activation.action', 'script')).toEqual({ type, scenes: [{ entity: a, activationData: { y: 1 } }] });
-            await tester.setField('editor.scenes.activation.action', 'script.x');
-            expect(await tester.setField('editor.scenes.activationData', {})).toEqual({ type, scenes: [{ entity: a, activation: 'script.x' }] });
+            expect(tester.getField('editor.sceneItem.activation.action').value).toBe('script');
+            expect(await tester.setField('editor.sceneItem.activation.action', 'script.x')).toEqual({ type, scenes: [{ entity: a, activation: 'script.x' }] });
+            expect(await tester.setField('editor.sceneItem.activationData', { y: 1 })).toEqual({ type, scenes: [{ entity: a, activation: 'script.x', activationData: { y: 1 } }] });
+            expect(await tester.setField('editor.sceneItem.activation.action', 'script')).toEqual({ type, scenes: [{ entity: a, activationData: { y: 1 } }] });
+            await tester.setField('editor.sceneItem.activation.action', 'script.x');
+            expect(await tester.setField('editor.sceneItem.activationData', {})).toEqual({ type, scenes: [{ entity: a, activation: 'script.x' }] });
         });
 
         it('should show the list only of the own scenes', async () => {
             const tester = await create({ scenes: [] });
-            expect(tester.getField('editor.scenes').value).toBe('none');
+            expect(tester.getField('editor.option.scenes').value).toBe('none');
             expect(tester.findAll(EditorSceneList.ElementName)).toHaveLength(0);
         });
     });
 
     describe('sources', () => {
         it('should be offered only with Scene Presets', async () => {
-            expect((await create({})).findField('editor.sceneProvider')).toBeUndefined();
+            expect((await create({})).findField('editor.option.sceneProvider')).toBeUndefined();
 
             const tester = await create({ scenes: [a] }, hassPresets);
-            expect(await tester.setField('editor.sceneProvider', 'presetsFirst')).toEqual({ type, scenes: [a], sceneProvider: ['scene-presets', 'ha-scenes'] });
-            await tester.setField('editor.sceneProvider', 'presets');
-            expect(tester.findField('editor.scenes')).toBeUndefined();
-            expect(await tester.setField('editor.sceneProvider', 'ha')).toEqual({ type, scenes: [a] });
+            expect(await tester.setField('editor.option.sceneProvider', 'presetsFirst')).toEqual({ type, scenes: [a], sceneProvider: ['scene-presets', 'ha-scenes'] });
+            await tester.setField('editor.option.sceneProvider', 'presets');
+            expect(tester.findField('editor.option.scenes')).toBeUndefined();
+            expect(await tester.setField('editor.option.sceneProvider', 'ha')).toEqual({ type, scenes: [a] });
         });
 
         it('should be removable when Scene Presets are missing', async () => {
             const tester = await create({ sceneProvider: 'scene-presets' });
-            expect(tester.findField('editor.sceneProvider')).toBeUndefined();
+            expect(tester.findField('editor.option.sceneProvider')).toBeUndefined();
             await click(tester, 'ha-alert ha-button');
             expect(tester.changes).toEqual([{ type }]);
             expect(tester.findAll('ha-alert')).toHaveLength(0);
@@ -109,11 +109,11 @@ describe('Editor - Hue Screen', () => {
         await click(tester, 'button[aria-expanded]');
         expect(expander.getAttribute('aria-expanded')).toBe('true');
         expect(expander.querySelector('slot')).toBeNull();
-        expect(tester.getField('editor.hueScreenStyle').value).toBe('same');
-        expect(await tester.setField('editor.hueScreenStyle', 'hue')).toEqual({ type, hueStyle: false, hueScreenStyle: true });
-        expect(await tester.setField('editor.hueScreenStyle', 'same')).toEqual({ type, hueStyle: false });
-        expect(await tester.setField('editor.sceneRows', '3')).toEqual({ type, hueStyle: false, sceneRows: 3 });
-        expect(await tester.setField('editor.sceneRows', '2')).toEqual({ type, hueStyle: false });
+        expect(tester.getField('editor.option.hueScreenStyle').value).toBe('same');
+        expect(await tester.setField('editor.option.hueScreenStyle', 'hue')).toEqual({ type, hueStyle: false, hueScreenStyle: true });
+        expect(await tester.setField('editor.option.hueScreenStyle', 'same')).toEqual({ type, hueStyle: false });
+        expect(await tester.setField('editor.option.sceneRows', '3')).toEqual({ type, hueStyle: false, sceneRows: 3 });
+        expect(await tester.setField('editor.option.sceneRows', '2')).toEqual({ type, hueStyle: false });
     });
 
     it('should describe the settings', () => {
@@ -126,23 +126,23 @@ describe('Editor - Hue Screen', () => {
 
     it('should keep the config when the shown default is cleared', async () => {
         const tester = await create({});
-        await tester.setField('editor.sceneOrder', undefined);
+        await tester.setField('editor.option.sceneOrder', undefined);
         expect(tester.changes).toHaveLength(0);
-        expect(await tester.setField('editor.sceneOrder', 'name-asc')).toEqual({ type, sceneOrder: 'name-asc' });
-        expect(await tester.setField('editor.sceneOrder', undefined)).toEqual({ type });
+        expect(await tester.setField('editor.option.sceneOrder', 'name-asc')).toEqual({ type, sceneOrder: 'name-asc' });
+        expect(await tester.setField('editor.option.sceneOrder', undefined)).toEqual({ type });
     });
 
     it('should forget the chosen own list when the scenes are changed elsewhere', async () => {
         const tester = await create({});
-        await tester.setField('editor.scenes', 'own');
+        await tester.setField('editor.option.scenes', 'own');
         tester.section.config = new EditorConfig({ type, title: 'T' });
         await tester.update();
-        expect(tester.getField('editor.scenes').value).toBe('own');
+        expect(tester.getField('editor.option.scenes').value).toBe('own');
         tester.section.config = new EditorConfig({ type, scenes: [] });
         await tester.update();
         tester.section.config = new EditorConfig({ type });
         await tester.update();
-        expect(tester.getField('editor.scenes').value).toBe('auto');
+        expect(tester.getField('editor.option.scenes').value).toBe('auto');
     });
 
     it('should open the activation only when something is set', async () => {
@@ -160,7 +160,7 @@ describe('Editor - Hue Screen', () => {
         const expander = tester.findAll(EditorSceneList.ElementName)[0].shadowRoot!.querySelector(EditorExpander.ElementName)!;
         const isOpen = () => expander.shadowRoot!.querySelector('.open') != null;
         expect(isOpen()).toBe(true);
-        await tester.setField('editor.scenes.activation.action', '');
+        await tester.setField('editor.sceneItem.activation.action', '');
         expect(isOpen()).toBe(true);
     });
 
@@ -171,7 +171,7 @@ describe('Editor - Hue Screen', () => {
 
         customElements.define('ha-service-picker', class extends HTMLElement { });
         await tester.update();
-        expect(tester.findField('editor.scenes.activation.action')).toBeUndefined();
+        expect(tester.findField('editor.sceneItem.activation.action')).toBeUndefined();
 
         expect(tester.findAll('ha-service-picker')[0]).toHaveProperty('hass', tester.section.hass); // older versions of HA need it
         const choose = async (value?: string) => {

@@ -5,6 +5,7 @@ import { ViewUtils } from '../src/core/view-utils';
 import { Consts } from '../src/types/consts';
 import { ThemeHelper } from '../src/types/theme-helper';
 import { IHassWindow } from '../src/types/types-hass';
+import { localize } from '../src/localize/localize';
 import { hassMockup } from './mockup-hass-states';
 import './mockup-ha-elements';
 
@@ -121,7 +122,7 @@ describe('Card', () => {
             await card.updateComplete;
 
             expect(card.renderRoot.querySelector('ha-card.hidden-card') != null).toBe(isShown);
-            expect(card.renderRoot.querySelector('.preview-caption') != null).toBe(isShown);
+            expect(card.renderRoot.querySelector('.preview-caption')?.textContent).toBe(isShown ? localize(hassMockup, 'card.hiddenPreview') : undefined);
             host.remove();
         }
     });

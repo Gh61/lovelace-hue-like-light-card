@@ -44,13 +44,13 @@ export class EditorAdvancedSection extends EditorSection {
         const isUseless = this.config.get('isVisible') === false && !apiId;
 
         return html`
-            ${this.renderOptionToggle('isVisible', this.text('editor.isVisible'), true, { helper: this.text('editor.isVisible.helper') })}
-            ${this.renderOption('apiId', this.text('editor.apiId'), { text: {} }, { placeholder: 'living_room' })}
-            ${apiId && this.isUsedElsewhere(apiId) ? this.renderNotice(this.text('editor.apiId.duplicate')) : nothing}
-            ${isUseless ? this.renderNotice(this.text('editor.isVisible.useless')) : nothing}
+            ${this.renderOptionToggle('isVisible', this.text('editor.option.isVisible'), true, { helper: this.text('editor.option.isVisible.helper') })}
+            ${this.renderOption('apiId', this.text('editor.option.apiId'), { text: {} }, { placeholder: 'living_room' })}
+            ${apiId && this.isUsedElsewhere(apiId) ? this.renderNotice(this.text('editor.option.apiId.duplicate')) : nothing}
+            ${isUseless ? this.renderNotice(this.text('editor.option.isVisible.useless')) : nothing}
             <div class="group guide">
-                ${apiId ? this.renderApiGuide(apiId) : html`<span>${this.text('editor.apiId.helper')}</span>`}
-                ${this.renderDocumentation('api-interface', this.text('editor.apiId.documentation'))}
+                ${apiId ? this.renderApiGuide(apiId) : html`<span>${this.text('editor.option.apiId.helper')}</span>`}
+                ${this.renderDocumentation('api-interface', this.text('editor.option.apiId.documentation'))}
             </div>
         `;
     }
@@ -61,10 +61,10 @@ export class EditorAdvancedSection extends EditorSection {
         const isSafe = /^[\w-]+$/.test(apiId);
 
         return html`
-            ${isSafe ? nothing : html`<span class="warning">${this.text('editor.apiId.characters')}</span>`}
-            <span>${this.text('editor.apiId.sameView')}</span>
+            ${isSafe ? nothing : html`<span class="warning">${this.text('editor.option.apiId.characters')}</span>`}
+            <span>${this.text('editor.option.apiId.sameView')}</span>
             ${EditorCopy.render(this.hass, hash)}
-            <span>${this.text('editor.apiId.anywhere')}</span>
+            <span>${this.text('editor.option.apiId.anywhere')}</span>
             ${EditorCopy.render(this.hass, location.origin + location.pathname + hash)}
         `;
     }

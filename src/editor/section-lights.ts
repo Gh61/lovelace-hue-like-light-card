@@ -65,18 +65,18 @@ export class EditorLightsSection extends EditorSection {
 
     protected override render() {
         return html`
-            ${EditorLightsSection.hasLights(this.config) ? nothing : this.renderNotice(this.text('editor.noLights'))}
+            ${EditorLightsSection.hasLights(this.config) ? nothing : this.renderNotice(this.text('editor.notice.noLights'))}
             <div class="columns">
-                ${this.renderGroup('area', 'editor.area', { area: { entity: { domain: 'light' } } })}
-                ${this.renderGroup('floor', 'editor.floor', { floor: { entity: { domain: 'light' } } })}
-                ${this.renderGroup('label', 'editor.label', { label: {} })}
-                ${this.renderOptionToggle('expandGroups', this.text('editor.expandGroups'), false, { helper: this.text('editor.expandGroups.helper') })}
+                ${this.renderGroup('area', 'editor.option.area', { area: { entity: { domain: 'light' } } })}
+                ${this.renderGroup('floor', 'editor.option.floor', { floor: { entity: { domain: 'light' } } })}
+                ${this.renderGroup('label', 'editor.option.label', { label: {} })}
+                ${this.renderOptionToggle('expandGroups', this.text('editor.option.expandGroups'), false, { helper: this.text('editor.option.expandGroups.helper') })}
             </div>
-            <h3>${this.text('editor.entities')}</h3>
+            <h3>${this.text('editor.option.entities')}</h3>
             ${this.renderItems()}
             <div class="switch">
-                <h3>${this.text('editor.switch')}</h3>
-                ${this.renderOptionToggle('showSwitch', this.text('editor.show'), true, { title: this.text('editor.showSwitch') })}
+                <h3>${this.text('editor.heading.switch')}</h3>
+                ${this.renderOptionToggle('showSwitch', this.text('editor.common.show'), true, { title: this.text('editor.option.showSwitch') })}
             </div>
             ${this.renderSwitchSettings()}
         `;
@@ -103,8 +103,8 @@ export class EditorLightsSection extends EditorSection {
         const isVisible = (option: 'groupEntity' | 'switchOnScene') => hasSwitch || this.config.plain[option] != null;
 
         return html`<div class="columns">
-            ${isVisible('groupEntity') ? this.renderOption('groupEntity', this.text('editor.groupEntity'), { entity: { filter: { domain: 'light' } } }, { helper: this.text('editor.groupEntity.helper') }) : nothing}
-            ${isVisible('switchOnScene') ? this.renderOption('switchOnScene', this.text('editor.switchOnScene'), { entity: { filter: { domain: 'scene' } } }, { helper: this.text('editor.switchOnScene.helper') }) : nothing}
+            ${isVisible('groupEntity') ? this.renderOption('groupEntity', this.text('editor.option.groupEntity'), { entity: { filter: { domain: 'light' } } }, { helper: this.text('editor.option.groupEntity.helper') }) : nothing}
+            ${isVisible('switchOnScene') ? this.renderOption('switchOnScene', this.text('editor.option.switchOnScene'), { entity: { filter: { domain: 'scene' } } }, { helper: this.text('editor.option.switchOnScene.helper') }) : nothing}
         </div>`;
     }
 

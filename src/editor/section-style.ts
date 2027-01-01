@@ -23,8 +23,8 @@ export class EditorStyleSection extends EditorSection {
 
         return EditorSummary.create([
             EditorHueStyle.getSummary(hass, config, 'hueStyle'),
-            offColor && EditorSummary.createColor(hass, 'editor.offColor', offColor),
-            defaultColor && defaultColor !== Consts.DefaultColor && EditorSummary.createColor(hass, 'editor.defaultColor', defaultColor),
+            offColor && EditorSummary.createColor(hass, 'editor.option.offColor', offColor),
+            defaultColor && defaultColor !== Consts.DefaultColor && EditorSummary.createColor(hass, 'editor.option.defaultColor', defaultColor),
             theme && theme !== Consts.ThemeDefault && localize(hass, 'editor.summary.theme', '%s', theme)
         ]);
     }
@@ -38,16 +38,16 @@ export class EditorStyleSection extends EditorSection {
             ${EditorHueStyle.render(this.hass, this.config, 'hueStyle', config => this.changeConfig(config))}
             <div class="columns">
                 ${EditorColor.render(this.hass, {
-        label: this.text('editor.offColor'),
-        helper: this.text('editor.offColor.helper'),
-        default: hasHueColors ? { label: this.text('editor.offColor.default'), display_color: Consts.OffColor } : themeColor,
+        label: this.text('editor.option.offColor'),
+        helper: this.text('editor.option.offColor.helper'),
+        default: hasHueColors ? { label: this.text('editor.option.offColor.default'), display_color: Consts.OffColor } : themeColor,
         specials: [themeColor],
         value: this.config.get('offColor'),
         onChange: color => this.setOption('offColor', color)
     })}
                 ${EditorColor.render(this.hass, {
-        label: this.text('editor.defaultColor'),
-        helper: this.text('editor.defaultColor.helper'),
+        label: this.text('editor.option.defaultColor'),
+        helper: this.text('editor.option.defaultColor.helper'),
         default: EditorColor.getWarmColor(this.hass),
         specials: [EditorColor.getColdColor(this.hass)],
         value: defaultColor === Consts.DefaultColor ? undefined : defaultColor,
@@ -64,10 +64,10 @@ export class EditorStyleSection extends EditorSection {
         themes.delete(Consts.ThemeDefault);
 
         return this.renderSelect({
-            label: this.text('editor.theme'),
-            helper: this.text('editor.theme.helper'),
+            label: this.text('editor.option.theme'),
+            helper: this.text('editor.option.theme.helper'),
             options: [
-                { value: Consts.ThemeDefault, label: this.text('editor.theme.default') },
+                { value: Consts.ThemeDefault, label: this.text('editor.option.theme.value.default') },
                 ...[...themes].map(name => ({ value: name, label: name }))
             ],
             value: theme,

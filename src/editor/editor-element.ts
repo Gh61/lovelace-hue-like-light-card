@@ -138,7 +138,7 @@ export abstract class EditorElement extends LitElement {
         return html`<div class="with-show">
             ${field}
             <div class="show">
-                <span class="helper">${this.text('editor.show')}</span>
+                <span class="helper">${this.text('editor.common.show')}</span>
                 <ha-switch .checked=${show.checked} .title=${show.title} @change=${show.onChange}></ha-switch>
             </div>
         </div>`;
@@ -279,6 +279,12 @@ export abstract class EditorElement extends LitElement {
         }
         .choice ha-selector {
             margin-inline-start: auto;
+        }
+        /* phone, where the dialog is fullscreen: side padding of the buttons (ha-button.ts, HA 2026.12), more of them fit in one row */
+        @media (max-width: 450px) {
+            .choice ha-selector {
+                --ha-space-4: 2px;
+            }
         }
         /* a group inside of another one has the other background */
         .group {
