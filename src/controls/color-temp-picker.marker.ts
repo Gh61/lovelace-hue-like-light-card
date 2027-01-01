@@ -18,6 +18,8 @@ export class HueColorTempPickerMarker {
     private _offColor: Color = new Color(0, 0, 0);
     private _temp = 3008;
     private _position: Point;
+    /** Radius of the wheel, for which the position was set. */
+    private _positionRadius: number;
     private _fixedMode?: HueColorTempPickerMode;
     private _mode: HueColorTempPickerMode = 'color';
     private _icon: string = HueColorTempPickerMarker.defaultIconName;
@@ -78,6 +80,7 @@ export class HueColorTempPickerMarker {
 
         const radius = this.getRadius();
         this._position = HueColorTempPickerMarker.limitCoordinates(pos, radius);
+        this._positionRadius = radius;
 
         // refresh position of marker
         this.renderPosition();
@@ -122,14 +125,30 @@ export class HueColorTempPickerMarker {
             posCenter.Y + radius
         );
         this._position = HueColorTempPickerMarker.limitCoordinates(newPos, radius);
+        this._positionRadius = radius;
         this.renderPosition();
     }
     private getPositionFromCenter(radius: number | null = null) {
         radius = radius ?? this.getRadius();
+        // the wheel could be resized since the position was set
+        const scale = radius / this._positionRadius;
         return new Point(
-            this._position.X - radius,
-            this._position.Y - radius
+            this._position.X * scale - radius,
+            this._position.Y * scale - radius
         );
+    }
+
+    /**
+     * Will take the position and value of the given marker, regardless of the current mode of the picker.
+     */
+    public copyValueFrom(marker: HueColorTempPickerMarker) {
+        const radius = this.getRadius();
+        this.setPositionFromCenter(marker.getPositionFromCenter(radius), radius);
+
+        this._color = marker.color;
+        this._temp = marker.temp;
+        this.mode = marker.mode;
+        this.renderColor();
     }
 
     public get isActive() {
@@ -224,7 +243,7 @@ export class HueColorTempPickerMarker {
         }
     }
 
-    public get color() {
+    public get color(): Color {
         return this._color;
     }
     public set color(col: Color | string) {
@@ -270,7 +289,6 @@ export class HueColorTempPickerMarker {
         const radius = this.getRadius();
         const centerPos = this.getPositionFromCenter(radius);
         const coordsAndColor = this._parent.getCoordinatesAndTemp(this._temp, radius, wasColorMode ? undefined : centerPos);
-        // due to the change of radius (after first render), the initial position of temp markers can be little bit on the side
 
         // set and render position 
         this.setPositionFromCenter(coordsAndColor.position, radius);
@@ -496,6 +514,10 @@ export class HueColorTempPickerMarker {
 
     private _dragHelper: PointerDragHelper;
     private _mergeTarget?: HueColorTempPickerMarker;
+    /** Whether the marker was activated by the current press. */
+    private _isPressActivated = false;
+    /** Whether the marker was moved during the current press. */
+    private _isMoved = false;
 
     private makeDraggable() {
         this._dragHelper = new PointerDragHelper(
@@ -511,10 +533,13 @@ export class HueColorTempPickerMarker {
         const mousePoint = this._parent.getCanvasMousePoint(ev);
         this._dragOffset = mousePoint.getDiff(this.position);
         this.isDrag = true;
+        this._isPressActivated = !this.isActive;
+        this._isMoved = false;
         this.setActive(!this.isActive);
     }
 
     private onDrag(ev: MouseEvent | TouchEvent) {
+        this._isMoved = true;
         this.position = this._parent.getCanvasMousePoint(ev, this._dragOffset);
 
         // merge target
@@ -542,8 +567,18 @@ export class HueColorTempPickerMarker {
             const mm = this._parent.mergeMarkers(target, this);
             mm.boing();
         }
+        else if (this._isPressActivated && !this._isMoved) {
+            // a click selects also the marker that was active until now, when it is at the same place
+            const target = this._parent.searchMergeMarkerTarget(this);
+            if (target) {
+                this._parent.mergeMarkers(this, target);
+            }
+        }
 
-        this.dispatchChangeEvent(false);
+        // a click only selects, the lights have to keep their values
+        if (this._isMoved) {
+            this.dispatchChangeEvent(false);
+        }
     }
 
     public connectAllListeners() {
@@ -639,7 +674,7 @@ export class HueColorTempPickerMultiMarker extends HueColorTempPickerMarker {
         if (target == null || markers.length < 1)
             throw new Error('At least two markers needs to be passed to create HueColorTempPickerMultiMarker');
 
-        HueColorTempPickerMultiMarker.applyState(target, this);
+        this.copyValueFrom(target);
 
         // check if tha passed markers are already merged
         if (target instanceof HueColorTempPickerMultiMarker) {
@@ -653,14 +688,14 @@ export class HueColorTempPickerMultiMarker extends HueColorTempPickerMarker {
             if (m instanceof HueColorTempPickerMultiMarker) {
                 m.markers.forEach(mm => {
                     this.markers.push(mm);
-                    // also synchronize states
-                    HueColorTempPickerMultiMarker.applyState(target, mm);
+                    // also synchronize values
+                    mm.copyValueFrom(target);
                 });
             }
             else {
                 this.markers.push(m);
-                // also synchronize states
-                HueColorTempPickerMultiMarker.applyState(target, m);
+                // also synchronize values
+                m.copyValueFrom(target);
             }
         });
 
