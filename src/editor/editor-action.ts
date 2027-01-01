@@ -35,7 +35,11 @@ export class EditorAction extends EditorElement {
     @property({ attribute: false })
     public field: EditorActionField;
 
-    /** The chosen action, until it has all that the card needs. */
+    /**
+     * The action chosen here, shown instead of the saved one until the saved one changes. This element is rendered again
+     * before the saved action comes back, and the fields of the previous action would replace the field the user is writing into.
+     * An action that doesn't have all that the card needs is only here, it is not saved. Undefined also when the default was chosen.
+     */
     @state()
     private _draft?: ActionDraft;
 
@@ -56,9 +60,8 @@ export class EditorAction extends EditorElement {
 
     private setAction(action: ActionDraft | undefined): void {
         this._changedAction = action;
-        const isComplete = !action || EditorAction.isComplete(action);
-        this._draft = isComplete ? undefined : action;
-        if (isComplete) {
+        this._draft = action;
+        if (!action || EditorAction.isComplete(action)) {
             this.field.onChange(action as CardActionConfig | undefined);
         }
     }
@@ -99,6 +102,7 @@ export class EditorAction extends EditorElement {
         const { label, helper, defaultAction } = this.field;
         const action = this._draft ?? this.field.action as ActionDraft | undefined;
         const name = EditorAction.getName(action);
+        const isIncomplete = !!this._draft && !EditorAction.isComplete(this._draft);
 
         const defaultText = this.hass.localize('ui.panel.lovelace.editor.action-editor.actions.default_action');
         const names = name === 'fire-dom-event' ? [...EditorActions.Names, name] : EditorActions.Names;
@@ -115,7 +119,7 @@ export class EditorAction extends EditorElement {
         defaultValue: EditorAction.DefaultValue,
         onChange: value => this.changeName(value)
     })}
-            <div class="data">${action ? this.renderData(action) : nothing}${this._draft ? html`<span class="helper warning">${this.text('editor.action.incomplete')}</span>` : nothing}</div>
+            <div class="data">${action ? this.renderData(action) : nothing}${isIncomplete ? html`<span class="helper warning">${this.text('editor.action.incomplete')}</span>` : nothing}</div>
         `;
     }
 

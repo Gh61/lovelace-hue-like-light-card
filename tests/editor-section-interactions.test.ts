@@ -12,7 +12,11 @@ class ActionsTester {
     public constructor(public readonly section: SectionTester<EditorInteractionsSection>) { }
 
     private getSelectors() {
-        return this.section.findAll<HTMLElement & { label: string, placeholder: string, value: unknown }>('ha-selector');
+        return this.section.findAll<HTMLElement & { label: string, placeholder: string, value: unknown, selector: object }>('ha-selector');
+    }
+
+    public getField(label: string) {
+        return this.getSelectors().find(s => (s.label ?? s.placeholder) === label)!;
     }
 
     public get labels() {
@@ -20,11 +24,11 @@ class ActionsTester {
     }
 
     public getValue(label: string) {
-        return this.getSelectors().find(s => (s.label ?? s.placeholder) === label)!.value;
+        return this.getField(label).value;
     }
 
     public async set(label: string, value: unknown) {
-        this.getSelectors().find(s => (s.label ?? s.placeholder) === label)!.dispatchEvent(new CustomEvent('value-changed', { detail: { value } }));
+        this.getField(label).dispatchEvent(new CustomEvent('value-changed', { detail: { value } }));
         await this.section.update();
         return this.section.changes[this.section.changes.length - 1];
     }
@@ -137,6 +141,51 @@ describe('Editor - Interactions', () => {
         await tester.set(tap, 'more-info');
         expect(tester.section.changes).toHaveLength(0);
         expect(tester.getValue('Entity')).toBe('light.a');
+    });
+
+    it.each([
+        ['without settings', { action: 'toggle' }],
+        ['with another field', { action: 'navigate', navigation_path: '/x' }]
+    ])('should keep the field of a chosen action while its first value is being written (saved action %s)', async (_, saved) => {
+        const tester = await create({ tap_action: saved });
+        await tester.set(tap, 'url');
+        const field = tester.getField('url_path');
+
+        // every selector the field gets, the one of the saved action would take the focus from the user
+        const selectors: string[] = [];
+        let selector = field.selector;
+        Object.defineProperty(field, 'selector', {
+            get: () => selector,
+            set: (value: object) => {
+                selector = value;
+                selectors.push(Object.keys(value)[0]);
+            }
+        });
+
+        expect(await tester.set('url_path', 'h')).toEqual({ type, tap_action: { action: 'url', url_path: 'h' } });
+        expect(tester.section.changes).toHaveLength(1);
+        expect(field.isConnected).toBe(true);
+        expect(new Set(selectors)).toEqual(new Set(['text']));
+        expect(tester.section.findAll('.warning')).toHaveLength(0);
+    });
+
+    it('should not warn about a cleared setting that was chosen again', async () => {
+        const tester = await create({ tap_action: { action: 'scene', scene } });
+        await tester.set('Scene', undefined);
+        expect(tester.section.findAll('.warning')).toHaveLength(1);
+        await tester.set('Scene', scene);
+        expect(tester.section.findAll('.warning')).toHaveLength(0);
+        expect(tester.getValue('Scene')).toBe(scene);
+
+        // the action chosen here is the saved one, it must not hide a change made elsewhere (the YAML code)
+        const { section } = tester.section;
+        section.config = new EditorConfig(section.config.with('tap_action', { action: 'scene', scene: 'scene.b' }));
+        await tester.section.update();
+        expect(tester.getValue('Scene')).toBe('scene.b');
+        section.config = new EditorConfig(section.config.with('tap_action', undefined));
+        await tester.section.update();
+        expect(tester.getValue(tap)).toBe('default');
+        expect(tester.section.findAll('.warning')).toHaveLength(0);
     });
 
     describe('default data of the service control', () => {
