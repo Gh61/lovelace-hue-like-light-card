@@ -280,8 +280,8 @@ export abstract class EditorElement extends LitElement {
         .choice ha-selector {
             margin-inline-start: auto;
         }
-        /* side padding of the buttons (ha-button.ts, HA 2026.12), more of them fit in one row */
-        @container (max-width: 450px) {
+        /* phone, where the dialog is fullscreen: side padding of the buttons (ha-button.ts, HA 2026.12), more of them fit in one row */
+        @media (max-width: 450px) {
             .choice ha-selector {
                 --ha-space-4: 2px;
             }
