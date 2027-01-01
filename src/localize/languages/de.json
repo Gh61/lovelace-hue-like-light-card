@@ -29,7 +29,7 @@
   "editor.common.automatic": "Automatisch",
   "editor.common.defaultValue": "%s (Standard)",
   "editor.common.remove": "Entfernen",
-  "editor.common.show": "anzeigen:",
+  "editor.common.show": "zeigen:",
   "editor.gesture.double_tap": "Doppeltippen",
   "editor.gesture.double_tap.helper": "Antippen reagiert dann etwas später",
   "editor.gesture.hold": "Festhalten",

@@ -27,7 +27,7 @@
   "editor.color.theme": "Del tema",
   "editor.color.warm": "Blanco cálido",
   "editor.common.automatic": "Automático",
-  "editor.common.defaultValue": "%s (predeterminado)",
+  "editor.common.defaultValue": "%s (predet.)",
   "editor.common.remove": "Eliminar",
   "editor.common.show": "mostrar:",
   "editor.gesture.double_tap": "Al pulsar dos veces",
