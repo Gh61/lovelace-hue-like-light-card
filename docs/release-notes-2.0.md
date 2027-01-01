@@ -31,6 +31,7 @@ Existing configurations keep working, but a few things behave differently. See t
 - **Lights of a group** - with `expandGroups: true`, light groups (also Hue rooms and zones) are replaced by their lights. [Documentation](https://github.com/Gh61/lovelace-hue-like-light-card#expanding-groups)
 - **Any value next to the switch** - with `infoEntity`, the card and the Hue Screen show the state of another entity, e.g. the power consumption or the temperature of the room.
 - **Easier adding of the card** - the list of cards shows a preview with your lights, and the card is offered also when you add a card by a light entity (Home Assistant 2026.6 or newer).
+- **Basque translation** - the texts of the card are available also in Basque.
 
 ## Fixed 🐞
 
@@ -80,3 +81,4 @@ Existing configurations keep working, but a few things behave differently. See t
 - @Pandetthe - closing of the Hue Screen ([#517](https://github.com/Gh61/lovelace-hue-like-light-card/pull/517)), theme styling ([#516](https://github.com/Gh61/lovelace-hue-like-light-card/pull/516)), color variables ([#519](https://github.com/Gh61/lovelace-hue-like-light-card/pull/519)), smooth color changes, performance and Scene Presets ([#520](https://github.com/Gh61/lovelace-hue-like-light-card/pull/520))
 - @mutzl - value of an entity next to the switch ([#473](https://github.com/Gh61/lovelace-hue-like-light-card/pull/473))
 - @johnbr - cards broken after a restart of Home Assistant ([#510](https://github.com/Gh61/lovelace-hue-like-light-card/pull/510))
+- @jokinzengotita - Basque translation ([#541](https://github.com/Gh61/lovelace-hue-like-light-card/pull/541))
